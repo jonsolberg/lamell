@@ -49,6 +49,8 @@ import java.util.concurrent.Executors;
  * Licensed under the GNU General Public License v3.
  */
 public class MainActivity extends Activity {
+    private static final java.util.Set<String> MAP_HOSTS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "tile.openstreetmap.org", "api.gbif.org"));
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/assets/index.html";
     private static final int REQ_CAMERA = 11, REQ_GALLERY = 12, REQ_LOCATION = 13;
@@ -86,7 +88,10 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if (HOST.equals(u.getHost())) return loader.shouldInterceptRequest(u);
-                // Nothing else is ever loaded into the page: the app works offline.
+                // Map images are the only things fetched from the internet: OpenStreetMap
+                // tiles and GBIF occurrence tiles. Nothing about the user is sent.
+                if ("https".equals(u.getScheme()) && MAP_HOSTS.contains(u.getHost())) return null;
+                // Nothing else is ever loaded into the page.
                 return new WebResourceResponse("text/plain", "utf-8", 403, "Offline", null, null);
             }
 
@@ -94,7 +99,7 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if (HOST.equals(u.getHost())) return false;
-                // Links (Svampguiden, Artfakta, Libris, Giftinformation, Ko-fi, phone numbers …)
+                // Links (Artfakta, GBIF, Libris, Giftinformation, Ko-fi, phone numbers …)
                 // open in the phone's own apps.
                 openExternal(u);
                 return true;

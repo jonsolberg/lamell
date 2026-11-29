@@ -27,17 +27,35 @@ def clean(la):
     return la.split("/")[0].strip()
 
 
-def match(name):
-    q = urllib.parse.urlencode({"name": name, "kingdom": "Fungi", "strict": "true"})
+BACKBONE = "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c"
+
+
+def get(path, params):
+    url = "https://api.gbif.org/v1/" + path + "?" + urllib.parse.urlencode(params)
     for attempt in range(4):
         try:
-            req = urllib.request.Request("https://api.gbif.org/v1/species/match?" + q, headers=UA)
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
                 return json.load(r)
         except Exception as e:  # network hiccup: wait and retry
-            print("retry", name, e, file=sys.stderr)
+            print("retry", url, e, file=sys.stderr)
             time.sleep(3 * (attempt + 1))
     return {}
+
+
+def match(name):
+    r = get("species/match", {"name": name, "kingdom": "Fungi", "strict": "true"})
+    if r.get("usageKey") and r.get("matchType") != "HIGHERRANK":
+        return r
+    # Ambiguous names (several authors) only match a higher rank: search the
+    # backbone for the species itself and prefer an accepted name.
+    hits = get("species/search", {"q": name, "rank": "SPECIES", "datasetKey": BACKBONE, "limit": 20}).get("results", [])
+    hits = [x for x in hits if x.get("canonicalName") == name and x.get("kingdom") == "Fungi"]
+    hits.sort(key=lambda x: (x.get("taxonomicStatus") != "ACCEPTED", x.get("key", 0)))
+    if not hits:
+        return {}
+    x = hits[0]
+    return {"usageKey": x.get("nubKey") or x["key"], "acceptedUsageKey": x.get("acceptedKey"),
+            "matchType": "SEARCH", "status": x.get("taxonomicStatus"), "scientificName": x.get("scientificName")}
 
 
 def main():
