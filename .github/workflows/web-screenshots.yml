@@ -1,0 +1,27 @@
+name: Web screenshots
+
+# Takes the README screenshots with .github/scripts/web_shots.py and commits
+# them to docs/ on main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install playwright==1.48.0 && python -m playwright install --with-deps chromium
+      - run: |
+          VERSION="$(grep -oP 'versionName\s*=?\s*"\K[^"]+' app/build.gradle.kts | head -1)" python .github/scripts/web_shots.py
+      - name: Commit screenshots
+        run: |
+          git config user.name "Jon Solberg"
+          git config user.email "jonsolberg@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet || { git commit -qm "README: new screenshots"; git push origin HEAD:main; }

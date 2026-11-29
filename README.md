@@ -7,7 +7,10 @@ A field guide to Swedish mushrooms that works fully offline: 250 species with ed
 <p align="center">
   <img src="docs/screenshot-species.png" width="200" alt="Lamell species list">
   <img src="docs/screenshot-species-page.png" width="200" alt="Lamell species page for the chanterelle">
+  <img src="docs/screenshot-distribution.png" width="200" alt="Distribution map from GBIF on a species page">
+  <br>
   <img src="docs/screenshot-identify.png" width="200" alt="Lamell image recognition suggestions">
+  <img src="docs/screenshot-finds.png" width="200" alt="Your finds on an OpenStreetMap map">
   <img src="docs/screenshot-dark.png" width="200" alt="Lamell in dark mode, death cap page">
 </p>
 
