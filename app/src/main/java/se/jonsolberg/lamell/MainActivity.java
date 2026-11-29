@@ -433,6 +433,24 @@ public class MainActivity extends Activity {
             runOnUiThread(MainActivity.this::locate);
         }
 
+        /** The phone's last known position, of any age ("" without permission). Never asks for permission. */
+        @JavascriptInterface
+        public String lastLocation() {
+            if (!hasLocationPermission()) return "";
+            try {
+                LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+                Location best = null;
+                for (String p : lm.getProviders(true)) {
+                    @SuppressLint("MissingPermission") Location l = lm.getLastKnownLocation(p);
+                    if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+                }
+                if (best == null) return "";
+                return new JSONObject().put("lat", best.getLatitude()).put("lon", best.getLongitude()).toString();
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
         @JavascriptInterface
         public String readFinds() {
             String s = Files.readText(new File(getFilesDir(), "finds.json"));

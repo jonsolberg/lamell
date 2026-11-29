@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top h1{flex:1}
 .view{display:none;padding:12px 16px 24px}
 .view.on{display:block}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{flex:1;border:0;background:none;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted)}
 .tabs button svg{width:24px;height:24px}
 .tabs button.on{color:var(--accent);font-weight:600}
@@ -85,7 +85,7 @@ textarea{min-height:80px;resize:vertical}
 .months span{text-align:center;font-size:11px;padding:4px 0;border-radius:5px;background:var(--card2);color:var(--muted)}
 .months span.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .months span.now{outline:2px solid var(--star)}
-.sheet{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;display:none;padding-bottom:40px}
+.sheet{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;display:none;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .sheet.on{display:block}
 .sheet .top{display:flex;align-items:center;gap:8px}
 .icon{border:0;background:none;padding:6px;border-radius:10px;display:grid;place-items:center;color:var(--text)}
@@ -120,7 +120,9 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 .countrow{display:flex;align-items:center;gap:8px;margin:8px 0 4px}.countrow .count{flex:1;margin:0}
 .countrow select{width:auto;padding:5px 8px;font-size:14px;border-radius:8px}
 .map{height:240px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--card2);margin-top:8px;z-index:0;position:relative}
-.map.small{height:180px}
+.map.small{height:200px}
+.map.tall{height:340px}
+.maphint{font-size:13px;color:var(--muted);margin-top:4px}
 .leaflet-container{font:inherit;background:var(--card2)}
 .leaflet-popup-content{margin:10px 12px;font-size:14px;line-height:1.4}
 .leaflet-popup-content button{margin-top:6px;border:0;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:5px 10px;font-weight:600}
@@ -173,6 +175,7 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
   <div class="btns wide" style="margin-top:12px"><button class="btn primary" onclick="newFind()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nytt fynd</button></div>
   <div id="f-mapcard" class="card" style="display:none;padding:10px 10px 8px">
     <div class="map" id="f-map"></div>
+    <div class="maphint" id="f-hint"></div>
     <div class="legend" id="f-legend"></div>
   </div>
   <div class="countrow"><div class="count" id="f-count"></div><select id="f-sort" aria-label="Sortera"></select></div>
@@ -209,11 +212,13 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
   <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Om Lamell</h1></div></div>
 
   <div class="card small">
-        <p style="margin:0 0 8px">Version <span id="ver"></span>. Lamell är gratis, utan reklam och fungerar helt offline – inget du fotar eller sparar lämnar telefonen.</p>
+        <p style="margin:0 0 8px">Version <span id="ver"></span>. Lamell är gratis, utan reklam och fungerar offline – bara kartorna behöver internet. Inget du fotar eller sparar lämnar telefonen.</p>
     <p style="margin:0 0 8px"><b>Arterna:</b> 250 svenska svampar. Varje art länkar till Artfakta (SLU Artdatabanken) och GBIF för fler foton, fyndkartor och längre beskrivningar. Rödlistekategorierna följer Rödlistan 2025 från SLU Artdatabanken, och arterna är grupperade efter familj.</p>
     <p style="margin:0 0 8px"><b>Foton:</b> Fotona kommer från Wikimedia Commons och har öppna licenser (CC0, CC BY eller CC BY-SA). Fotograf och licens står under varje bild.</p>
     <p style="margin:0 0 8px"><b>Bildigenkänning:</b> <span id="model-info">Danish Fungi 2020-modellen (Picek m.fl., WACV 2022), EfficientNet-B3 tränad på 1 604 arter från Danmark. Licens CC BY-NC 4.0 – modellen får inte användas kommersiellt.</span></p>
-    <p style="margin:0 0 8px"><b>Kartor:</b> Kartbilderna kommer från OpenStreetMap (© OpenStreetMap-bidragsgivare, ODbL) och utbredningen från GBIF (Global Biodiversity Information Facility). Kartorna kräver internet – dina fynd sparas ändå bara i telefonen, men kartbitarna för området hämtas från OpenStreetMap när du tittar på kartan. Kartvisningen använder Leaflet (BSD-licens).</p>
+    <p style="margin:0 0 8px"><b>Kartor:</b> Kartbilderna kommer från <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, en fri världskarta som görs av frivilliga (© OpenStreetMap-bidragsgivare, licens ODbL). Kartorna används för dina fynd och för artens utbredning.</p>
+    <p style="margin:0 0 8px"><b>Utbredning:</b> Utbredningskartan på varje artsida visar fynd som rapporterats till <a href="https://www.gbif.org/">GBIF</a> (Global Biodiversity Information Facility), ett internationellt nätverk som samlar artfynd från museer, forskare och rapportsystem som Artportalen. Kartan centreras där telefonen senast visste att du var. Knappen GBIF på artsidan leder till artens sida där.</p>
+    <p style="margin:0 0 8px"><b>Integritet:</b> Kartorna kräver internet. När du tittar på en karta hämtas kartbitar för det område kartan visar från OpenStreetMap och GBIF, så de ser vilket område det är. Dina fynd, foton och anteckningar skickas aldrig någonstans. Kartvisningen använder Leaflet (BSD-licens).</p>
     <p style="margin:0 0 8px"><b>Licens:</b> Källkoden är fri programvara under GNU General Public License v3. <a href="https://github.com/jonsolberg/lamell">Källkod på GitHub</a></p>
     <div class="btns"><a class="btn primary" href="https://ko-fi.com/jonsolberg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>Support me</a><a class="btn" href="https://jonsolberg.se:8080/">jonsolberg.se</a></div>
   </div>
@@ -281,7 +286,7 @@ if (!window.Android) {
     canClassify(){ return false; }, classify(){}, locate(){ setTimeout(()=>onLocation({lat:57.7089,lon:11.9746,acc:12,time:Date.now()}),500); },
     readFinds(){ return localStorage.getItem("finds")||"[]"; }, writeFinds(s){ localStorage.setItem("finds",s); return true; },
     cleanPhotos(){}, share(t){ console.log(t); }, shareFile(n,m,c){ console.log(n,c); }, shareFind(t){ console.log(t); },
-    openUrl(u){ window.open(u); }, version(){ return "dev"; }, isSystemDark(){ return matchMedia("(prefers-color-scheme: dark)").matches; }, setDark(){}
+    openUrl(u){ window.open(u); }, lastLocation(){ return localStorage.getItem("lastPos")||""; }, version(){ return "dev"; }, isSystemDark(){ return matchMedia("(prefers-color-scheme: dark)").matches; }, setDark(){}
   };
 }
 
@@ -302,7 +307,8 @@ const BOOKS = [
 const LINKS = [
   {t:"Giftinformationscentralen – giftiga svampar", d:"Bilder och fakta om de giftigaste svamparna i Sverige, och vad du gör vid förgiftning.", u:"https://giftinformation.se/svampregister/"},
   {t:"Artfakta – SLU Artdatabanken", d:"Officiell artinformation, rödlistning och fynd i Sverige.", u:"https://artfakta.se/"},
-  {t:"GBIF – Global Biodiversity Information Facility", d:"Fynddata och utbredningskartor för arter i hela världen.", u:"https://www.gbif.org/"},
+  {t:"GBIF – Global Biodiversity Information Facility", d:"Fynddata och utbredningskartor för arter i hela världen. Källan till utbredningskartorna i appen.", u:"https://www.gbif.org/"},
+  {t:"OpenStreetMap", d:"Den fria världskartan som kartorna i appen bygger på. Du kan själv bidra med stigar och annat.", u:"https://www.openstreetmap.org/"},
   {t:"Nationalnyckeln till Sveriges flora och fauna", d:"SLU Artdatabankens bokverk om Sveriges arter, på uppdrag av riksdagen.", u:"https://www.slu.se/artdatabanken/publikationer"},
   {t:"Artportalen", d:"Rapportera dina fynd så att de kommer forskning och naturvård till nytta.", u:"https://www.artportalen.se/"},
   {t:"Sveriges Mykologiska Förening", d:"Svampkurser, exkursioner och lokala svampföreningar.", u:"https://svampar.se/"},
@@ -434,7 +440,7 @@ function openSpecies(id){
     ${RECOG && !RECOG.has(s.id) ? `<div class="warnbox info"><b>Okänd för bildigenkänningen</b>Bildmodellen är tränad på danska fynd och känner inte till den här arten, så den föreslås aldrig när du fotar. Bestäm den med beskrivningen och förväxlingsarterna.</div>` : ""}
     <div class="card"><h3>Kännetecken</h3><div>${esc(s.k)}</div></div>
     <div class="card"><h3>Växtplats och säsong</h3><div>${esc(s.h)}</div><div class="months">${months}</div></div>
-    ${GBIF[s.id] ? `<div class="card"><h3>Utbredning</h3><div class="small muted">Fynd rapporterade till GBIF. Nyps för att zooma. Kräver internet.</div><div class="map small" id="sd-map"></div></div>` : ""}
+    ${GBIF[s.id] ? `<div class="card"><h3>Utbredning</h3><div class="small muted">Fynd som rapporterats till GBIF, med kartan centrerad där du är. Kräver internet.</div><div class="map tall" id="sd-map"></div><div class="maphint">${MAP_HINT}</div></div>` : ""}
     <div class="card"><h3>Att tänka på</h3><div>${esc(s.n)}</div></div>
     ${looks.length ? `<div class="card"><h3>Förväxlingsrisk</h3><div class="list" style="margin-top:6px">${looks.map(x=>`
       <button class="item" onclick="openSpecies(${x.id})">${pic(x)}<span class="t"><div class="n">${esc(x.sv)}</div><div class="l">${esc(x.la)}</div></span>${badge(x.e)}</button>`).join("")}</div></div>` : ""}
@@ -600,7 +606,7 @@ function renderFindEditor(){
 
     <label class="f">Position</label>
     <div class="card" style="margin:0">
-      <div id="fe-pos">${f.lat!=null?`<b>${esc(fmtPos(f))}</b><div class="map small" id="fe-map"></div>`:'<span class="muted">Ingen position sparad</span>'}</div>
+      <div id="fe-pos">${f.lat!=null?`<b>${esc(fmtPos(f))}</b><div class="map small" id="fe-map"></div><div class="maphint">${MAP_HINT}</div>`:'<span class="muted">Ingen position sparad</span>'}</div>
       <div class="btns"><button class="btn" onclick="getPosition()">📍 Hämta position</button>${f.lat!=null?`<button class="btn" onclick="openMap()">Visa på karta</button><button class="btn danger" onclick="clearPos()">Ta bort</button>`:""}</div>
     </div>
 
@@ -662,6 +668,7 @@ window.onLocation = o => {
   if (!wantPos || !editing) return; wantPos = false;
   if (o.error){ const el=$("fe-pos"); if (el) el.innerHTML = `<span class="muted">${esc(o.error)}</span>`; return; }
   readEditor();
+  try { localStorage.setItem("lastPos", JSON.stringify({lat:o.lat, lon:o.lon})); } catch(e){}
   editing.lat = o.lat; editing.lon = o.lon; editing.acc = o.acc; if (o.alt!=null) editing.alt = o.alt;
   renderFindEditor();
 };
@@ -712,6 +719,16 @@ function ask(title, text, buttons){
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const E_COLOR = {M:"#2f7a3e", O:"#7a7a72", G:"#c26a12", D:"#c0201c", x:"#3f6b4a"};
 const maps = {};
+const MAP_HINT = "Nyp för att zooma. Dra med två fingrar för att flytta kartan.";
+// Maps take two fingers, so one finger still scrolls the page.
+const TWO_FINGER = {dragging:false, touchZoom:true, doubleClickZoom:true, scrollWheelZoom:false, tap:false};
+function hereGuess(){
+  let p = null;
+  try { const s = Android.lastLocation ? Android.lastLocation() : ""; if (s) p = JSON.parse(s); } catch(e){}
+  if (!p) try { p = JSON.parse(localStorage.getItem("lastPos")||"null"); } catch(e){}
+  if (!p){ const f = finds.filter(x=>x.lat!=null).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0]; if (f) p = {lat:f.lat, lon:f.lon, find:true}; }
+  return p;
+}
 function makeMap(el, opts){
   if (!window.L || !$(el)) return null;
   if (maps[el]) { maps[el].remove(); delete maps[el]; }
@@ -731,7 +748,8 @@ function overviewMap(list){
   const vis = $("v-finds").classList.contains("on");
   if (!vis) { overviewMap.pending = list; return; }
   overviewMap.pending = null;
-  const m = makeMap("f-map", {tap:true});
+  const m = makeMap("f-map", Object.assign({}, TWO_FINGER, {dragging: !L.Browser.mobile}));
+  $("f-hint").textContent = MAP_HINT;
   const group = L.featureGroup(pts.map(f => marker(f).bindPopup(
     `<b>${esc(findName(f))}</b><br>${esc(fmtDate(f.date))}${f.place?"<br>"+esc(f.place):""}<br><button onclick="editFind('${f.id}')">Öppna fyndet</button>`))).addTo(m);
   if (pts.length === 1) m.setView([pts[0].lat, pts[0].lon], 14);
@@ -742,7 +760,7 @@ function overviewMap(list){
     `<span style="flex:1;text-align:right">${pts.length} av ${list.length} fynd har position</span>`;
 }
 function findMap(f){
-  const m = makeMap("fe-map", {dragging:false, touchZoom:true, doubleClickZoom:true, scrollWheelZoom:false});
+  const m = makeMap("fe-map", TWO_FINGER);
   if (!m) return;
   m.setView([f.lat, f.lon], 15);
   marker(f).addTo(m);
@@ -750,9 +768,13 @@ function findMap(f){
   m.on("click", openMap);
 }
 function speciesMap(key){
-  const m = makeMap("sd-map", {dragging:false, touchZoom:true, scrollWheelZoom:false, minZoom:2, maxZoom:10});
+  const m = makeMap("sd-map", Object.assign({}, TWO_FINGER, {minZoom:2, maxZoom:12}));
   if (!m) return;
-  m.setView([62.5, 16], 4);
+  const here = hereGuess();
+  if (here){
+    m.setView([here.lat, here.lon], 7);
+    if (!here.find) L.circleMarker([here.lat, here.lon], {radius:7, weight:3, color:"#fff", fillColor:"#2a6fdb", fillOpacity:1}).bindTooltip("Du är här").addTo(m);
+  } else m.setView([62.5, 16], 4);
   L.tileLayer(`https://api.gbif.org/v2/map/occurrence/density/{z}/{x}/{y}@1x.png?taxonKey=${key}&bin=hex&hexPerTile=60&style=classic.poly`,
     {maxZoom:10, tileSize:512, zoomOffset:-1, attribution:'Fynd: <a href="https://www.gbif.org/">GBIF</a>', opacity:.9}).addTo(m);
 }

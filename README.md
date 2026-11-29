@@ -1,6 +1,6 @@
 # Lamell (Android)
 
-A field guide to Swedish mushrooms that works fully offline: 250 species with edibility, look-alikes and season, on-device image recognition, and a private log of your finds with GPS positions. The app is in Swedish.
+A field guide to Swedish mushrooms that works offline: 250 species with edibility, look-alikes, season and GBIF distribution maps, on-device image recognition, and a private log of your finds with GPS positions on an OpenStreetMap map. Only the maps need internet. The app is in Swedish.
 
 > **Lamell is an aid, not a guarantee.** Image recognition and descriptions can be wrong, and several deadly mushrooms look like edible ones. Never eat a mushroom you have not identified with certainty yourself. Suspected poisoning in Sweden: call 112 and ask for Giftinformation (non-urgent: 010-456 67 00).
 
@@ -14,7 +14,7 @@ A field guide to Swedish mushrooms that works fully offline: 250 species with ed
   <img src="docs/screenshot-dark.png" width="200" alt="Lamell in dark mode, death cap page">
 </p>
 
-- **Species (Arter):** 250 Swedish mushrooms, 243 of them with an openly licensed photo – edible, inedible, poisonous and deadly – with key features, habitat, a season calendar, notes, look-alikes (tap to compare), taste rating, red-list status (Rödlistan 2025) and a distribution map from GBIF. Search by Swedish or scientific name; filter by edibility, family, "in season now" or red-listed; sort by name, scientific name, taste rating, edibility, season start, red-list category or family. Every species links to its page on Artfakta (SLU Artdatabanken) and GBIF.
+- **Species (Arter):** 250 Swedish mushrooms, 243 of them with an openly licensed photo – edible, inedible, poisonous and deadly – with key features, habitat, a season calendar, notes, look-alikes (tap to compare), taste rating, red-list status (Rödlistan 2025) and a distribution map of reported finds from [GBIF](https://www.gbif.org/), centred on where you are. Pinch to zoom and drag with two fingers to move the maps, so one finger still scrolls the page. Search by Swedish or scientific name; filter by edibility, family, "in season now" or red-listed; sort by name, scientific name, taste rating, edibility, season start, red-list category or family. Every species links to its page on Artfakta (SLU Artdatabanken) and GBIF.
 - **Identify (Identifiera):** take a photo or pick one from the gallery (or share one to Lamell from another app). A neural network running on the phone suggests the most likely species. Add photos of the cap, the underside and the stem base, and Lamell combines them. Deadly and poisonous candidates are flagged, and so are uncertain results.
 - **Finds (Fynd):** save where you found mushrooms, with date, GPS position and accuracy, place name, amount, notes and photos. See all your finds on an OpenStreetMap map, sort them by date, species or place, open a find in your map app, share it, or export all finds as GPX (map apps) or CSV (spreadsheets). Everything stays on the phone.
 - **Books (Böcker):** Swedish field guides with links to Libris (the Swedish libraries' joint catalogue), official sources (Giftinformationscentralen, Artfakta, Nationalnyckeln, Artportalen, 1177) and emergency numbers.
@@ -50,7 +50,7 @@ Release builds are signed with the key in the repository secrets `SIGNING_KEYSTO
 - Image recognition: Danish Fungi 2020 by Lukáš Picek, Milan Šulc, Jiří Matas et al. (*Danish Fungi 2020 – Not Just Another Image Recognition Dataset*, WACV 2022). The model weights are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) and may not be used commercially. They are not covered by the GPL licence below.
 - Photos: [Wikimedia Commons](https://commons.wikimedia.org/) photographers, under CC0, public domain, CC BY or CC BY-SA. The photographer and licence are shown under every photo in the app and listed in `app/src/main/assets/data/photos.json`; `scripts/fetch_photos.py` picks them (the species' image on Wikidata, otherwise its Commons category).
 - Taxon ids and red-list categories: [Artfakta](https://artfakta.se/), SLU Artdatabanken.
-- Maps: map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), occurrence maps from [GBIF](https://www.gbif.org/), shown with [Leaflet](https://leafletjs.com/) (BSD 2-Clause).
+- Maps: map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), occurrence maps from [GBIF](https://www.gbif.org/), shown with [Leaflet](https://leafletjs.com/) (BSD 2-Clause). When you look at a map, the tiles for that area are fetched from OpenStreetMap and GBIF; your finds, photos and notes never leave the phone.
 - [ONNX Runtime](https://onnxruntime.ai/) (MIT) and [AndroidX](https://developer.android.com/jetpack/androidx) (Apache 2.0).
 
 ## Support
