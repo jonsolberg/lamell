@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+# Looks up every species in data/species.json in the GBIF backbone taxonomy
+# and writes data/gbif.json ({artfakta id: GBIF taxon key}). The app uses the
+# key for the link to the species page on gbif.org and for the distribution
+# map (GBIF map tiles) on each species page.
+#
+# Part of Lamell. Copyright (C) 2026 Jon Solberg
+# Licensed under the GNU General Public License v3 or later. See LICENSE.
+
+import json
+import os
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+DATA = os.path.join(os.path.dirname(__file__), "..", "app", "src", "main", "assets", "data")
+UA = {"User-Agent": "Lamell (https://github.com/jonsolberg/lamell)", "Accept": "application/json"}
+# Names GBIF knows under another spelling or rank.
+OVERRIDE = {"Suillus grevillei var. clintonianus": "Suillus clintonianus"}
+
+
+def clean(la):
+    la = OVERRIDE.get(la, la)
+    la = re.sub(r"\s+(s\.\s?lat\.?|s\.\s?str\.?)$", "", la)
+    return la.split("/")[0].strip()
+
+
+def match(name):
+    q = urllib.parse.urlencode({"name": name, "kingdom": "Fungi", "strict": "true"})
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request("https://api.gbif.org/v1/species/match?" + q, headers=UA)
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except Exception as e:  # network hiccup: wait and retry
+            print("retry", name, e, file=sys.stderr)
+            time.sleep(3 * (attempt + 1))
+    return {}
+
+
+def main():
+    species = json.load(open(os.path.join(DATA, "species.json"), encoding="utf-8"))
+    syn = json.load(open(os.path.join(DATA, "synonyms.json"), encoding="utf-8"))
+    old = {v: k for k, v in syn.items()}
+    out, missing = {}, []
+    for s in species:
+        name = clean(s["la"])
+        r = match(name)
+        if not r.get("usageKey") and name in old:
+            r = match(old[name])
+        key = r.get("acceptedUsageKey") or r.get("usageKey")
+        if key:
+            out[str(s["id"])] = key
+            if r.get("matchType") != "EXACT" or r.get("status") != "ACCEPTED":
+                print(f"note: {s['sv']} ({name}) -> {r.get('scientificName')} [{r.get('matchType')}, {r.get('status')}]")
+        else:
+            missing.append(f"{s['sv']} ({name})")
+        time.sleep(0.1)
+    with open(os.path.join(DATA, "gbif.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, separators=(",", ":"))
+    print(f"{len(out)} of {len(species)} species matched")
+    for m in missing:
+        print("missing:", m)
+
+
+if __name__ == "__main__":
+    main()

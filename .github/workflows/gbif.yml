@@ -1,0 +1,28 @@
+name: GBIF keys
+
+# Runs scripts/fetch_gbif.py and commits data/gbif.json to main.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/fetch_gbif.py
+      - app/src/main/assets/data/species.json
+
+permissions:
+  contents: write
+
+jobs:
+  gbif:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python scripts/fetch_gbif.py
+      - name: Commit GBIF keys
+        run: |
+          git config user.name "Jon Solberg"
+          git config user.email "jonsolberg@users.noreply.github.com"
+          git add app/src/main/assets/data/gbif.json
+          git diff --cached --quiet || { git commit -qm "GBIF taxon keys"; git push origin HEAD:main; }
