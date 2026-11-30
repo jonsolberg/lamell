@@ -775,11 +775,14 @@ function speciesMap(key){
     m.setView([here.lat, here.lon], 7);
     if (!here.find) L.circleMarker([here.lat, here.lon], {radius:7, weight:3, color:"#fff", fillColor:"#2a6fdb", fillOpacity:1}).bindTooltip("Du är här").addTo(m);
   } else m.setView([62.5, 16], 4);
-  // Hexagons for the overview; small squares when zoomed in, so single finds stay visible.
+  // Hexagons that grow as you zoom in, plus a marker for each find from zoom 10, so finds
+  // stay visible all the way in (there are few finds per square kilometre).
   const gbif = (q, o) => L.tileLayer(`https://api.gbif.org/v2/map/occurrence/density/{z}/{x}/{y}@1x.png?taxonKey=${key}&${q}`,
     Object.assign({tileSize:512, zoomOffset:-1, attribution:'Fynd: <a href="https://www.gbif.org/">GBIF</a>', opacity:.9}, o)).addTo(m);
   gbif("bin=hex&hexPerTile=60&style=classic.poly", {maxZoom:9});
-  gbif("bin=square&squareSize=8&style=classic.poly", {minZoom:10, maxZoom:17, maxNativeZoom:16});
+  gbif("bin=hex&hexPerTile=24&style=classic.poly", {minZoom:10, maxZoom:12});
+  gbif("bin=hex&hexPerTile=10&style=classic.poly", {minZoom:13, maxZoom:17, maxNativeZoom:16});
+  gbif("style=orange.marker", {minZoom:10, maxZoom:17, maxNativeZoom:16, opacity:1});
 }
 
 // ---------------------------------------------------------------------------
