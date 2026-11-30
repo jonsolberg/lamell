@@ -768,15 +768,18 @@ function findMap(f){
   m.on("click", openMap);
 }
 function speciesMap(key){
-  const m = makeMap("sd-map", Object.assign({}, TWO_FINGER, {minZoom:2, maxZoom:12}));
+  const m = makeMap("sd-map", Object.assign({}, TWO_FINGER, {minZoom:2, maxZoom:17}));
   if (!m) return;
   const here = hereGuess();
   if (here){
     m.setView([here.lat, here.lon], 7);
     if (!here.find) L.circleMarker([here.lat, here.lon], {radius:7, weight:3, color:"#fff", fillColor:"#2a6fdb", fillOpacity:1}).bindTooltip("Du är här").addTo(m);
   } else m.setView([62.5, 16], 4);
-  L.tileLayer(`https://api.gbif.org/v2/map/occurrence/density/{z}/{x}/{y}@1x.png?taxonKey=${key}&bin=hex&hexPerTile=60&style=classic.poly`,
-    {maxZoom:10, tileSize:512, zoomOffset:-1, attribution:'Fynd: <a href="https://www.gbif.org/">GBIF</a>', opacity:.9}).addTo(m);
+  // Hexagons for the overview; small squares when zoomed in, so single finds stay visible.
+  const gbif = (q, o) => L.tileLayer(`https://api.gbif.org/v2/map/occurrence/density/{z}/{x}/{y}@1x.png?taxonKey=${key}&${q}`,
+    Object.assign({tileSize:512, zoomOffset:-1, attribution:'Fynd: <a href="https://www.gbif.org/">GBIF</a>', opacity:.9}, o)).addTo(m);
+  gbif("bin=hex&hexPerTile=60&style=classic.poly", {maxZoom:9});
+  gbif("bin=square&squareSize=8&style=classic.poly", {minZoom:10, maxZoom:17, maxNativeZoom:16});
 }
 
 // ---------------------------------------------------------------------------
