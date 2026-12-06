@@ -13,8 +13,8 @@ android {
         applicationId = "se.jonsolberg.lamell"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "1.10"
+        versionCode = 12
+        versionName = "1.11"
         ndk {
             // ONNX Runtime ships about 17 MB of native code per CPU type. Phones from the last
             // years are all 64-bit ARM; debug builds also get x86_64 for the CI emulator.

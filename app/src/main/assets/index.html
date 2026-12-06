@@ -132,6 +132,13 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 .kres img,.kres .dot{width:40px;height:40px}
 #k-res{padding-bottom:84px}
 .miss{font-size:12px;color:var(--muted);margin-top:1px}
+.kfig{display:flex;justify-content:center;background:linear-gradient(var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);margin:10px 0 0;padding:6px}
+.kfig svg{width:100%;max-width:300px;height:auto;display:block}
+.ksec .sfig{float:right;width:100px;height:auto;margin:-4px -4px 4px 8px}
+.ksec .sfig.wide{float:none;display:block;width:230px;margin:6px auto 0}
+.ksec .sfig svg{color:var(--text)}
+.ksec::after{content:"";display:block;clear:both}
+.chip .ic{width:28px;height:28px;flex:none;margin:-4px 0 -4px -6px}
 .tdl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px}.tdl dt{color:var(--muted)}.tdl dd{margin:0}
 .cdots{display:inline-flex;gap:3px;vertical-align:-2px;margin-right:6px}.cdots i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
 .countrow{display:flex;align-items:center;gap:8px;margin:8px 0 4px}.countrow .count{flex:1;margin:0}
@@ -272,6 +279,7 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
   <div class="top"><button class="icon" aria-label="Tillbaka" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h2 style="flex:1">Beskriv svampen</h2><button class="btn" style="padding:7px 12px" onclick="resetKey()">Rensa</button></div>
   <div style="padding:0 16px 8px">
     <p class="small muted" style="margin:6px 0 0">Svara på det du ser och hoppa över resten. Förslagen uppdateras efter varje svar. Egenskaper med ✓/✗: tryck en gång för ja, en gång till för nej.</p>
+    <div class="kfig" id="k-fig" aria-label="Bild av svampen du beskriver"></div>
     <div id="k-q"></div>
     <div id="k-res"></div>
   </div>
@@ -574,7 +582,19 @@ function renderIdentify(loading){
     <div class="card" style="padding:10px"><div class="thumbs" style="margin:0">${imgs}</div>
       <div class="btns"><button class="btn" onclick="Android.takePhoto()">+ Foto</button><button class="btn" onclick="Android.pickPhoto()">+ Bild</button><button class="btn" onclick="clearSession()">Börja om</button></div></div>
     ${res}
-    <div class="btns wide"><button class="btn" onclick="openKey()">Förfina med beskrivning</button><button class="btn primary" onclick="findFromSession()">Spara som fynd</button></div>`;
+    ${combinedCard()}
+    <div class="btns wide"><button class="btn" onclick="openKey()">${Object.values(keyAns).some(isSet) ? "Ändra beskrivningen" : "Förfina med beskrivning"}</button><button class="btn primary" onclick="findFromSession()">Spara som fynd</button></div>`;
+}
+/** On the photo results: the ranking from photos and description together, once there is a description. */
+function combinedCard(){
+  if (!TRAITS || !Object.values(keyAns).some(isSet)) return "";
+  const r = rankKey(); if (!r || !r.photo) return "";
+  return `<div class="card"><h3>Bild och beskrivning tillsammans</h3>${r.rows.slice(0,3).map(x=>{
+    const pct = Math.round(x.p*100), nm = x.sp ? x.sp.sv : (x.e.sv || x.e.n);
+    return `<button class="pred" onclick="${x.sp ? `openSpecies(${x.sp.id})` : `openTrait(${TRAITS.indexOf(x.e)})`}">${x.sp ? pic(x.sp) : `<span class="dot e-${x.e.ed||"O"}">${ICON[x.e.ed||"O"]}</span>`}
+      <span style="flex:1;min-width:0"><div class="n" style="font-weight:600">${esc(nm)}</div><div class="small muted"><i>${esc(x.sp ? x.sp.la : x.e.n)}</i></div><div class="bar"><i style="width:${Math.max(2,pct)}%"></i></div></span>
+      <span class="pct">${pct < 1 ? "<1" : pct} %</span></button>`; }).join("")}
+    <p class="small muted" style="margin:8px 0 0">Vägt ihop av bildigenkänningen och de ${r.answered} egenskaper du har beskrivit.</p></div>`;
 }
 function clearSession(){ session = null; keyAns = {}; renderIdentify(); cleanPhotos(); }
 function findFromSession(){
@@ -785,7 +805,7 @@ const KEY_Q = [
 function capType(a){ return !a.t || "GPTV".includes(a.t); }
 const qKeys = q => q.tri ? q.tri.map(x=>x[0]) : [q.k];
 const isSet = v => v != null && !(Array.isArray(v) && !v.length);
-function clearSection(s){ KEY_Q.filter(q=>q.s===s).forEach(q=>qKeys(q).forEach(k=>delete keyAns[k])); renderKey(); }
+function clearSection(s){ KEY_Q.filter(q=>q.s===s).forEach(q=>qKeys(q).forEach(k=>delete keyAns[k])); renderKey(); renderIdentify(); }
 
 const lab = hex => {
   let [r,g,b] = [1,3,5].map(i=>parseInt(hex.substr(i,2),16)/255).map(c=>c>0.04045?((c+0.055)/1.055)**2.4:c/12.92);
@@ -913,6 +933,130 @@ function rankKey(){
   return {rows: out.slice(0,8), answered, photo: pp.size>0};
 }
 
+// ---------------------------------------------------------------------------
+// Stylised pictures of the mushroom being described, redrawn after every answer.
+const KC = {cap:"#b5804f", gill:"#eee0c2", stem:"#f3ead6", line:"rgba(40,30,20,.35)", spot:"#fbf7ee"};
+const shade = (hex, f) => { const n = parseInt(hex.slice(1),16); const c = [n>>16, (n>>8)&255, n&255].map(v=>Math.max(0,Math.min(255,Math.round(f<0 ? v*(1+f) : v+(255-v)*f)))); return "#"+c.map(v=>v.toString(16).padStart(2,"0")).join(""); };
+const SIZE_W = {"0-30":40, "30-60":56, "60-100":70, "100-150":84, "150-400":96};
+const STEM_W = {"0-5":7, "5-10":11, "10-20":17, "20-80":25};
+let figN = 0;
+function mushroomSVG(a, view){
+  const id = "f" + (++figN), t = a.t || "G";
+  const cap = a.cap || KC.cap, gill = a.gc || (t==="V" ? shade(cap,.25) : KC.gill), stem = a.stc || (t==="P" && !a.stc ? "#efe2c4" : KC.stem);
+  const W = SIZE_W[a.size] || 72, sw = STEM_W[a.sw] || (t==="P" ? 20 : 12);
+  const defs = `<defs><linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(cap,.18)}"/><stop offset="1" stop-color="${shade(cap,-.25)}"/></linearGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(stem,.2)}"/><stop offset="1" stop-color="${shade(stem,-.12)}"/></linearGradient></defs>`;
+  if (view === "under") return underSVG(a, id, cap, gill, stem, defs);
+  if (view === "stem") return stemSVG(a, id, stem, sw, defs);
+  if (view === "capTop") return capTopSVG(a, id, cap, W, defs);
+  const icon = view === "icon";
+  let ground = "";
+  if (!icon){
+    if (a.sub==="v" || a.sub==="s") ground = `<path d="M0 104 Q60 96 120 104 V120 H0Z" fill="#8a6a4a"/><path d="M8 108 H50 M64 111 H112 M20 114 H90" stroke="#6e5238" stroke-width="1.5" stroke-linecap="round"/>`;
+    else if (a.sub==="l") ground = `<path d="M0 106 Q60 100 120 106 V120 H0Z" fill="#7a8a4a"/><path d="M16 108 q6-6 12 0 q-6 4-12 0 M70 110 q7-6 14 0 q-7 4-14 0 M96 107 q5-5 10 0 q-5 3-10 0" fill="#b8863c"/>`;
+    else ground = `<path d="M0 106 Q60 99 120 106 V120 H0Z" fill="#5f7d4e"/><path d="M14 106 l-2-7 M18 105 l1-8 M100 106 l2-7 M104 106 l-1-6 M84 108 l1-6" stroke="#86a86e" stroke-width="1.6" stroke-linecap="round"/>`;
+  }
+  const s = (x, y, k) => one(a, t, id, cap, gill, stem, W*k, sw*k, x, y, icon);
+  let body;
+  if ("GPTV".includes(t)){
+    body = (a.cl===1 && !icon ? s(34, 104, .62) + s(88, 104, .7) : "") + s(60, 105, a.cl===1 && !icon ? .85 : 1);
+  } else body = other(t, id, a, cap, icon);
+  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${defs}${ground}${body}</svg>`;
+}
+function one(a, t, id, cap, gill, stem, W, sw, cx, base, icon){
+  const H = W*.42, top = base - 40*W/72 - H, rim = top + H;           // cap top and rim
+  const x0 = cx - W/2, x1 = cx + W/2, st = sw/2;
+  let o = "";
+  // stem
+  const sb = st * (t==="P" ? 1.35 : 1.15);
+  o += `<path d="M${cx-st} ${rim} C${cx-st} ${(rim+base)/2} ${cx-sb} ${base-6} ${cx-sb} ${base} H${cx+sb} C${cx+sb} ${base-6} ${cx+st} ${(rim+base)/2} ${cx+st} ${rim}Z" fill="url(#${id}s)" stroke="${KC.line}" stroke-width=".8"/>`;
+  if (t==="P" && !icon) o += `<path d="M${cx-st+2} ${rim+8} l4 4 M${cx} ${rim+10} l4 4 M${cx-st+3} ${rim+18} l4 4 M${cx+1} ${rim+20} l4 4" stroke="${shade(stem,-.2)}" stroke-width=".8"/>`;
+  if (a.ri===1) o += `<path d="M${cx-st-3} ${rim+9} Q${cx} ${rim+16} ${cx+st+3} ${rim+9} L${cx+st} ${rim+5} Q${cx} ${rim+9} ${cx-st} ${rim+5}Z" fill="${shade(stem,.3)}" stroke="${KC.line}" stroke-width=".8"/>`;
+  if (a.ju===1 && !icon){ const jc = a.jc || "#f8f4ea"; o += `<circle cx="${cx+st+3}" cy="${rim+4}" r="2.4" fill="${jc}" stroke="${KC.line}" stroke-width=".5"/><path d="M${cx+st+3} ${rim+8} q-2 3 0 4.5 q2-1.5 0-4.5" fill="${jc}" stroke="${KC.line}" stroke-width=".5"/>`; }
+  // underside band
+  if (t==="V"){
+    o += `<path d="M${x0+4} ${rim} Q${cx} ${rim+10} ${x1-4} ${rim} L${cx+st} ${rim+14} H${cx-st}Z" fill="${gill}"/>`;
+    for (let i=-3;i<=3;i++) o += `<path d="M${cx+i*W/9} ${rim+2} Q${cx+i*st/4} ${rim+8} ${cx+i*st/4} ${rim+14}" stroke="${shade(gill,-.25)}" stroke-width=".9" fill="none"/>`;
+  } else {
+    o += `<path d="M${x0+2} ${rim} Q${cx} ${rim+7} ${x1-2} ${rim}Z" fill="${gill}" stroke="${KC.line}" stroke-width=".6"/>`;
+    if (t==="G") for (let i=1;i<12;i++){ const x = x0+2+i*(W-4)/12; o += `<path d="M${x} ${rim+.5} L${cx+(x-cx)*.35} ${rim+3.5}" stroke="${shade(gill,-.25)}" stroke-width=".6"/>`; }
+    if (t==="T") for (let i=1;i<11;i++){ const x = x0+4+i*(W-8)/11; o += `<path d="M${x-1.4} ${rim+1} L${x} ${rim+6} L${x+1.4} ${rim+1}Z" fill="${shade(gill,-.1)}"/>`; }
+    if (t==="P") for (let i=1;i<12;i++){ const x = x0+4+i*(W-8)/12; o += `<circle cx="${x}" cy="${rim+2.2}" r=".7" fill="${shade(gill,-.35)}"/>`; }
+  }
+  // cap
+  if (t==="V") o += `<path d="M${x0} ${rim} Q${x0+4} ${top+H*.25} ${cx} ${top+H*.45} Q${x1-4} ${top+H*.25} ${x1} ${rim} Q${x1-W*.15} ${rim+3} ${cx+W*.2} ${rim-1} Q${cx} ${rim+3} ${cx-W*.2} ${rim-1} Q${x0+W*.15} ${rim+3} ${x0} ${rim}Z" fill="url(#${id}c)" stroke="${KC.line}" stroke-width=".8"/>`;
+  else o += `<path d="M${x0} ${rim} C${x0} ${top+H*.15} ${cx-W*.3} ${top} ${cx} ${top} C${cx+W*.3} ${top} ${x1} ${top+H*.15} ${x1} ${rim} Q${cx} ${rim+3} ${x0} ${rim}Z" fill="url(#${id}c)" stroke="${KC.line}" stroke-width=".8"/>`;
+  if (t!=="V") o += `<path d="M${cx-W*.32} ${top+H*.45} Q${cx-W*.26} ${top+H*.12} ${cx-W*.05} ${top+H*.08}" stroke="${shade(a.cap||KC.cap,.45)}" stroke-width="${Math.max(1.2,W/30)}" stroke-linecap="round" fill="none" opacity=".7"/>`;
+  if (a.sp===1){ const pts=[[-.25,.45],[0,.25],[.22,.42],[-.08,.6],[.32,.72],[-.36,.75],[.1,.78]]; o += pts.map(([u,v])=>`<ellipse cx="${cx+u*W}" cy="${top+v*H}" rx="${W/26}" ry="${W/34}" fill="${KC.spot}" stroke="${KC.line}" stroke-width=".4"/>`).join(""); }
+  if (a.sc===1){ for (let r=0;r<3;r++) for (let i=-3;i<=3;i++){ const x = cx + i*W/9 + (r%2)*W/18, y = top + H*(.3 + r*.2); if (Math.abs(x-cx) < W*(.28+r*.08)) o += `<path d="M${x-1.6} ${y} l1.6 2.6 l1.6 -2.6" fill="${shade(a.cap||KC.cap,-.35)}"/>`; } }
+  if (a.st===1) for (let i=-6;i<=6;i++){ const x = cx + i*W/14; o += `<path d="M${x} ${rim-.5} L${cx+(x-cx)*.92} ${rim-H*.28}" stroke="${shade(a.cap||KC.cap,-.3)}" stroke-width=".7"/>`; }
+  return o;
+}
+function other(t, id, a, cap, icon){
+  const c = `url(#${id}c)`, L = `stroke="${KC.line}" stroke-width=".8"`;
+  switch (t){
+    case "K": return `<path d="M96 14 V112 H120 V14Z" fill="#7a5a3e"/><path d="M96 14 V112" stroke="#5e4430" stroke-width="2"/>
+      <path d="M96 44 C70 44 40 50 36 60 C46 66 80 64 96 62Z" fill="${c}" ${L}/><path d="M40 60 C60 62 84 61 96 60" stroke="${shade(cap,-.3)}" stroke-width="1" fill="none"/>
+      <path d="M96 70 C76 70 54 74 50 82 C60 87 84 86 96 84Z" fill="${c}" ${L}/><path d="M60 54 C70 50 84 48 92 48" stroke="${shade(cap,.35)}" stroke-width="2" fill="none" opacity=".7"/>`;
+    case "F": { let o = ""; const br = (x,y,a2,l,d) => { if (d>4) return; const x2 = x + Math.sin(a2)*l, y2 = y - Math.cos(a2)*l;
+        o += `<path d="M${x} ${y} L${x2} ${y2}" stroke="${d%2 ? shade(cap,.08) : cap}" stroke-width="${14-d*2.6}" stroke-linecap="round"/>`; br(x2,y2,a2-.42,l*.74,d+1); br(x2,y2,a2+.42,l*.74,d+1); };
+      br(60,104,-.35,20,0); br(60,104,.35,20,0); br(60,104,0,24,0);
+      return `<ellipse cx="60" cy="104" rx="16" ry="4" fill="${shade(cap,-.25)}"/>` + o; }
+    case "M": { const head = "M60 22 C44 26 40 50 44 80 Q60 86 76 80 C80 50 76 26 60 22Z";
+      let o = `<clipPath id="${id}m"><path d="${head}"/></clipPath><path d="M54 104 C55 92 54 84 52 78 H68 C66 84 65 92 66 104Z" fill="url(#${id}s)" ${L}/><path d="${head}" fill="${c}"/><g clip-path="url(#${id}m)">`;
+      for (let r=0, y=28; y<84; y+=8.5, r++) for (let x=40+(r%2)*5; x<82; x+=10) o += `<ellipse cx="${x}" cy="${y}" rx="3.6" ry="3.1" fill="${shade(cap,-.42)}"/>`;
+      return o + `</g><path d="${head}" fill="none" ${L}/>`; }
+    case "R": return `<path d="M30 96 C24 70 40 46 60 46 C80 46 96 70 90 96 Q60 108 30 96Z" fill="${c}" ${L}/><path d="M44 60 Q52 52 62 52" stroke="${shade(cap,.45)}" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/>` +
+      [[50,70],[64,66],[74,78],[56,84],[44,82],[70,90]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="${shade(cap,.35)}"/>`).join("");
+    case "S": return `<path d="M24 64 Q60 54 96 64 Q92 100 60 102 Q28 100 24 64Z" fill="${c}" ${L}/><ellipse cx="60" cy="64" rx="36" ry="9" fill="${shade(cap,.15)}" ${L}/><ellipse cx="60" cy="66" rx="28" ry="5" fill="${shade(cap,-.15)}"/>`;
+    case "J": return `<path d="M30 80 C20 60 40 44 54 52 C60 36 84 40 86 56 C100 58 98 82 84 86 C76 98 50 98 42 90 C34 92 26 88 30 80Z" fill="${c}" ${L} opacity=".95"/><path d="M44 62 Q54 56 64 60 M60 70 Q70 64 80 70" stroke="${shade(cap,.4)}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".7"/>`;
+    default: return `<path d="M56 104 C57 90 56 76 54 64 H66 C64 76 63 90 64 104Z" fill="url(#${id}s)" ${L}/><path d="M60 30 C44 36 44 62 54 64 H66 C76 62 76 36 60 30Z" fill="${c}" ${L}/>`;
+  }
+}
+function capTopSVG(a, id, cap, W, defs){
+  const r = 18 + W*.28; let o = `<circle cx="60" cy="60" r="${r}" fill="url(#${id}r)" stroke="${KC.line}" stroke-width="1"/>`;
+  defs = defs.replace("</defs>", `<radialGradient id="${id}r" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="${shade(cap,.2)}"/><stop offset="1" stop-color="${shade(cap,-.25)}"/></radialGradient></defs>`);
+  if (a.sp===1) o += [[-.4,-.2],[.1,-.5],[.45,-.05],[-.1,.3],[.3,.45],[-.45,.35],[0,0]].map(([u,v])=>`<circle cx="${60+u*r}" cy="${60+v*r}" r="${r/9}" fill="${KC.spot}" stroke="${KC.line}" stroke-width=".4"/>`).join("");
+  if (a.sc===1) for (let k=0;k<36;k++){ const ang = k*2.4, rr = r*(.25+.6*((k*37)%10)/10); const x = 60+Math.cos(ang)*rr, y = 60+Math.sin(ang)*rr; o += `<path d="M${x-2} ${y-1} l2 3 l2 -3" fill="${shade(cap,-.4)}"/>`; }
+  if (a.st===1) for (let k=0;k<40;k++){ const ang = k*Math.PI/20; o += `<path d="M${60+Math.cos(ang)*r*.78} ${60+Math.sin(ang)*r*.78} L${60+Math.cos(ang)*r*.98} ${60+Math.sin(ang)*r*.98}" stroke="${shade(cap,-.35)}" stroke-width=".8"/>`; }
+  o += `<path d="M${60-r*.55} ${60-r*.25} A${r*.6} ${r*.6} 0 0 1 ${60-r*.1} ${60-r*.62}" stroke="${shade(cap,.5)}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>`;
+  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${defs}${o}</svg>`;
+}
+function underSVG(a, id, cap, gill, stem, defs){
+  const t = a.t || "G", R0 = 40, sr = (STEM_W[a.sw] || 12)/2 + 2;
+  let o = `<circle cx="50" cy="55" r="${R0+2}" fill="${shade(cap,-.15)}"/><circle cx="50" cy="55" r="${R0}" fill="${gill}" stroke="${KC.line}" stroke-width=".8"/>`;
+  const lum = (()=>{ const n = parseInt(gill.slice(1),16); return (.3*(n>>16) + .59*((n>>8)&255) + .11*(n&255))/255; })();
+  const dark = lum > .6 ? shade(gill,-.45) : shade(gill,.4);
+  if (t==="G"){ const n = {t:72, m:44, g:24}[a.gd] || 44; for (let i=0;i<n;i++){ const ang = i*2*Math.PI/n, inner = i%2 ? R0*.55 : sr; o += `<path d="M${50+Math.cos(ang)*inner} ${55+Math.sin(ang)*inner} L${50+Math.cos(ang)*(R0-1)} ${55+Math.sin(ang)*(R0-1)}" stroke="${dark}" stroke-width=".7"/>`; } }
+  else if (t==="P"){ const step = {s:4, m:5.5, l:8}[a.ps] || 5.5, rr = {s:.9, m:1.4, l:2.4}[a.ps] || 1.4;
+    for (let y=55-R0;y<=55+R0;y+=step*.87) for (let x=50-R0+((Math.round((y-15)/(step*.87)))%2)*step/2;x<=50+R0;x+=step){ const d = Math.hypot(x-50,y-55); if (d < R0-2 && d > sr) o += a.ps==="l" ? `<path d="M${x-rr} ${y} l${rr/2} ${-rr*.85} h${rr} l${rr/2} ${rr*.85} l${-rr/2} ${rr*.85} h${-rr}Z" fill="${dark}"/>` : `<circle cx="${x}" cy="${y}" r="${rr}" fill="${dark}"/>`; } }
+  else if (t==="T"){ for (let k=0;k<160;k++){ const ang = k*2.399, rr = sr + (R0-sr-2)*Math.sqrt(((k*0.618)%1)); o += `<circle cx="${50+Math.cos(ang)*rr}" cy="${55+Math.sin(ang)*rr}" r="1.3" fill="${dark}"/>`; } }
+  else if (t==="V"){ for (let i=0;i<22;i++){ const ang = i*2*Math.PI/22, mid = R0*.55, a2 = ang + .12; o += `<path d="M${50+Math.cos(ang)*sr} ${55+Math.sin(ang)*sr} Q${50+Math.cos(ang)*mid} ${55+Math.sin(ang)*mid} ${50+Math.cos(ang-.08)*(R0-2)} ${55+Math.sin(ang-.08)*(R0-2)} M${50+Math.cos(ang)*mid} ${55+Math.sin(ang)*mid} L${50+Math.cos(a2)*(R0-2)} ${55+Math.sin(a2)*(R0-2)}" stroke="${dark}" stroke-width="1.1" fill="none"/>`; } }
+  o += `<circle cx="50" cy="55" r="${sr}" fill="url(#${id}s)" stroke="${KC.line}" stroke-width=".8"/>`;
+  // cross-section showing how the gills meet the stem
+  if (t==="G"){
+    const at = a.at || "a", gx = 128, gy = 34;
+    const gillPath = {f:`M${gx+4} ${gy+6} L${gx+24} ${gy+6} Q${gx+22} ${gy+16} ${gx+6} ${gy+16} Q${gx+4} ${gy+12} ${gx+4} ${gy+6}Z`,
+      a:`M${gx} ${gy+6} L${gx+24} ${gy+6} Q${gx+22} ${gy+16} ${gx} ${gy+16}Z`,
+      u:`M${gx} ${gy+6} L${gx+24} ${gy+6} Q${gx+22} ${gy+16} ${gx+6} ${gy+16} Q${gx+4} ${gy+11} ${gx} ${gy+12}Z`,
+      n:`M${gx} ${gy+6} L${gx+24} ${gy+6} Q${gx+20} ${gy+14} ${gx} ${gy+26}Z`}[at];
+    o += `<g><path d="M${gx-8} ${gy} H${gx+26} Q${gx+28} ${gy+6} ${gx+24} ${gy+6} H${gx-8}Z" fill="${cap}" stroke="${KC.line}" stroke-width=".7"/>
+      <path d="M${gx-8} ${gy+6} H${gx} V${gy+60} H${gx-8}Z" fill="url(#${id}s)" stroke="${KC.line}" stroke-width=".7"/>
+      <path d="${gillPath}" fill="${gill}" stroke="${dark}" stroke-width=".7"/>
+      <text x="${gx+4}" y="${gy+64}" font-size="9" fill="currentColor" opacity=".6" text-anchor="middle">${({f:"fria",a:"breda",u:"urnupna",n:"nedlöpande"})[at]}</text></g>`;
+  }
+  return `<svg viewBox="0 0 ${t==="G"?170:100} 100" xmlns="http://www.w3.org/2000/svg">${defs}${o}</svg>`;
+}
+function stemSVG(a, id, stem, sw, defs){
+  const cx = 50, st = sw/2 + 2, top = 18, base = 92;
+  let o = `<path d="M${cx-st} ${top} C${cx-st} 55 ${cx-st*1.2} 84 ${cx-st*1.25} ${base} H${cx+st*1.25} C${cx+st*1.2} 84 ${cx+st} 55 ${cx+st} ${top}Z" fill="url(#${id}s)" stroke="${KC.line}" stroke-width=".8"/>`;
+  o += `<path d="M${cx-24} ${top} Q${cx} ${top-8} ${cx+24} ${top} Q${cx} ${top+5} ${cx-24} ${top}Z" fill="${a.cap||KC.cap}" stroke="${KC.line}" stroke-width=".7"/>`;
+  if (a.ri===1) o += `<path d="M${cx-st-4} ${top+16} Q${cx} ${top+25} ${cx+st+4} ${top+16} L${cx+st} ${top+10} Q${cx} ${top+15} ${cx-st} ${top+10}Z" fill="${shade(stem,.3)}" stroke="${KC.line}" stroke-width=".8"/>`;
+  if (a.cl===1) o += `<path d="M${cx+st+10} ${top+20} C${cx+st+10} 60 ${cx+st+8} 84 ${cx+st+7} ${base} H${cx+st+17} C${cx+st+16} 84 ${cx+st+16} 60 ${cx+st+16} ${top+20}Z" fill="${shade(stem,-.08)}" stroke="${KC.line}" stroke-width=".7"/>`;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${defs}${o}</svg>`;
+}
+const SEC_VIEW = {hatt:"capTop", under:"under", fot:"stem"};
+
 const TYPE_NAME = {G:"hatt med skivor", P:"hatt med rör", T:"hatt med taggar", V:"hatt med åsar", K:"ticka", F:"fingersvamp", M:"murkla", R:"rund, bollformad", S:"skålformad", J:"gelésvamp", X:"annan form"};
 const SUB_NAME = {m:"marken", v:"ved", s:"stubbar", r:"rötter", p:"andra svampar", l:"löv och barr"};
 const HAB_NAME = {B:"barrskog", L:"lövskog", G:"gräsmark", gran:"gran", tall:"tall", bjork:"björk", ek:"ek", bok:"bok", asp:"asp", hassel:"hassel", al:"al", sand:"sandmark"};
@@ -959,27 +1103,31 @@ async function openKey(){
   }
   openSheet("s-key"); renderKey();
 }
-function resetKey(){ keyAns = {}; renderKey(); }
+function resetKey(){ keyAns = {}; renderKey(); renderIdentify(); }
 function keySet(k, v){
   const q = KEY_Q.find(x=>x.k===k);
   if (q && q.multi){ const cur = new Set(keyAns[k]||[]); cur.has(v) ? cur.delete(v) : cur.add(v); keyAns[k] = [...cur]; }
   else keyAns[k] = keyAns[k] === v ? null : v;
-  renderKey();
+  renderKey(); renderIdentify();
 }
-function keyTri(k){ const v = keyAns[k]; keyAns[k] = v == null ? 1 : v === 1 ? 0 : null; renderKey(); }
+function keyTri(k){ const v = keyAns[k]; keyAns[k] = v == null ? 1 : v === 1 ? 0 : null; renderKey(); renderIdentify(); }
 function renderKey(){
   const a = keyAns;
   const qs = KEY_Q.filter(q=>!q.show || q.show(a));
+  figN = 0;
+  $("k-fig").innerHTML = mushroomSVG(a, "full");
   $("k-q").innerHTML = SECTIONS.map(([sid, stitle], si)=>{
     const sq = qs.filter(q=>q.s===sid); if (!sq.length) return "";
     const done = sq.some(q=>qKeys(q).some(k=>isSet(a[k])));
     const title = sid==="hatt" && !capType(a) ? "Svampen" : stitle;
-    return `<section class="ksec"><h3><span class="n ${done?"done":""}">${done?"✓":si+1}</span>${title}${done?`<button class="clr" onclick="clearSection('${sid}')">Rensa</button>`:""}</h3>${sq.map(q=>{
+    const fig = SEC_VIEW[sid] && (sid!=="hatt" || capType(a)) && (sid!=="under" || done || a.t) ? `<span class="sfig ${sid==="under" && (a.t||"G")==="G" ? "wide" : ""}">${mushroomSVG(a, SEC_VIEW[sid])}</span>` : "";
+    return `<section class="ksec"><h3><span class="n ${done?"done":""}">${done?"✓":si+1}</span>${title}${done?`<button class="clr" onclick="clearSection('${sid}')">Rensa</button>`:""}</h3>${fig}${sq.map(q=>{
       const t = typeof q.q === "function" ? q.q(a) : q.q;
       let body = "";
       if (q.opts) body = `<div class="kchips">${q.opts.map(([v,l])=>{
         const on = q.multi ? (a[q.k]||[]).includes(v) : a[q.k]===v;
-        return `<button class="chip ${on?"on":""}" onclick="keySet('${q.k}','${v}')">${esc(l)}</button>`; }).join("")}</div>`;
+        const ic = q.k==="t" ? `<span class="ic">${mushroomSVG({t:v, cap:"#b5804f"}, "icon")}</span>` : "";
+        return `<button class="chip ${on?"on":""}" onclick="keySet('${q.k}','${v}')">${ic}${esc(l)}</button>`; }).join("")}</div>`;
       if (q.sw) body = `<div class="kchips">${q.sw.map(([l,c])=>`<button class="chip ${a[q.k]===c?"on":""}" onclick="keySet('${q.k}','${c}')"><span class="cd" style="background:${c}"></span>${esc(l)}</button>`).join("")}</div>`;
       if (q.tri) body = `<div class="kchips">${q.tri.map(([k,l])=>`<button class="chip ${a[k]===1?"on":a[k]===0?"no":""}" onclick="keyTri('${k}')">${a[k]===1?'<span class="mk">✓</span>':a[k]===0?'<span class="mk">✗</span>':""}${esc(l)}</button>`).join("")}</div>`;
       return `<div class="kq"><b>${esc(t)}</b>${q.hint?`<div class="hint">${esc(q.hint)}</div>`:""}${body}</div>`;
