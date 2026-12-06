@@ -75,6 +75,15 @@ async def main():
             await page.screenshot(path=f"{OUT}/screenshot-identify.png")
             await page.evaluate("showView('finds')"); await page.wait_for_timeout(5000)
             await page.screenshot(path=f"{OUT}/screenshot-finds.png")
+            # The key: a red cap with white flakes, a ring and white gills, under birch.
+            await page.evaluate("session = null; showView('identify')"); await page.wait_for_timeout(300)
+            await page.evaluate("openKey()"); await page.wait_for_timeout(1200)
+            await page.evaluate("keyAns = {t:'G', sub:'m', hab:['bjork'], cap:'#c8281e', size:'100-150', sp:1, ri:1, gc:'#f4f1ea'}; renderKey()")
+            await page.wait_for_timeout(500)
+            await page.evaluate("document.querySelectorAll('.ksec')[2].scrollIntoView(); document.getElementById('s-key').scrollBy(0, -70)"); await page.wait_for_timeout(300)
+            await page.screenshot(path=f"{OUT}/screenshot-key.png")
+            await page.evaluate("document.querySelector('#k-res .card').scrollIntoView(); document.getElementById('s-key').scrollBy(0, -70)"); await page.wait_for_timeout(1500)
+            await page.screenshot(path=f"{OUT}/screenshot-key-results.png")
             await ctx.close()
         await b.close()
 

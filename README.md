@@ -12,6 +12,9 @@ A field guide to Swedish mushrooms that works offline: 250 species with edibilit
   <img src="docs/screenshot-identify.png" width="200" alt="Lamell image recognition suggestions">
   <img src="docs/screenshot-finds.png" width="200" alt="Your finds on an OpenStreetMap map">
   <img src="docs/screenshot-dark.png" width="200" alt="Lamell in dark mode, death cap page">
+  <br>
+  <img src="docs/screenshot-key.png" width="200" alt="Describing a mushroom in the key">
+  <img src="docs/screenshot-key-results.png" width="200" alt="Suggestions from the key">
 </p>
 
 - **Species (Arter):** 250 Swedish mushrooms, 243 of them with an openly licensed photo – edible, inedible, poisonous and deadly – with key features, habitat, a season calendar, notes, look-alikes (tap to compare), taste rating, red-list status (Rödlistan 2025) and a distribution map of reported finds from [GBIF](https://www.gbif.org/), centred on where you are. Pinch to zoom and drag with two fingers to move the maps, so one finger still scrolls the page. Search by Swedish or scientific name; filter by edibility, family, "in season now" or red-listed; sort by name, scientific name, taste rating, edibility, season start, red-list category or family. Every species links to its page on Artfakta (SLU Artdatabanken) and GBIF.
