@@ -1185,19 +1185,42 @@ function otherShape(t, id, a, cap, stem, base, icon){
         const s = .9 + r()*.9; o += `<path d="M${f1(x-s)} ${f1(y+s*.6)} L${f1(x)} ${f1(y-s*1.1)} L${f1(x+s)} ${f1(y+s*.6)}Z" fill="${i%3 ? wl : wc}" opacity=".85"/>`; }
       for (let i=-2;i<=2;i++) o += `<path d="M${f1(hx+i*4)} ${base-1} Q${f1(hx+i*5.5)} ${base-10} ${f1(hx+i*7)} ${base-19}" stroke="${shade(cap,-.25)}" stroke-width=".9" fill="none" opacity=".6"/>`;
       return o + `</g><circle cx="${hx}" cy="${hy-R+5}" r="1.6" fill="${shade(cap,-.45)}" opacity=".7"/>`; }
-    case "S": { // cup fungus: irregular, wavy and split cups sitting directly on the ground
-      const cup = (cx, cy, rx, ry, seed, sc) => { const r = rnd(seed), n = 22; let rim = "";
-        const pts = []; for (let i=0;i<n;i++){ const ang = i*2*Math.PI/n; const wob = 1 + (r()-.5)*.22 - (i===5 ? .25 : 0); pts.push([cx + Math.cos(ang)*rx*wob, cy + Math.sin(ang)*ry*wob]); }
-        rim = pts.map((p,i)=>{ const q = pts[(i+1)%n]; const mx = (p[0]+q[0])/2, my = (p[1]+q[1])/2; return (i ? "" : `M${f1(mx)} ${f1(my)} `) + `Q${f1(q[0])} ${f1(q[1])} ${f1((q[0]+pts[(i+2)%n][0])/2)} ${f1((q[1]+pts[(i+2)%n][1])/2)}`; }).join(" ") + "Z";
-        const left = pts[Math.round(n/2)], right = pts[0];
-        const outer = `M${f1(left[0])} ${f1(left[1])} C${f1(left[0]+2)} ${f1(cy+ry*2.2)} ${f1(cx-rx*.25)} ${f1(cy+ry*2.6*sc)} ${f1(cx)} ${f1(cy+ry*2.6*sc)} C${f1(cx+rx*.25)} ${f1(cy+ry*2.6*sc)} ${f1(right[0]-2)} ${f1(cy+ry*2.2)} ${f1(right[0])} ${f1(right[1])}Z`;
-        return `<path d="${outer}" fill="${shade(cap,.42)}" ${L}/><path d="${rim}" fill="${shade(cap,.05)}" ${L}/>
-          <ellipse cx="${f1(cx+rx*.06)}" cy="${f1(cy+ry*.18)}" rx="${f1(rx*.72)}" ry="${f1(ry*.62)}" fill="${shade(cap,-.18)}" opacity=".7"/>
-          <ellipse cx="${f1(cx-rx*.3)}" cy="${f1(cy-ry*.25)}" rx="${f1(rx*.25)}" ry="${f1(ry*.25)}" fill="#fff" opacity=".18"/>`; };
-      return cup(74, base-30, 22, 9, 61, .95) + cup(112, base-22, 30, 12, 67, .82); }
-    case "J": { base += 12; const r = rnd(71); let o = `<path d="M76 ${base-30} C64 ${base-48} 80 ${base-70} 96 ${base-62} C102 ${base-82} 132 ${base-76} 130 ${base-56} C144 ${base-50} 140 ${base-24} 124 ${base-20} C116 ${base-6} 88 ${base-8} 84 ${base-18} C72 ${base-16} 68 ${base-24} 76 ${base-30}Z" fill="${c}" ${L}/>`;
-      for (let i=0;i<7;i++){ const x = 80 + r()*44, y = base-62 + r()*36; o += `<path d="M${f1(x)} ${f1(y)} q${f1(4+r()*5)} ${f1(-4-r()*3)} ${f1(10+r()*6)} ${f1(r()*4-1)}" stroke="${shade(cap,-.3)}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".7"/>`; }
-      return o + `<ellipse cx="96" cy="${base-58}" rx="10" ry="5" fill="#fff" opacity=".3"/>`; }
+    case "S": { // cup fungi: thin, irregular, wavy cups opening upwards, bright inside and paler, downy outside
+      const smooth = pts => { const n = pts.length; return pts.map((p,i)=>{ const q = pts[(i+1)%n]; const m = [(p[0]+q[0])/2, (p[1]+q[1])/2]; return (i ? "" : `M${f1((pts[n-1][0]+p[0])/2)} ${f1((pts[n-1][1]+p[1])/2)} `) + `Q${f1(p[0])} ${f1(p[1])} ${f1(m[0])} ${f1(m[1])}`; }).join(" ") + "Z"; };
+      const cup = (cx, cy, rx, ry, seed, tilt, split) => {
+        const r = rnd(seed), n = 26, rim = [];
+        for (let i=0;i<n;i++){ const ang = i*2*Math.PI/n; let w = 1 + Math.sin(ang*3 + seed)*.06 + (r()-.5)*.08;
+          if (split && Math.abs(i - Math.round(n*.75)) < 1) w *= .72;
+          rim.push([cx + Math.cos(ang)*rx*w, cy + Math.sin(ang)*ry*w + Math.cos(ang)*tilt]); }
+        const inner = rim.map(([x,y])=>[cx + (x-cx)*.93, cy + (y-cy)*.9 + ry*.06]);
+        const lip = rim.filter(p=>p[1] >= cy - ry*.15).sort((p,q)=>p[0]-q[0]);
+        const L0 = lip[0], L1 = lip[lip.length-1], bottom = cy + ry*1.05;
+        const outside = `M${f1(L0[0])} ${f1(L0[1])} C${f1(L0[0]+rx*.05)} ${f1(cy+ry*1.4)} ${f1(cx-rx*.35)} ${f1(bottom)} ${f1(cx)} ${f1(bottom)} C${f1(cx+rx*.35)} ${f1(bottom)} ${f1(L1[0]-rx*.05)} ${f1(cy+ry*1.4)} ${f1(L1[0])} ${f1(L1[1])}Z`;
+        return `<radialGradient id="${id}i${seed}" cx=".5" cy=".62" r=".6"><stop offset="0" stop-color="${shade(cap,-.32)}"/><stop offset=".7" stop-color="${shade(cap,-.05)}"/><stop offset="1" stop-color="${shade(cap,.12)}"/></radialGradient>
+          <linearGradient id="${id}o${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(cap,.5)}"/><stop offset="1" stop-color="${shade(cap,.22)}"/></linearGradient>
+          <path d="${outside}" fill="url(#${id}o${seed})" ${L}/>
+          <path d="${smooth(rim)}" fill="${shade(cap,.22)}" ${L}/>
+          <path d="${smooth(inner)}" fill="url(#${id}i${seed})"/>
+          <ellipse cx="${f1(cx-rx*.32)}" cy="${f1(cy-ry*.05)}" rx="${f1(rx*.2)}" ry="${f1(ry*.22)}" fill="#fff" opacity=".22"/>`; };
+      return `<ellipse cx="100" cy="${base}" rx="46" ry="4" fill="#1a120a" opacity=".2" filter="url(#${id}b)"/>` +
+        cup(136, base-22, 24, 13, 83, -2, false) + cup(62, base-20, 27, 14, 61, 2.5, true) + cup(100, base-14, 36, 18, 67, 0, false); }
+    case "J": { // jelly fungus: overlapping, wavy, glossy lobes in rows, resting on what it grows on
+      const r = rnd(71), sb = a.sub || "m";
+      const by = sb==="v" ? 113 : sb==="s" ? 109 : 125;      // the surface it grows on
+      const rows = [[by-34, 3, 30], [by-24, 4, 27], [by-14, 4, 26], [by-5, 3, 30]];
+      let lobes = "";
+      rows.forEach(([y, n, w], ri)=>{
+        const span = (n-1)*w*.62, x0 = 100 - span/2;
+        for (let i=0;i<n;i++){
+          const cx = x0 + i*w*.62 + (r()-.5)*5, hw = w/2*(.9 + r()*.2), top = y - 6 - r()*4, bot = Math.min(by + 1, y + 12);
+          const wav = (r()-.5)*5;
+          const d = `M${f1(cx-hw)} ${f1(bot)} C${f1(cx-hw-2)} ${f1(top+6)} ${f1(cx-hw*.5)} ${f1(top-2)} ${f1(cx-hw*.15)} ${f1(top+1+wav*.3)} C${f1(cx)} ${f1(top+3)} ${f1(cx+hw*.1)} ${f1(top-3)} ${f1(cx+hw*.45)} ${f1(top-1-wav*.3)} C${f1(cx+hw*.9)} ${f1(top)} ${f1(cx+hw+2)} ${f1(top+6)} ${f1(cx+hw)} ${f1(bot)}Z`;
+          lobes += `<path d="${d}" fill="url(#${id}j)" stroke="${shade(cap,-.4)}" stroke-width=".7"/>
+            <path d="M${f1(cx-hw*.55)} ${f1(top+3.5)} Q${f1(cx-hw*.2)} ${f1(top+.5)} ${f1(cx+hw*.2)} ${f1(top+2.5)}" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="${ri===3 ? .5 : .4}"/>`;
+        }
+      });
+      return `<linearGradient id="${id}j" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(cap,.3)}"/><stop offset=".55" stop-color="${cap}"/><stop offset="1" stop-color="${shade(cap,-.38)}"/></linearGradient>
+        <ellipse cx="100" cy="${by+1}" rx="36" ry="3.5" fill="#1a120a" opacity=".28" filter="url(#${id}b)"/>${lobes}`; }
     default: return `<path d="M94 ${base} C95 ${base-24} 94 ${base-46} 92 ${base-62} H108 C106 ${base-46} 105 ${base-24} 106 ${base}Z" fill="url(#${id}s)" ${L}/><path d="M100 ${base-92} C86 ${base-88} 84 ${base-66} 92 ${base-60} H108 C116 ${base-66} 114 ${base-88} 100 ${base-92}Z" fill="${c}" ${L}/>`;
   }
 }
