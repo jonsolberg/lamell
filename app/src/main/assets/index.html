@@ -117,6 +117,15 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 .kv dt{color:var(--muted)}.kv dd{margin:0}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;display:none;max-width:90%}
 .toast.on{display:block}
+.choice{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:10px 0;box-shadow:var(--shadow)}
+button.choice{align-items:center}
+.choice .cicon{flex:none;width:48px;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.choice .cicon svg{width:28px;height:28px}
+.choice .ctext{flex:1;min-width:0}.choice .ctext b{display:block;font-size:17px;margin-bottom:2px}.choice .ctext>span{font-size:14px;color:var(--muted)}
+.choice .cbtns{display:flex;gap:8px;margin-top:12px}.choice .cbtns .btn{flex:1}
+.choice .chev{flex:none;color:var(--muted)}
+details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14px;cursor:pointer;padding:6px 0}details.tips ul{margin:2px 0 0;padding-left:20px}
+.idnote{margin:16px 2px 8px;line-height:1.4}
 .ksec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 14px;margin:12px 0;box-shadow:var(--shadow)}
 .ksec>h3{display:flex;align-items:center;gap:8px;margin:0 0 2px}
 .ksec>h3 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
@@ -182,25 +191,27 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 <!-- ======================= IDENTIFIERA ======================= -->
 <section class="view" id="v-identify">
   <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Identifiera</h1></div></div>
-  <div class="warnbox warn"><b>Ett hjälpmedel – ingen garanti</b>Bildigenkänningen gissar utifrån ett foto och har ofta fel, särskilt mellan närstående arter. Ät aldrig en svamp bara för att appen föreslår en matsvamp.</div>
-  <div class="btns wide">
-    <button class="btn primary" onclick="Android.takePhoto()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Ta foto</button>
-    <button class="btn" onclick="Android.pickPhoto()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Välj bild</button>
+  <div id="id-start">
+    <p class="muted" style="margin:14px 2px 4px">Hur vill du ta reda på vilken svamp det är?</p>
+    <div class="choice" role="group" aria-label="Fota svampen">
+      <span class="cicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+      <div class="ctext"><b>Fota svampen</b><span>Bildigenkänningen föreslår arter. Flera bilder ger bättre träff.</span>
+        <div class="cbtns"><button class="btn primary" onclick="Android.takePhoto()">Ta foto</button><button class="btn" onclick="Android.pickPhoto()">Välj bild</button></div></div>
+    </div>
+    <button class="choice" onclick="openKey()">
+      <span class="cicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 6 0 0 1 16 0z"/><path d="M10 12v6.5a2 2 0 0 0 4 0V12"/></svg></span>
+      <div class="ctext"><b>Beskriv svampen</b><span>Svara steg för steg på form, färg och växtplats.</span></div>
+      <svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+    <details class="tips"><summary>Tips för bra foton</summary>
+      <ul class="small">
+        <li>Fota där svampen växer, i dagsljus och nära.</li>
+        <li>Ta flera bilder: hatten ovanifrån, undersidan och hela foten.</li>
+        <li>Gräv fram fotbasen – en strumpa eller knöl skiljer flugsvamparna åt.</li>
+      </ul></details>
   </div>
   <div id="id-area"></div>
-  <div class="card" style="display:flex;align-items:center;gap:12px">
-    <span style="flex:1"><b>Beskriv svampen</b><div class="small muted">Svara på frågor om form, färg och växtplats. Lamell väger ihop svaren med bildigenkänningen om du har fotat.</div></span>
-    <button class="btn" onclick="openKey()">Beskriv</button>
-  </div>
-  <div class="card" id="id-tips">
-    <h3>Så får du bäst träff</h3>
-    <ul class="small" style="margin:4px 0 0;padding-left:20px">
-      <li>Fota svampen där den växer, i dagsljus och nära, så att den fyller bilden.</li>
-      <li>Lägg till fler bilder av samma svamp: hatten ovanifrån, undersidan (skivor, rör eller taggar) och hela foten. Lamell väger ihop bilderna.</li>
-      <li>Gräv fram fotbasen – en strumpa eller knöl där är viktig för att känna igen flugsvampar.</li>
-      <li>Jämför alltid med artbeskrivningen och förväxlingsarterna, och kontrollera lukt, smak (spotta ut!), sporfärg och växtplats.</li>
-    </ul>
-  </div>
+  <p class="small muted idnote">⚠ Lamell är ett hjälpmedel, ingen garanti. Ät aldrig en svamp bara för att appen föreslår en matsvamp – jämför alltid med förväxlingsarterna.</p>
 </section>
 
 <!-- ======================= FYND ======================= -->
@@ -565,7 +576,7 @@ function combined(){
 
 function renderIdentify(loading){
   const area = $("id-area");
-  $("id-tips").style.display = session ? "none" : "";
+  $("id-start").style.display = session ? "none" : "";
   if (!session){ area.innerHTML = loading ? `<div class="card"><span class="spinner"></span> Läser bilden…</div>` : ""; return; }
   const imgs = session.photos.map(id=>`<img src="/photos/${id}_t.jpg" alt="">`).join("");
   let res = "";
