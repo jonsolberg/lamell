@@ -444,7 +444,7 @@ function showView(v){
   localStorage.setItem("view", v);
   if (v === "finds") renderFinds();
 }
-function openSheet(id){ const el=$(id); if (stack[stack.length-1]!==id){ stack.push(id); } el.classList.add("on"); el.scrollTop=0; }
+function openSheet(id){ const el=$(id); if (stack[stack.length-1]!==id){ const i = stack.indexOf(id); if (i >= 0) stack.splice(i, 1); stack.push(id); } el.style.zIndex = 30 + stack.length; el.classList.add("on"); el.scrollTop=0; }
 function closeTop(){ const id=stack.pop(); if (id) $(id).classList.remove("on"); if (id==="s-pick" && pickCb) pickCb=null; }
 function back(){ closeTop(); }
 window.onBack = function(){
