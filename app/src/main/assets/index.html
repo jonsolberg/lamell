@@ -154,8 +154,16 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
 .knav{display:flex;justify-content:space-between;gap:10px;margin:12px 0 0}
 .knav .btn{flex:none}
 .ksec .sfig{display:flex;justify-content:center;margin:6px 0 2px}.ksec .sfig svg{width:100%;max-width:240px;height:auto;color:var(--text)}
-.chip.big{padding:5px 12px 5px 6px}
-.chip.big .ic{width:40px;height:40px;margin:-2px 2px -2px 0}
+.ksec .kchips{gap:5px}.ksec .kchips .chip{padding:6px 11px;font-size:14px}
+.ktiles{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}
+.ktile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-size:12px;color:var(--text);line-height:1.15;text-align:center}
+.ktile .ic{width:38px;height:34px}.ktile .ic svg{width:100%;height:100%}
+.ktile.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.kswatch{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 0;margin-top:6px}
+.ksw{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:2px 0;font:inherit;font-size:11px;color:var(--muted);line-height:1.1}
+.ksw span{width:26px;height:26px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
+.ksw.on{color:var(--text);font-weight:700}.ksw.on span{outline:3px solid var(--accent);outline-offset:2px}
+
 @keyframes kpulse{0%{filter:drop-shadow(0 0 0 rgba(240,180,60,0))}35%{filter:drop-shadow(0 0 4px rgba(240,180,60,1)) drop-shadow(0 0 8px rgba(240,180,60,.8))}100%{filter:drop-shadow(0 0 0 rgba(240,180,60,0))}}
 .kfig g.kpulse{animation:kpulse 1.2s ease-out}
 .ksec::after{content:"";display:block;clear:both}
@@ -824,8 +832,8 @@ const SWATCH = [["vit","#f4f1ea"],["kräm","#eee0b8"],["gul","#e8c234"],["orange
 const SPORE = [["vit","#f4f1ea"],["kräm","#eee0b8"],["rosa","#e7a0a6"],["ockra","#c8963c"],["rostbrun","#a8542a"],["purpurbrun","#4a2a3a"],["svart","#222222"]];
 const SECTIONS = [["form","Form"],["plats","Växtplats"],["hatt","Hatten"],["under","Undersidan"],["fot","Foten"],["ovr","Övrigt"]];
 const KEY_Q = [
-  {s:"form", k:"t", q:"Vilken form har svampen?", opts:[["G","Hatt med skivor"],["P","Hatt med rör (sopp)"],["T","Hatt med taggar"],["V","Åsar under hatten (kantarell)"],
-    ["K","Ticka eller konsol"],["F","Fingersvamp eller korall"],["M","Murkla"],["R","Rund boll (röksvamp, tryffel)"],["S","Skål"],["J","Gelé"],["X","Annan form"]]},
+  {s:"form", k:"t", q:"Vilken form har svampen?", opts:[["G","Skivor"],["P","Rör (sopp)"],["T","Taggar"],["V","Åsar (kantarell)"],
+    ["K","Ticka"],["F","Korall, fingrar"],["M","Murkla"],["R","Rund, boll"],["S","Skål"],["J","Gelé"],["X","Annan"]]},
   {s:"plats", k:"sub", q:"Växer på", opts:[["m","marken"],["v","ved eller träd"],["s","en stubbe"],["r","rötter"],["l","löv eller barr"],["p","en annan svamp"]]},
   {s:"plats", k:"hab", q:"Miljö och träd i närheten", hint:"Välj gärna flera.", multi:true, opts:[["B","Barrskog"],["L","Lövskog"],["G","Gräsmark, äng, park"],["gran","Gran"],["tall","Tall"],["bjork","Björk"],["ek","Ek"],["bok","Bok"],["asp","Asp"],["hassel","Hassel"],["al","Al"],["sand","Sandmark"]]},
   {s:"hatt", k:"cap", q:a=>capType(a)?"Färg":"Svampens färg", sw:SWATCH},
@@ -1381,11 +1389,11 @@ function renderKey(){
       ${step.qs.map(q=>{
         const t = typeof q.q === "function" ? q.q(a) : q.q;
         let body = "";
-        if (q.opts) body = `<div class="kchips">${q.opts.map(([v,l])=>{
+        if (q.opts && q.k==="t") body = `<div class="ktiles">${q.opts.map(([v,l])=>`<button class="ktile ${a.t===v?"on":""}" onclick="keySet('t','${v}')"><span class="ic">${mushroomSVG({t:v, cap:"#b5804f"}, "icon")}</span>${esc(l)}</button>`).join("")}</div>`;
+        else if (q.opts) body = `<div class="kchips">${q.opts.map(([v,l])=>{
           const on = q.multi ? (a[q.k]||[]).includes(v) : a[q.k]===v;
-          const ic = q.k==="t" ? `<span class="ic">${mushroomSVG({t:v, cap:"#b5804f"}, "icon")}</span>` : "";
-          return `<button class="chip ${on?"on":""} ${ic?"big":""}" onclick="keySet('${q.k}','${v}')">${ic}${esc(l)}</button>`; }).join("")}</div>`;
-        if (q.sw) body = `<div class="kchips">${q.sw.map(([l,c])=>`<button class="chip ${a[q.k]===c?"on":""}" onclick="keySet('${q.k}','${c}')"><span class="cd" style="background:${c}"></span>${esc(l)}</button>`).join("")}</div>`;
+          return `<button class="chip ${on?"on":""}" onclick="keySet('${q.k}','${v}')">${esc(l)}</button>`; }).join("")}</div>`;
+        if (q.sw) body = `<div class="kswatch">${q.sw.map(([l,c])=>`<button class="ksw ${a[q.k]===c?"on":""}" onclick="keySet('${q.k}','${c}')" aria-label="${esc(l)}"><span style="background:${c}"></span>${esc(l)}</button>`).join("")}</div>`;
         if (q.tri) body = `<div class="kchips">${q.tri.map(([k,l])=>`<button class="chip ${a[k]===1?"on":a[k]===0?"no":""}" onclick="keyTri('${k}')">${a[k]===1?'<span class="mk">✓</span>':a[k]===0?'<span class="mk">✗</span>':""}${a[k]===0?"inte ":""}${esc(l)}</button>`).join("")}</div>
           <div class="hint">Tryck en gång för ja, en gång till för nej.</div>`;
         return `<div class="kq"><b>${esc(t)}</b>${q.hint?`<div class="hint">${esc(q.hint)}</div>`:""}${body}</div>`;
