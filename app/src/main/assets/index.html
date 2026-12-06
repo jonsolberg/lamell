@@ -1384,7 +1384,7 @@ function renderKey(){
   }).join("");
   const cur = $("k-steps").children[keyStep]; if (cur) cur.scrollIntoView({block:"nearest", inline:"center"});
   if (!isRes){
-    $("k-q").innerHTML = `<section class="ksec"><h3><span class="n">${keyStep+1}</span>${esc(step.title)}<span class="small muted" style="margin-left:6px;font-family:system-ui,sans-serif;font-weight:400">av ${steps.length-1}</span>${step.qs.some(q=>qKeys(q).some(k=>isSet(a[k])))?`<button class="clr" onclick="clearSection('${step.sid}')">Rensa</button>`:""}</h3>
+    $("k-q").innerHTML = `<section class="ksec"><h3><span class="n">${keyStep+1}</span>${esc(step.title)}${step.qs.some(q=>qKeys(q).some(k=>isSet(a[k])))?`<button class="clr" onclick="clearSection('${step.sid}')">Rensa</button>`:""}</h3>
       ${step.sid==="under" && a.t && "GPTV".includes(a.t) ? `<div class="sfig">${mushroomSVG(a, "under")}</div>` : ""}
       ${step.qs.map(q=>{
         const t = typeof q.q === "function" ? q.q(a) : q.q;
