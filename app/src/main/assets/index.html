@@ -1204,23 +1204,29 @@ function otherShape(t, id, a, cap, stem, base, icon){
           <ellipse cx="${f1(cx-rx*.32)}" cy="${f1(cy-ry*.05)}" rx="${f1(rx*.2)}" ry="${f1(ry*.22)}" fill="#fff" opacity=".22"/>`; };
       return `<ellipse cx="100" cy="${base}" rx="46" ry="4" fill="#1a120a" opacity=".2" filter="url(#${id}b)"/>` +
         cup(136, base-22, 24, 13, 83, -2, false) + cup(62, base-20, 27, 14, 61, 2.5, true) + cup(100, base-14, 36, 18, 67, 0, false); }
-    case "J": { // jelly fungus: overlapping, wavy, glossy lobes in rows, resting on what it grows on
-      const r = rnd(71), sb = a.sub || "m";
+    case "J": { // jelly fungus: a dense, irregular cluster of rounded, folded, glossy lobes
+      const r = rnd(73), sb = a.sub || "m";
       const by = sb==="v" ? 113 : sb==="s" ? 109 : 125;      // the surface it grows on
-      const rows = [[by-34, 3, 30], [by-24, 4, 27], [by-14, 4, 26], [by-5, 3, 30]];
-      let lobes = "";
-      rows.forEach(([y, n, w], ri)=>{
-        const span = (n-1)*w*.62, x0 = 100 - span/2;
-        for (let i=0;i<n;i++){
-          const cx = x0 + i*w*.62 + (r()-.5)*5, hw = w/2*(.9 + r()*.2), top = y - 6 - r()*4, bot = Math.min(by + 1, y + 12);
-          const wav = (r()-.5)*5;
-          const d = `M${f1(cx-hw)} ${f1(bot)} C${f1(cx-hw-2)} ${f1(top+6)} ${f1(cx-hw*.5)} ${f1(top-2)} ${f1(cx-hw*.15)} ${f1(top+1+wav*.3)} C${f1(cx)} ${f1(top+3)} ${f1(cx+hw*.1)} ${f1(top-3)} ${f1(cx+hw*.45)} ${f1(top-1-wav*.3)} C${f1(cx+hw*.9)} ${f1(top)} ${f1(cx+hw+2)} ${f1(top+6)} ${f1(cx+hw)} ${f1(bot)}Z`;
-          lobes += `<path d="${d}" fill="url(#${id}j)" stroke="${shade(cap,-.4)}" stroke-width=".7"/>
-            <path d="M${f1(cx-hw*.55)} ${f1(top+3.5)} Q${f1(cx-hw*.2)} ${f1(top+.5)} ${f1(cx+hw*.2)} ${f1(top+2.5)}" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="${ri===3 ? .5 : .4}"/>`;
-        }
-      });
-      return `<linearGradient id="${id}j" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(cap,.3)}"/><stop offset=".55" stop-color="${cap}"/><stop offset="1" stop-color="${shade(cap,-.38)}"/></linearGradient>
-        <ellipse cx="100" cy="${by+1}" rx="36" ry="3.5" fill="#1a120a" opacity=".28" filter="url(#${id}b)"/>${lobes}`; }
+      const lobes = [];
+      for (let tries=0; lobes.length < 13 && tries < 400; tries++){
+        const u = (r()-.5)*2, v = r();                       // inside a dome above the surface
+        if (u*u + v*v > 1) continue;
+        const x = 100 + u*36, y = by - 6 - v*30, s = 9 + r()*6 + (1-v)*3;
+        if (lobes.some(([px,py])=>Math.hypot(px-x,(py-y)*1.4) < 10)) continue;
+        lobes.push([x, y, s]);
+      }
+      lobes.sort((p,q)=>p[1]-q[1]);
+      let o = `<clipPath id="${id}jc"><rect x="0" y="0" width="200" height="${by+1}"/></clipPath><g clip-path="url(#${id}jc)">`;
+      for (const [x, y, s] of lobes){
+        const n = 10, pts = [];
+        for (let j=0;j<n;j++){ const ang = j*2*Math.PI/n + r()*.2, w = .8 + r()*.3 + (j%2 ? -.08 : .08); pts.push([x + Math.cos(ang)*s*1.3*w, y + Math.sin(ang)*s*.7*w]); }
+        const d = pts.map((p,i)=>{ const q = pts[(i+1)%n]; return (i ? "" : `M${f1((pts[n-1][0]+p[0])/2)} ${f1((pts[n-1][1]+p[1])/2)} `) + `Q${f1(p[0])} ${f1(p[1])} ${f1((p[0]+q[0])/2)} ${f1((p[1]+q[1])/2)}`; }).join(" ") + "Z";
+        const fold = `<path d="M${f1(x-s*.9)} ${f1(y+s*.15)} Q${f1(x-s*.45)} ${f1(y-s*.35)} ${f1(x)} ${f1(y)} Q${f1(x+s*.45)} ${f1(y+s*.35)} ${f1(x+s*.9)} ${f1(y-s*.1)}" stroke="${shade(cap,-.34)}" stroke-width="1" fill="none" opacity=".55"/>`;
+        o += `<path d="${d}" fill="url(#${id}j)" stroke="${shade(cap,-.42)}" stroke-width=".6"/>${fold}
+          <ellipse cx="${f1(x-s*.3)}" cy="${f1(y-s*.4)}" rx="${f1(s*.3)}" ry="${f1(s*.14)}" fill="#fff" opacity=".42" transform="rotate(-15 ${f1(x-s*.3)} ${f1(y-s*.4)})"/>`;
+      }
+      return `<radialGradient id="${id}j" cx=".4" cy=".3" r=".75"><stop offset="0" stop-color="${shade(cap,.3)}"/><stop offset=".6" stop-color="${cap}"/><stop offset="1" stop-color="${shade(cap,-.35)}"/></radialGradient>
+        <ellipse cx="100" cy="${by+1}" rx="36" ry="3.5" fill="#1a120a" opacity=".28" filter="url(#${id}b)"/>${o}</g>`; }
     default: return `<path d="M94 ${base} C95 ${base-24} 94 ${base-46} 92 ${base-62} H108 C106 ${base-46} 105 ${base-24} 106 ${base}Z" fill="url(#${id}s)" ${L}/><path d="M100 ${base-92} C86 ${base-88} 84 ${base-66} 92 ${base-60} H108 C116 ${base-66} 114 ${base-88} 100 ${base-92}Z" fill="${c}" ${L}/>`;
   }
 }
