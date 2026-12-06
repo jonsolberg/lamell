@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lamell themed icon: the same magnifier and mushroom in one colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FF000000" android:strokeWidth="9" android:strokeLineCap="round"
+        android:pathData="M67,67 L82,82" />
+    <path android:strokeColor="#FF000000" android:strokeWidth="4.5"
+        android:pathData="M28,50 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0 Z" />
+    <path android:fillColor="#FF000000"
+        android:pathData="M35,51 C35,40 42,34 50,34 C58,34 65,40 65,51 C60,53 40,53 35,51 Z" />
+    <path android:fillColor="#FF000000"
+        android:pathData="M45,53.5 L55,53.5 C55,56 56,59 57.5,62 Q50,64.5 42.5,62 C44,59 45,56 45,53.5 Z" />
+</vector>
