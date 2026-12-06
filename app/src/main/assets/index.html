@@ -1091,10 +1091,18 @@ function capMushroom(a, t, id, cap, gill, stem, cx, base, W, sw, pp, lean, icon)
         pat += `<path d="M${f1(cx+Math.cos(ang)*W/2*inner)} ${f1(rimY+Math.sin(ang)*ry*inner)} L${f1(cx+Math.cos(ang)*W/2)} ${f1(rimY+Math.sin(ang)*ry)}" stroke="${dk}" stroke-width="${i%2?.5:.7}"/>`; } }
     if (t==="P"){ const step = {s:3.2, m:4.4, l:6.2}[a.ps] || 4.4, rr = {s:.75, m:1.15, l:1.9}[a.ps] || 1.15;
       for (let y=rimY-ry; y<=rimY+ry; y+=step*k*1.6) for (let x=x0+((Math.round((y-rimY)/(step*k*1.6)))%2)*step/2; x<=x1; x+=step) pat += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${rr}" ry="${f1(rr*k*1.6)}" fill="${dk}"/>`; }
-    if (t==="T"){ const r = rnd(21); for (let i=0;i<150;i++){ const ang = r()*2*Math.PI, rad = Math.sqrt(r())*.95; pat += `<circle cx="${f1(cx+Math.cos(ang)*W/2*rad)}" cy="${f1(rimY+Math.sin(ang)*ry*rad)}" r=".9" fill="${dk}"/>`; } }
+    if (t==="T") pat = "";
     under = `<g ${pp("under")}>${U}<ellipse cx="${cx}" cy="${f1(rimY)}" rx="${f1(W/2)}" ry="${f1(ry)}" fill="${gill}" stroke="${KC.ink}" stroke-width=".6"/>
       <g clip-path="url(#${cid}u)">${pat}<ellipse cx="${cx}" cy="${f1(rimY)}" rx="${f1(W/2)}" ry="${f1(ry)}" fill="url(#${id}u)"/></g>`;
-    if (t==="T"){ const r = rnd(23); for (let i=0;i<22;i++){ const ang = .15 + i*(Math.PI-.3)/21, x = cx + Math.cos(ang)*W/2*.96, y = rimY + Math.sin(ang)*ry*.96, l = 3 + r()*2.5; under += `<path d="M${f1(x-1.1)} ${f1(y-.5)} L${f1(x)} ${f1(y+l)} L${f1(x+1.1)} ${f1(y-.5)}Z" fill="${shade(gill,-.08)}" stroke="${KC.ink}" stroke-width=".3"/>`; } }
+    if (t==="T"){
+      // teeth hang straight down from the whole underside, the ones in front overlapping those behind
+      const r = rnd(23), teeth = [];
+      for (let i=0;i<120;i++){ const ang = r()*2*Math.PI, rad = Math.sqrt(r())*.92; const x = cx + Math.cos(ang)*W/2*rad, y = rimY + Math.sin(ang)*ry*rad;
+        if (Math.abs(x-cx) < st*1.1 && y > rimY) continue; teeth.push([x, y, (2.6 + r()*2.2) * W/70]); }
+      teeth.sort((p,q)=>p[1]-q[1]);
+      const tf = shade(gill,-.06), te = shade(gill,-.3);
+      under += teeth.map(([x,y,l])=>`<path d="M${f1(x-1.15)} ${f1(y)} Q${f1(x-.5)} ${f1(y+l*.7)} ${f1(x)} ${f1(y+l)} Q${f1(x+.5)} ${f1(y+l*.7)} ${f1(x+1.15)} ${f1(y)}Z" fill="${tf}" stroke="${te}" stroke-width=".35"/>`).join("");
+    }
     under += `</g>`;
   }
 
