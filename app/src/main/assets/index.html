@@ -1039,8 +1039,39 @@ function ground(a, id){
 }
 
 /** One mushroom with cap and stem, seen from slightly below. */
+/** Chanterelle-like: a trumpet with a wavy, slightly sunken top and ridges running down the stem. */
+function chanterelle(a, id, cap, gill, cx, base, W, sw, pp, lean){
+  const st = sw/2, depth = W*.46, stemH = W*.5 + 6, rimY = base - stemH - depth*.55, x0 = cx - W/2, x1 = cx + W/2, ry = W*.13;
+  const neckY = rimY + depth, r = rnd(13 + Math.round(cx));
+  const curve = pts => pts.map((p,i)=>{ if (!i) return `M${f1(p[0])} ${f1(p[1])}`; const q = pts[i-1]; return `Q${f1(q[0])} ${f1(q[1])} ${f1((q[0]+p[0])/2)} ${f1((q[1]+p[1])/2)}`; }).join(" ") + ` L${f1(pts[pts.length-1][0])} ${f1(pts[pts.length-1][1])}`;
+  const n = 10, top = [], front = [];
+  for (let i=0;i<=n;i++){ const u = i/n, x = x0 + u*W; const w = (i===0||i===n) ? 0 : (r()-.5)*2.6;
+    top.push([x, rimY - Math.sin(u*Math.PI)*ry*.55 + Math.sin(u*Math.PI*3)*1.2 + w]);
+    front.push([x, rimY + Math.sin(u*Math.PI)*ry + w*.6]); }
+  const frontRev = front.slice().reverse();
+  const g2 = shade(cap,.08), dk = shade(cap,-.32);
+  const body = `M${f1(x0)} ${f1(rimY)} C${f1(x0+W*.1)} ${f1(rimY+depth*.55)} ${f1(cx-st*2.4)} ${f1(neckY-depth*.25)} ${f1(cx-st)} ${f1(neckY)}
+    C${f1(cx-st*.9)} ${f1(neckY+stemH*.5)} ${f1(cx-st*.75)} ${f1(base-4)} ${f1(cx-st*.7)} ${f1(base)} H${f1(cx+st*.7)} C${f1(cx+st*.75)} ${f1(base-4)} ${f1(cx+st*.9)} ${f1(neckY+stemH*.5)} ${f1(cx+st)} ${f1(neckY)}
+    C${f1(cx+st*2.4)} ${f1(neckY-depth*.25)} ${f1(x1-W*.1)} ${f1(rimY+depth*.55)} ${f1(x1)} ${f1(rimY)} ` + curve(frontRev).replace(/^M[^Q]*/, "") + "Z";
+  let ridges = "";
+  for (let i=1;i<n;i++){ const [fx, fy] = front[i], u = i/n; const ex = cx + (u-.5)*st*1.6, ey = neckY + stemH*(.25 + .35*Math.abs(u-.5));
+    const mx = fx + (ex-fx)*.45, my = fy + (ey-fy)*.35 + 4;
+    ridges += `<path d="M${f1(fx)} ${f1(fy)} Q${f1(mx)} ${f1(my)} ${f1(ex)} ${f1(ey)}" stroke="${dk}" stroke-width=".9" fill="none" opacity=".75"/>`;
+    const fx2 = (fx + front[i+1][0])/2, fy2 = (fy + front[i+1][1])/2;
+    ridges += `<path d="M${f1(fx2)} ${f1(fy2)} Q${f1(fx2+(ex-fx2)*.2)} ${f1(fy2+(my-fy2)*.5)} ${f1(mx)} ${f1(my)}" stroke="${dk}" stroke-width=".7" fill="none" opacity=".6"/>`; }
+  const topBand = curve(top) + " " + curve(frontRev).replace(/^M/, "L") + "Z";
+  return `<g transform="rotate(${lean} ${cx} ${base})" filter="url(#${id}d)">
+    <g ${pp("under")}><clipPath id="${id}v${Math.round(cx)}"><path d="${body}"/></clipPath>
+      <path d="${body}" fill="${g2}" stroke="${KC.ink}" stroke-width=".7"/>
+      <g clip-path="url(#${id}v${Math.round(cx)})">${ridges}<rect x="${f1(cx-st*3)}" y="${f1(neckY)}" width="${f1(st*6)}" height="${f1(base-neckY)}" fill="url(#${id}s)" opacity=".35"/></g></g>
+    <g ${pp("cap")}><path d="${topBand}" fill="url(#${id}c)" stroke="${KC.ink}" stroke-width=".7"/>
+      <ellipse cx="${f1(cx-W*.14)}" cy="${f1(rimY-ry*.25)}" rx="${f1(W*.18)}" ry="${f1(ry*.35)}" fill="url(#${id}h)"/></g>
+  </g>`;
+}
+
 function capMushroom(a, t, id, cap, gill, stem, cx, base, W, sw, pp, lean, icon){
   const P = t==="P", V = t==="V";
+  if (V) return chanterelle(a, id, cap, a.gc || shade(cap,.12), cx, base, W, sw, pp, lean);
   const stemH = W * (P ? .62 : V ? .55 : .78) + 8;
   const rimY = base - stemH, capH = W * (V ? .2 : P ? .5 : .46), x0 = cx - W/2, x1 = cx + W/2;
   const ry = W * .17, st = sw/2, k = ry / (W/2);
@@ -1144,10 +1175,16 @@ function otherShape(t, id, a, cap, stem, base, icon){
       let o = `<clipPath id="${id}m"><path d="${head}"/></clipPath><path d="M93 ${base} C94 ${base-14} 93 ${base-26} 91 ${base-38} H109 C107 ${base-26} 106 ${base-14} 107 ${base}Z" fill="url(#${id}s)" ${L}/><path d="${head}" fill="${shade(cap,.2)}"/><g clip-path="url(#${id}m)">`;
       const r = rnd(41); for (let row=0, y=30; y<base-34; y+=8, row++) for (let x=80+(row%2)*5; x<122; x+=10) o += `<path d="M${f1(x-3.4)} ${f1(y)} Q${f1(x-3)} ${f1(y-3.4)} ${f1(x)} ${f1(y-3.2)} Q${f1(x+3.4)} ${f1(y-3)} ${f1(x+3.2)} ${f1(y+.5)} Q${f1(x+2.6)} ${f1(y+3.6)} ${f1(x-.2)} ${f1(y+3.2)} Q${f1(x-3.6)} ${f1(y+2.8)} ${f1(x-3.4)} ${f1(y)}Z" fill="${shade(cap,-.42)}" transform="rotate(${f1((r()-.5)*30)} ${f1(x)} ${f1(y)})"/>`;
       return o + `</g><path d="${head}" fill="none" ${L}/>`; }
-    case "R": { let o = `<path d="M74 ${base-24} C64 ${base-60} 84 ${base-80} 100 ${base-80} C116 ${base-80} 136 ${base-60} 126 ${base-24} C120 ${base-8} 112 ${base} 100 ${base} C88 ${base} 80 ${base-8} 74 ${base-24}Z" fill="${c}" ${L}/>
-        <ellipse cx="90" cy="${base-62}" rx="12" ry="8" fill="url(#${id}h)"/>`;
-      const r = rnd(51); for (let i=0;i<60;i++){ const ang = r()*Math.PI*2, rad = Math.sqrt(r())*.85; const x = 100 + Math.cos(ang)*24*rad, y = base-52 + Math.sin(ang)*22*rad; o += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(.6+r()*.7)}" fill="${shade(cap,-.25)}" opacity=".8"/>`; }
-      return o; }
+    case "R": { // puffball: pear-shaped, a round head on a tapering, wrinkled base, covered in small warts
+      const hx = 100, hy = base - 50, R = 25, bw = 11;
+      const body = `M${hx-bw} ${base} C${hx-bw-2} ${base-12} ${hx-R+2} ${hy+20} ${hx-R} ${hy+4} C${hx-R-2} ${hy-16} ${hx-14} ${hy-R} ${hx} ${hy-R} C${hx+14} ${hy-R} ${hx+R+2} ${hy-16} ${hx+R} ${hy+4} C${hx+R-2} ${hy+20} ${hx+bw+2} ${base-12} ${hx+bw} ${base} Q${hx} ${base+3} ${hx-bw} ${base}Z`;
+      let o = `<radialGradient id="${id}r" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="${shade(cap,.35)}"/><stop offset=".6" stop-color="${cap}"/><stop offset="1" stop-color="${shade(cap,-.3)}"/></radialGradient>
+        <clipPath id="${id}rc"><path d="${body}"/></clipPath><path d="${body}" fill="url(#${id}r)" stroke="${KC.ink}" stroke-width=".7"/><g clip-path="url(#${id}rc)">`;
+      const r = rnd(51), wc = shade(cap,-.22), wl = shade(cap,.45);
+      for (let i=0;i<90;i++){ const ang = r()*Math.PI*2, rad = Math.sqrt(r()); const x = hx + Math.cos(ang)*R*rad, y = hy - 2 + Math.sin(ang)*R*.9*rad; if (y > hy + 16) continue;
+        const s = .9 + r()*.9; o += `<path d="M${f1(x-s)} ${f1(y+s*.6)} L${f1(x)} ${f1(y-s*1.1)} L${f1(x+s)} ${f1(y+s*.6)}Z" fill="${i%3 ? wl : wc}" opacity=".85"/>`; }
+      for (let i=-2;i<=2;i++) o += `<path d="M${f1(hx+i*4)} ${base-1} Q${f1(hx+i*5.5)} ${base-10} ${f1(hx+i*7)} ${base-19}" stroke="${shade(cap,-.25)}" stroke-width=".9" fill="none" opacity=".6"/>`;
+      return o + `</g><circle cx="${hx}" cy="${hy-R+5}" r="1.6" fill="${shade(cap,-.45)}" opacity=".7"/>`; }
     case "S": { // cup fungus: irregular, wavy and split cups sitting directly on the ground
       const cup = (cx, cy, rx, ry, seed, sc) => { const r = rnd(seed), n = 22; let rim = "";
         const pts = []; for (let i=0;i<n;i++){ const ang = i*2*Math.PI/n; const wob = 1 + (r()-.5)*.22 - (i===5 ? .25 : 0); pts.push([cx + Math.cos(ang)*rx*wob, cy + Math.sin(ang)*ry*wob]); }
