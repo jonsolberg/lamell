@@ -117,17 +117,23 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 .kv dt{color:var(--muted)}.kv dd{margin:0}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;display:none;max-width:90%}
 .toast.on{display:block}
-.kq{margin:14px 0 0}.kq>b{display:block;font-size:15px;margin-bottom:2px}.kq .hint{font-size:13px;color:var(--muted)}
+.ksec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 14px;margin:12px 0;box-shadow:var(--shadow)}
+.ksec>h3{display:flex;align-items:center;gap:8px;margin:0 0 2px}
+.ksec>h3 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
+.ksec>h3 .n.done{background:var(--accent);color:var(--accent-ink)}
+.ksec>h3 .clr{margin-left:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;font-weight:500;color:var(--muted);background:none;border:0;padding:2px 4px}
+.kq{margin:10px 0 0}.kq>b{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:2px}.kq .hint{font-size:12px;color:var(--muted)}
 .kchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.kchips .chip{white-space:normal}
-.chip.no{background:var(--card2);text-decoration:line-through;color:var(--muted)}
-.sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0;position:relative}
-.sw.on{outline:3px solid var(--accent);outline-offset:2px}
-.sw span{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:10px;color:var(--muted);white-space:nowrap;margin-top:1px}
-.swrow{display:flex;flex-wrap:wrap;gap:10px 8px;margin-top:6px;padding-bottom:12px}
-.kres{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:35;display:block;padding:10px 14px;margin:0}
-#k-res{padding-bottom:80px}
-.miss{font-size:12px;color:var(--muted)}
+.kchips .chip{white-space:normal;display:inline-flex;align-items:center;gap:6px;padding:7px 12px}
+.chip .cd{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18);flex:none}
+.chip .mk{font-weight:700}
+.chip.no{background:var(--card2);color:var(--muted);border-style:dashed}
+.kres{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:center;gap:10px;padding:8px 12px;margin:0;text-align:left;font:inherit;color:var(--text)}
+.kres img,.kres .dot{width:40px;height:40px}
+#k-res{padding-bottom:84px}
+.miss{font-size:12px;color:var(--muted);margin-top:1px}
+.tdl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px}.tdl dt{color:var(--muted)}.tdl dd{margin:0}
+.cdots{display:inline-flex;gap:3px;vertical-align:-2px;margin-right:6px}.cdots i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
 .countrow{display:flex;align-items:center;gap:8px;margin:8px 0 4px}.countrow .count{flex:1;margin:0}
 .countrow select{width:auto;padding:5px 8px;font-size:14px;border-radius:8px}
 .map{height:240px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--card2);margin-top:8px;z-index:0;position:relative}
@@ -265,11 +271,17 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 <div class="sheet" id="s-key">
   <div class="top"><button class="icon" aria-label="Tillbaka" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h2 style="flex:1">Beskriv svampen</h2><button class="btn" style="padding:7px 12px" onclick="resetKey()">Rensa</button></div>
   <div style="padding:0 16px 8px">
-    <p class="small muted" style="margin:6px 0 0">Svara på det du ser – hoppa över resten. Förslagen uppdateras efter varje svar. Tryck en gång för ja och en gång till för nej.</p>
+    <p class="small muted" style="margin:6px 0 0">Svara på det du ser och hoppa över resten. Förslagen uppdateras efter varje svar. Egenskaper med ✓/✗: tryck en gång för ja, en gång till för nej.</p>
     <div id="k-q"></div>
     <div id="k-res"></div>
   </div>
   <button class="kres card" id="k-top" onclick="$('k-res').scrollIntoView({behavior:'smooth'})" style="display:none;text-align:left"></button>
+</div>
+
+<!-- ======================= Art utanför listan (från nyckeln) ======================= -->
+<div class="sheet" id="s-trait">
+  <div class="top"><button class="icon" aria-label="Tillbaka" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="muted small" style="flex:1">Utanför Lamells artlista</span></div>
+  <div style="padding:8px 16px" id="tr-body"></div>
 </div>
 
 <!-- ======================= Välj art ======================= -->
@@ -750,26 +762,30 @@ const SWATCH = [["vit","#f4f1ea"],["kräm","#eee0b8"],["gul","#e8c234"],["orange
   ["rosa","#e7a0a6"],["lila","#8a5a9a"],["blå","#4a6fb0"],["grön","#6f8a4a"],["ljusbrun","#c49a6c"],
   ["brun","#8a5a32"],["mörkbrun","#4e3222"],["grå","#9a9690"],["svart","#222222"]];
 const SPORE = [["vit","#f4f1ea"],["kräm","#eee0b8"],["rosa","#e7a0a6"],["ockra","#c8963c"],["rostbrun","#a8542a"],["purpurbrun","#4a2a3a"],["svart","#222222"]];
+const SECTIONS = [["form","Form"],["plats","Växtplats"],["hatt","Hatten"],["under","Undersidan"],["fot","Foten"],["ovr","Övrigt"]];
 const KEY_Q = [
-  {k:"t", q:"Vilken form har svampen?", opts:[["G","Hatt med skivor"],["P","Hatt med rör (sopp)"],["T","Hatt med taggar"],["V","Åsar under hatten (kantarell)"],
+  {s:"form", k:"t", q:"Vilken form har svampen?", opts:[["G","Hatt med skivor"],["P","Hatt med rör (sopp)"],["T","Hatt med taggar"],["V","Åsar under hatten (kantarell)"],
     ["K","Ticka eller konsol"],["F","Fingersvamp eller korall"],["M","Murkla"],["R","Rund boll (röksvamp, tryffel)"],["S","Skål"],["J","Gelé"],["X","Annan form"]]},
-  {k:"sub", q:"Var växer den?", opts:[["m","På marken"],["v","På ved eller träd"],["s","På en stubbe"],["r","Vid rötter"],["l","På löv eller barr"],["p","På en annan svamp"]]},
-  {k:"hab", q:"Miljö och träd i närheten", hint:"Välj gärna flera.", multi:true, opts:[["B","Barrskog"],["L","Lövskog"],["G","Gräsmark, äng, park"],["gran","Gran"],["tall","Tall"],["bjork","Björk"],["ek","Ek"],["bok","Bok"],["asp","Asp"],["hassel","Hassel"],["al","Al"],["sand","Sandmark"]]},
-  {k:"cap", q:a=>capType(a)?"Hattens färg":"Svampens färg", sw:SWATCH},
-  {k:"size", q:a=>capType(a)?"Hattens bredd":"Svampens storlek", opts:[["0-30","under 3 cm"],["30-60","3–6 cm"],["60-100","6–10 cm"],["100-150","10–15 cm"],["150-400","över 15 cm"]]},
-  {k:"surf", q:"Hatten är …", tri:[["sc","fjällig"],["sp","prickig, med flagor"],["st","räfflad i kanten"]], show:capType},
-  {k:"gc", q:a=>({P:"Rörens färg",T:"Taggarnas färg",V:"Åsarnas färg"})[a.t]||"Skivornas färg", sw:SWATCH, show:a=>!a.t||"GPTV".includes(a.t)},
-  {k:"at", q:"Hur sitter skivorna mot foten?", opts:[["f","Fria, når inte foten"],["a","Breda, raka mot foten"],["u","Urnupna, med en hack"],["n","Nedlöpande på foten"]], show:a=>!a.t||a.t==="G"},
-  {k:"gd", q:"Skivorna är …", opts:[["t","täta"],["m","medeltäta"],["g","glesa"]], show:a=>!a.t||a.t==="G"},
-  {k:"ps", q:"Porerna är …", opts:[["s","små"],["m","medelstora"],["l","stora, kantiga"]], show:a=>a.t==="P"},
-  {k:"foot", q:"Foten", tri:[["ri","har en ring"],["cl","flera växer ihop i tuvor"]], show:capType},
-  {k:"stc", q:"Fotens färg", sw:SWATCH, show:capType},
-  {k:"sw", q:"Fotens tjocklek", opts:[["0-5","under 5 mm"],["5-10","5–10 mm"],["10-20","1–2 cm"],["20-80","över 2 cm"]], show:capType},
-  {k:"other", q:"Övrigt", tri:[["ju","mjölksaft när den bryts"],["sm","tydlig lukt"],["ta","skarp eller bitter smak (spotta ut!)"]]},
-  {k:"jc", q:"Mjölksaftens färg", sw:SWATCH.filter(x=>["vit","gul","orange","röd","brun"].includes(x[0])), show:a=>a.ju===1},
-  {k:"spc", q:"Sporavtryck", hint:"Lägg hatten på ett papper över natten.", sw:SPORE, show:a=>!a.t||"GP".includes(a.t)},
+  {s:"plats", k:"sub", q:"Växer på", opts:[["m","marken"],["v","ved eller träd"],["s","en stubbe"],["r","rötter"],["l","löv eller barr"],["p","en annan svamp"]]},
+  {s:"plats", k:"hab", q:"Miljö och träd i närheten", hint:"Välj gärna flera.", multi:true, opts:[["B","Barrskog"],["L","Lövskog"],["G","Gräsmark, äng, park"],["gran","Gran"],["tall","Tall"],["bjork","Björk"],["ek","Ek"],["bok","Bok"],["asp","Asp"],["hassel","Hassel"],["al","Al"],["sand","Sandmark"]]},
+  {s:"hatt", k:"cap", q:a=>capType(a)?"Färg":"Svampens färg", sw:SWATCH},
+  {s:"hatt", k:"size", q:a=>capType(a)?"Bredd":"Storlek", opts:[["0-30","under 3 cm"],["30-60","3–6 cm"],["60-100","6–10 cm"],["100-150","10–15 cm"],["150-400","över 15 cm"]]},
+  {s:"hatt", k:"surf", q:"Ytan", tri:[["sc","fjällig"],["sp","prickar eller flagor"],["st","räfflad kant"]], show:capType},
+  {s:"under", k:"gc", q:a=>({P:"Rörens färg",T:"Taggarnas färg",V:"Åsarnas färg"})[a.t]||"Skivornas färg", sw:SWATCH, show:a=>!a.t||"GPTV".includes(a.t)},
+  {s:"under", k:"at", q:"Skivorna mot foten", opts:[["f","fria"],["a","breda, raka"],["u","urnupna, med ett hack"],["n","nedlöpande"]], show:a=>!a.t||a.t==="G"},
+  {s:"under", k:"gd", q:"Skivornas täthet", opts:[["t","täta"],["m","medeltäta"],["g","glesa"]], show:a=>!a.t||a.t==="G"},
+  {s:"under", k:"ps", q:"Porerna", opts:[["s","små"],["m","medelstora"],["l","stora, kantiga"]], show:a=>a.t==="P"},
+  {s:"fot", k:"foot", q:"Egenskaper", tri:[["ri","ring"],["cl","växer i tuvor"]], show:capType},
+  {s:"fot", k:"stc", q:"Färg", sw:SWATCH, show:capType},
+  {s:"fot", k:"sw", q:"Tjocklek", opts:[["0-5","under 5 mm"],["5-10","5–10 mm"],["10-20","1–2 cm"],["20-80","över 2 cm"]], show:capType},
+  {s:"ovr", k:"other", q:"Egenskaper", tri:[["ju","mjölksaft när den bryts"],["sm","tydlig lukt"],["ta","skarp eller bitter smak (spotta ut!)"]]},
+  {s:"ovr", k:"jc", q:"Mjölksaftens färg", sw:SWATCH.filter(x=>["vit","gul","orange","röd","brun"].includes(x[0])), show:a=>a.ju===1},
+  {s:"ovr", k:"spc", q:"Sporavtryck", hint:"Lägg hatten med undersidan ner på ett papper över natten.", sw:SPORE, show:a=>!a.t||"GP".includes(a.t)},
 ];
 function capType(a){ return !a.t || "GPTV".includes(a.t); }
+const qKeys = q => q.tri ? q.tri.map(x=>x[0]) : [q.k];
+const isSet = v => v != null && !(Array.isArray(v) && !v.length);
+function clearSection(s){ KEY_Q.filter(q=>q.s===s).forEach(q=>qKeys(q).forEach(k=>delete keyAns[k])); renderKey(); }
 
 const lab = hex => {
   let [r,g,b] = [1,3,5].map(i=>parseInt(hex.substr(i,2),16)/255).map(c=>c>0.04045?((c+0.055)/1.055)**2.4:c/12.92);
@@ -872,7 +888,7 @@ function traitKey(e){ if (e.id) return "s"+e.id; let c = canon(e.n); if (SYN[c])
 
 function rankKey(){
   const a = keyAns, pp = photoProbs();
-  const answered = Object.keys(a).filter(k=>a[k]!=null && !(Array.isArray(a[k]) && !a[k].length)).length;
+  const answered = Object.keys(a).filter(k=>isSet(a[k])).length;
   if (!answered && !pp.size) return null;
   const rows = TRAITS.map(e=>{
     const fs = keyFactors(e, a);
@@ -882,10 +898,59 @@ function rankKey(){
     return {e, s, fs, ph, sp: e.id ? BY_ID.get(e.id) : BY_LATIN.get(SYN[canon(e.n)]||canon(e.n))};
   });
   const mx = Math.max(...rows.map(r=>r.s));
-  let tot = 0; for (const r of rows){ r.w = Math.exp(r.s - mx); tot += r.w; }
-  rows.forEach(r=>r.p = r.w/tot);
-  rows.sort((x,y)=>y.p-x.p);
-  return {rows: rows.slice(0,8), answered, photo: pp.size>0};
+  // One row per species: the same species can be in the data under two names.
+  const by = new Map(); let tot = 0;
+  for (const r of rows){
+    r.w = Math.exp(r.s - mx); tot += r.w;
+    const key = r.sp ? "s"+r.sp.id : "n"+canon(r.e.n);
+    const cur = by.get(key);
+    if (!cur) by.set(key, r);
+    else { if (r.w > cur.w){ r.w2 = (cur.w2||cur.w) + r.w; by.set(key, r); } else cur.w2 = (cur.w2||cur.w) + r.w; }
+  }
+  const out = [...by.values()];
+  out.forEach(r=>r.p = (r.w2||r.w)/tot);
+  out.sort((x,y)=>y.p-x.p);
+  return {rows: out.slice(0,8), answered, photo: pp.size>0};
+}
+
+const TYPE_NAME = {G:"hatt med skivor", P:"hatt med rör", T:"hatt med taggar", V:"hatt med åsar", K:"ticka", F:"fingersvamp", M:"murkla", R:"rund, bollformad", S:"skålformad", J:"gelésvamp", X:"annan form"};
+const SUB_NAME = {m:"marken", v:"ved", s:"stubbar", r:"rötter", p:"andra svampar", l:"löv och barr"};
+const HAB_NAME = {B:"barrskog", L:"lövskog", G:"gräsmark", gran:"gran", tall:"tall", bjork:"björk", ek:"ek", bok:"bok", asp:"asp", hassel:"hassel", al:"al", sand:"sandmark"};
+const FREQ_NAME = ["aldrig","sällan","ofta","alltid"];
+function openTrait(i){
+  const e = TRAITS[i]; if (!e) return;
+  const dots = l => l && l.length ? `<span class="cdots">${l.map(c=>`<i style="background:${c}"></i>`).join("")}</span>` : "";
+  const mm = r => r ? (r[1] >= 20 ? `${r[0]/10}–${r[1]/10} cm` : `${r[0]}–${r[1]} mm`) : "";
+  const capT = /[GPTV]/.test(e.t);
+  const rows = [];
+  rows.push(["Form", [...e.t].map(c=>TYPE_NAME[c]).join(" eller ")]);
+  if (e.cap || e.bc) rows.push([capT?"Hatt":"Färg", dots(e.cap||e.bc) + (e.csz||e.bsz ? (capT?"bredd ":"storlek ") + mm(e.csz||e.bsz) : "")]);
+  const surf = [["sc","fjällig"],["sp","prickig"],["st","räfflad kant"]].filter(([k])=>e[k]>=2).map(([,l])=>l);
+  if (surf.length) rows.push(["Hattens yta", surf.join(", ")]);
+  if (e.gc) rows.push([({P:"Rör",T:"Taggar",V:"Åsar"})[e.t[0]]||"Skivor", dots(e.gc) + [e.gd?{t:"täta",m:"medeltäta",g:"glesa"}[e.gd]:"", e.at?[...e.at].map(c=>({f:"fria",a:"breda",u:"urnupna",n:"nedlöpande"})[c]).join(" eller "):"", e.ps?{s:"små porer",m:"medelstora porer",l:"stora porer"}[e.ps]:""].filter(Boolean).join(", ")]);
+  if (e.stc || e.sw) rows.push(["Fot", dots(e.stc) + (e.sw ? mm(e.sw) + " tjock" : "") + (e.ri>=2 ? ", har ring" : e.ri===1 ? ", ibland ring" : "")]);
+  if (e.ju) rows.push(["Mjölksaft", dots(e.jc) + FREQ_NAME[e.ju]]);
+  if (e.sm) rows.push(["Lukt", esc(e.sm)]);
+  if (e.ta) rows.push(["Smak", esc(e.ta)]);
+  if (e.spc) rows.push(["Sporavtryck", dots(e.spc)]);
+  if (e.sub) rows.push(["Växer på", [...e.sub].map(c=>SUB_NAME[c]).join(", ")]);
+  if (e.hab && e.hab.length) rows.push(["Miljö", e.hab.map(c=>HAB_NAME[c]).join(", ")]);
+  if (e.cl >= 2) rows.push(["Växtsätt", "ofta i tuvor"]);
+  const warn = e.ed==="D" ? `<div class="warnbox dead"><b>☠ Dödligt giftig</b>Redan en liten bit kan ge livshotande förgiftning. Plocka den inte i samma korg som svamp du tänker äta.</div>`
+    : e.ed==="G" ? `<div class="warnbox warn"><b>Giftig</b>Svampen ger förgiftning om den äts.</div>` : "";
+  const q = encodeURIComponent(e.n);
+  $("tr-body").innerHTML = `
+    <h1 style="margin:4px 0 0">${esc(e.sv || e.n)}</h1>
+    <div class="muted" style="margin-bottom:8px"><i>${esc(e.n)}</i></div>
+    ${warn}
+    <div class="warnbox info"><b>Finns inte i Lamells artlista</b>Arten finns med i nyckelns beskrivningar men har ingen egen sida i Lamell. Läs mer på Artfakta eller GBIF innan du bestämmer dig – och ät den aldrig utan säker artbestämning.</div>
+    <div class="card"><h3>Kännetecken</h3><dl class="tdl">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+      <p class="small muted" style="margin:10px 0 0">Från Daniel Perssons svampdatabas (fungi-machinelearning-dataset).</p></div>
+    <div class="btns wide">
+      <a class="btn" href="https://artfakta.se/sok?q=${q}">Artfakta ↗</a>
+      <a class="btn" href="https://www.gbif.org/species/search?q=${q}">GBIF ↗</a>
+    </div>`;
+  openSheet("s-trait");
 }
 
 async function openKey(){
@@ -904,38 +969,44 @@ function keySet(k, v){
 function keyTri(k){ const v = keyAns[k]; keyAns[k] = v == null ? 1 : v === 1 ? 0 : null; renderKey(); }
 function renderKey(){
   const a = keyAns;
-  $("k-q").innerHTML = KEY_Q.filter(q=>!q.show || q.show(a)).map(q=>{
-    const title = typeof q.q === "function" ? q.q(a) : q.q;
-    let body = "";
-    if (q.opts) body = `<div class="kchips">${q.opts.map(([v,l])=>{
-      const on = q.multi ? (a[q.k]||[]).includes(v) : a[q.k]===v;
-      return `<button class="chip ${on?"on":""}" onclick="keySet('${q.k}','${v}')">${esc(l)}</button>`; }).join("")}</div>`;
-    if (q.sw) body = `<div class="swrow">${q.sw.map(([l,c])=>`<button class="sw ${a[q.k]===c?"on":""}" style="background:${c}" aria-label="${esc(l)}" onclick="keySet('${q.k}','${c}')"><span>${esc(l)}</span></button>`).join("")}</div>`;
-    if (q.tri) body = `<div class="kchips">${q.tri.map(([k,l])=>`<button class="chip ${a[k]===1?"on":a[k]===0?"no":""}" onclick="keyTri('${k}')">${a[k]===0?"inte ":""}${esc(l)}</button>`).join("")}</div>`;
-    return `<div class="kq"><b>${esc(title)}</b>${q.hint?`<div class="hint">${esc(q.hint)}</div>`:""}${body}</div>`;
+  const qs = KEY_Q.filter(q=>!q.show || q.show(a));
+  $("k-q").innerHTML = SECTIONS.map(([sid, stitle], si)=>{
+    const sq = qs.filter(q=>q.s===sid); if (!sq.length) return "";
+    const done = sq.some(q=>qKeys(q).some(k=>isSet(a[k])));
+    const title = sid==="hatt" && !capType(a) ? "Svampen" : stitle;
+    return `<section class="ksec"><h3><span class="n ${done?"done":""}">${done?"✓":si+1}</span>${title}${done?`<button class="clr" onclick="clearSection('${sid}')">Rensa</button>`:""}</h3>${sq.map(q=>{
+      const t = typeof q.q === "function" ? q.q(a) : q.q;
+      let body = "";
+      if (q.opts) body = `<div class="kchips">${q.opts.map(([v,l])=>{
+        const on = q.multi ? (a[q.k]||[]).includes(v) : a[q.k]===v;
+        return `<button class="chip ${on?"on":""}" onclick="keySet('${q.k}','${v}')">${esc(l)}</button>`; }).join("")}</div>`;
+      if (q.sw) body = `<div class="kchips">${q.sw.map(([l,c])=>`<button class="chip ${a[q.k]===c?"on":""}" onclick="keySet('${q.k}','${c}')"><span class="cd" style="background:${c}"></span>${esc(l)}</button>`).join("")}</div>`;
+      if (q.tri) body = `<div class="kchips">${q.tri.map(([k,l])=>`<button class="chip ${a[k]===1?"on":a[k]===0?"no":""}" onclick="keyTri('${k}')">${a[k]===1?'<span class="mk">✓</span>':a[k]===0?'<span class="mk">✗</span>':""}${esc(l)}</button>`).join("")}</div>`;
+      return `<div class="kq"><b>${esc(t)}</b>${q.hint?`<div class="hint">${esc(q.hint)}</div>`:""}${body}</div>`;
+    }).join("")}</section>`;
   }).join("");
   const r = rankKey();
   if (!r){ $("k-res").innerHTML = `<div class="card small muted">Svara på några frågor så visas förslag här.</div>`; $("k-top").style.display="none"; return; }
-  const t0 = r.rows[0];
+  const t0 = r.rows[0], nm = x => x.sp ? x.sp.sv : (x.e.sv || x.e.n);
+  const thumb = x => x.sp ? pic(x.sp) : `<span class="dot e-${x.e.ed||"O"}">${ICON[x.e.ed||"O"]}</span>`;
+  const open = x => x.sp ? `openSpecies(${x.sp.id})` : `openTrait(${TRAITS.indexOf(x.e)})`;
   $("k-top").style.display = "";
-  $("k-top").innerHTML = `<span class="small muted">Bästa förslag</span><br><b>${esc(t0.sp ? t0.sp.sv : (t0.e.sv || t0.e.n))}</b> · ${Math.round(t0.p*100)} % <span class="small muted">– visa alla ↓</span>`;
+  $("k-top").innerHTML = `${thumb(t0)}<span style="flex:1;min-width:0"><span class="small muted">Bästa förslag · ${Math.round(t0.p*100)} %</span><br><b>${esc(nm(t0))}</b></span><span class="small muted">alla ↓</span>`;
   const danger = r.rows.filter(x=>x.p>=0.03 && ((x.sp && (x.sp.e==="D"||x.sp.e==="G")) || (!x.sp && x.e.ed)));
   const dead = danger.filter(x=>(x.sp ? x.sp.e : x.e.ed)==="D");
   let notes = "";
-  if (dead.length) notes = `<div class="warnbox dead"><b>☠ Kan vara dödligt giftig</b>Bland förslagen finns ${dead.map(x=>esc(x.sp?x.sp.sv:x.e.sv||x.e.n)).join(", ")}. Ät inte svampen om du inte själv säkert har artbestämt den.</div>`;
-  else if (danger.length) notes = `<div class="warnbox warn"><b>Kan vara giftig</b>Bland förslagen finns ${danger.map(x=>esc(x.sp?x.sp.sv:x.e.sv||x.e.n)).join(", ")}. Jämför noga med förväxlingsarterna.</div>`;
+  if (dead.length) notes = `<div class="warnbox dead"><b>☠ Kan vara dödligt giftig</b>Bland förslagen finns ${dead.map(x=>esc(nm(x))).join(", ")}. Ät inte svampen om du inte själv säkert har artbestämt den.</div>`;
+  else if (danger.length) notes = `<div class="warnbox warn"><b>Kan vara giftig</b>Bland förslagen finns ${danger.map(x=>esc(nm(x))).join(", ")}. Jämför noga med förväxlingsarterna.</div>`;
   if (r.answered < 4 && !r.photo) notes += `<div class="warnbox info"><b>För få svar än</b>Svara på fler frågor – särskilt form, färg och växtplats – innan du läser för mycket i förslagen.</div>`;
   $("k-res").innerHTML = notes + `<div class="card"><h3>Förslag${r.photo?" – bild och beskrivning":""}</h3>${r.rows.map(x=>{
     const pct = Math.round(x.p*100);
-    const name = x.sp ? esc(x.sp.sv) : esc(x.e.sv || x.e.n);
-    const sub = x.sp ? `<i>${esc(x.sp.la)}</i>` : `<i>${esc(x.e.n)}</i> · finns inte i Lamells artlista`;
-    const miss = x.fs.filter(([,v])=>v<0.3).map(([k])=>KEY_LABEL[k]);
-    const click = x.sp ? `onclick="openSpecies(${x.sp.id})"` : `onclick="Android.openUrl('https://artfakta.se/sok?q=${encodeURIComponent(x.e.n)}')"`;
-    return `<button class="pred" ${click}>${x.sp?pic(x.sp):`<span class="dot" style="background:var(--card2)"></span>`}
-      <span style="flex:1;min-width:0"><div class="n" style="font-weight:600">${name}</div><div class="small muted">${sub}</div>
+    const sub = x.sp ? `<i>${esc(x.sp.la)}</i>` : `<i>${esc(x.e.n)}</i> · utanför artlistan`;
+    const miss = [...new Set(x.fs.filter(([,v])=>v<0.3).map(([k])=>KEY_LABEL[k]))];
+    return `<button class="pred" onclick="${open(x)}">${thumb(x)}
+      <span style="flex:1;min-width:0"><div class="n" style="font-weight:600">${esc(nm(x))}</div><div class="small muted">${sub}</div>
       ${miss.length?`<div class="miss">Stämmer inte: ${esc(miss.join(", "))}</div>`:""}<div class="bar"><i style="width:${Math.max(2,pct)}%"></i></div></span>
-      <span class="pct">${pct < 1 ? "<1" : pct} %</span></button>`;
-  }).join("")}<p class="small muted" style="margin:8px 0 0">Procenten jämför arterna med varandra utifrån dina svar${r.photo?" och bilderna":""} – de säger inte hur säker artbestämningen är. Beskrivningarna kommer från en öppen svampdatabas (Daniel Persson) och täcker drygt 800 svenska arter.</p></div>`;
+      <span class="pct">${pct < 1 ? "<1" : pct} %</span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted);flex:none"><path d="m9 6 6 6-6 6"/></svg></button>`;
+  }).join("")}<p class="small muted" style="margin:8px 0 0">Tryck på en art för att läsa mer och jämföra. Procenten jämför arterna med varandra utifrån dina svar${r.photo?" och bilderna":""} – de säger inte hur säker artbestämningen är.</p></div>`;
 }
 
 // ---------------------------------------------------------------------------
