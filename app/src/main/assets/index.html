@@ -130,13 +130,24 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 .chip.no{background:var(--card2);color:var(--muted);border-style:dashed}
 .kres{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:center;gap:10px;padding:8px 12px;margin:0;text-align:left;font:inherit;color:var(--text)}
 .kres img,.kres .dot{width:40px;height:40px}
-#k-res{padding-bottom:84px}
+#k-nav{margin-bottom:92px}
 .miss{font-size:12px;color:var(--muted);margin-top:1px}
-.kfig{display:flex;justify-content:center;background:linear-gradient(var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);margin:10px 0 0;padding:6px}
-.kfig svg{width:100%;max-width:190px;height:auto;display:block}
-.ksec .sfig{float:right;width:100px;height:auto;margin:-4px -4px 4px 8px}
-.ksec .sfig.wide{float:none;display:block;width:230px;margin:6px auto 0}
-.ksec .sfig svg{color:var(--text)}
+.kstick{position:sticky;top:57px;z-index:4;background:var(--bg);padding:8px 16px 6px;border-bottom:1px solid var(--line)}
+.kfig{display:flex;justify-content:center;background:linear-gradient(#eef1e6,#f8f4ea);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.dark .kfig{background:linear-gradient(#2a3a2e,#232a24)}
+.kfig svg{width:100%;max-width:260px;height:150px;display:block}
+.kcap{font-size:13px;color:var(--muted);text-align:center;margin:4px 0 6px;min-height:17px;line-height:1.3}
+.ksteps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ksteps::-webkit-scrollbar{display:none}
+.kstep{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px}
+.kstep.done{color:var(--accent);border-color:var(--accent-soft)}
+.kstep.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.knav{display:flex;justify-content:space-between;gap:10px;margin:12px 0 0}
+.knav .btn{flex:none}
+.ksec .sfig{display:flex;justify-content:center;margin:6px 0 2px}.ksec .sfig svg{width:100%;max-width:240px;height:auto;color:var(--text)}
+.chip.big{padding:5px 12px 5px 6px}
+.chip.big .ic{width:40px;height:40px;margin:-2px 2px -2px 0}
+@keyframes kpulse{0%{filter:drop-shadow(0 0 0 rgba(240,180,60,0))}35%{filter:drop-shadow(0 0 4px rgba(240,180,60,1)) drop-shadow(0 0 8px rgba(240,180,60,.8))}100%{filter:drop-shadow(0 0 0 rgba(240,180,60,0))}}
+.kfig g.kpulse{animation:kpulse 1.2s ease-out}
 .ksec::after{content:"";display:block;clear:both}
 .chip .ic{width:28px;height:28px;flex:none;margin:-4px 0 -4px -6px}
 .tdl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px}.tdl dt{color:var(--muted)}.tdl dd{margin:0}
@@ -277,13 +288,17 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 <!-- ======================= Beskriv svampen ======================= -->
 <div class="sheet" id="s-key">
   <div class="top"><button class="icon" aria-label="Tillbaka" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h2 style="flex:1">Beskriv svampen</h2><button class="btn" style="padding:7px 12px" onclick="resetKey()">Rensa</button></div>
-  <div style="padding:0 16px 8px">
-    <p class="small muted" style="margin:6px 0 0">Svara på det du ser och hoppa över resten. Förslagen uppdateras efter varje svar. Egenskaper med ✓/✗: tryck en gång för ja, en gång till för nej.</p>
+  <div class="kstick" id="k-stick">
     <div class="kfig" id="k-fig" aria-label="Bild av svampen du beskriver"></div>
+    <div class="kcap" id="k-cap"></div>
+    <div class="ksteps" id="k-steps"></div>
+  </div>
+  <div style="padding:0 16px 8px">
     <div id="k-q"></div>
+    <div class="knav" id="k-nav"></div>
     <div id="k-res"></div>
   </div>
-  <button class="kres card" id="k-top" onclick="$('k-res').scrollIntoView({behavior:'smooth'})" style="display:none;text-align:left"></button>
+  <button class="kres card" id="k-top" onclick="goStep(keySteps().length-1)" style="display:none;text-align:left"></button>
 </div>
 
 <!-- ======================= Art utanför listan (från nyckeln) ======================= -->
@@ -935,127 +950,255 @@ function rankKey(){
 
 // ---------------------------------------------------------------------------
 // Stylised pictures of the mushroom being described, redrawn after every answer.
-const KC = {cap:"#b5804f", gill:"#eee0c2", stem:"#f3ead6", line:"rgba(40,30,20,.35)", spot:"#fbf7ee"};
+// The overview is seen from slightly below, so the gills, pores, teeth or ridges
+// show, and the whole stem stands on the ground it grows on.
+const KC = {cap:"#b38152", gill:"#efe4cc", stem:"#f1e8d4", ink:"rgba(45,32,20,.30)", spot:"#fbf7ee"};
 const shade = (hex, f) => { const n = parseInt(hex.slice(1),16); const c = [n>>16, (n>>8)&255, n&255].map(v=>Math.max(0,Math.min(255,Math.round(f<0 ? v*(1+f) : v+(255-v)*f)))); return "#"+c.map(v=>v.toString(16).padStart(2,"0")).join(""); };
-const SIZE_W = {"0-30":40, "30-60":56, "60-100":70, "100-150":84, "150-400":96};
-const STEM_W = {"0-5":7, "5-10":11, "10-20":17, "20-80":25};
+const lumOf = hex => { const n = parseInt(hex.slice(1),16); return (.3*(n>>16) + .59*((n>>8)&255) + .11*(n&255))/255; };
+const detail = hex => lumOf(hex) > .55 ? shade(hex,-.42) : shade(hex,.38);
+const SIZE_W = {"0-30":46, "30-60":58, "60-100":70, "100-150":82, "150-400":94};
+const SIZE_MID = {"0-30":22, "30-60":45, "60-100":80, "100-150":125, "150-400":200};
+const STEM_W = {"0-5":6, "5-10":10, "10-20":15, "20-80":22};
+const PART = {t:"all", cap:"cap", size:"cap", sc:"cap", sp:"cap", st:"cap", gc:"under", at:"under", gd:"under", ps:"under",
+  ri:"ring", stc:"stem", sw:"stem", cl:"stem", ju:"milk", jc:"milk", sub:"ground", hab:"bg"};
 let figN = 0;
-function mushroomSVG(a, view){
+const f1 = v => Math.round(v*10)/10;
+
+/** Deterministic pseudo-random numbers, so a picture does not jump around between redraws. */
+function rnd(seed){ let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+
+function figDefs(id, a, cap, stem){
+  return `<defs>
+    <linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(cap,.16)}"/><stop offset=".65" stop-color="${cap}"/><stop offset="1" stop-color="${shade(cap,-.28)}"/></linearGradient>
+    <radialGradient id="${id}h" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(stem,-.10)}"/><stop offset=".35" stop-color="${shade(stem,.22)}"/><stop offset="1" stop-color="${shade(stem,-.22)}"/></linearGradient>
+    <radialGradient id="${id}u" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".5" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <filter id="${id}d" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.2" flood-color="#2a1c10" flood-opacity=".25"/></filter>
+  </defs>`;
+}
+
+/** view: "full" (overview), "icon" (shape chips), "under" (underside detail). */
+function mushroomSVG(a, view, pulse){
   const id = "f" + (++figN), t = a.t || "G";
-  const cap = a.cap || KC.cap, gill = a.gc || (t==="V" ? shade(cap,.25) : KC.gill), stem = a.stc || (t==="P" && !a.stc ? "#efe2c4" : KC.stem);
-  const W = SIZE_W[a.size] || 72, sw = STEM_W[a.sw] || (t==="P" ? 20 : 12);
-  const defs = `<defs><linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(cap,.18)}"/><stop offset="1" stop-color="${shade(cap,-.25)}"/></linearGradient>
-    <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(stem,.2)}"/><stop offset="1" stop-color="${shade(stem,-.12)}"/></linearGradient></defs>`;
+  const cap = a.cap || KC.cap;
+  const gill = a.gc || (t==="V" ? shade(cap,.18) : t==="P" ? "#e7d79e" : KC.gill);
+  const stem = a.stc || (t==="V" ? shade(cap,.1) : KC.stem);
+  const defs = figDefs(id, a, cap, stem);
   if (view === "under") return underSVG(a, id, cap, gill, stem, defs);
-  if (view === "stem") return stemSVG(a, id, stem, sw, defs);
-  if (view === "capTop") return capTopSVG(a, id, cap, W, defs);
   const icon = view === "icon";
-  let ground = "";
-  if (!icon){
-    if (a.sub==="v" || a.sub==="s") ground = `<path d="M0 104 Q60 96 120 104 V120 H0Z" fill="#8a6a4a"/><path d="M8 108 H50 M64 111 H112 M20 114 H90" stroke="#6e5238" stroke-width="1.5" stroke-linecap="round"/>`;
-    else if (a.sub==="l") ground = `<path d="M0 106 Q60 100 120 106 V120 H0Z" fill="#7a8a4a"/><path d="M16 108 q6-6 12 0 q-6 4-12 0 M70 110 q7-6 14 0 q-7 4-14 0 M96 107 q5-5 10 0 q-5 3-10 0" fill="#b8863c"/>`;
-    else ground = `<path d="M0 106 Q60 99 120 106 V120 H0Z" fill="#5f7d4e"/><path d="M14 106 l-2-7 M18 105 l1-8 M100 106 l2-7 M104 106 l-1-6 M84 108 l1-6" stroke="#86a86e" stroke-width="1.6" stroke-linecap="round"/>`;
-  }
-  const s = (x, y, k) => one(a, t, id, cap, gill, stem, W*k, sw*k, x, y, icon);
+  const sub = a.sub || "m";
+  const baseY = icon || t==="K" ? 128 : sub==="s" ? 108 : sub==="v" ? 114 : 128;
+  const pp = p => `data-p="${p}"${pulse && (pulse===p || pulse==="all") ? ' class="kpulse"' : ""}`;
+  let o = "";
+  if (!icon){ o += `<g ${pp("bg")}>${background(a)}</g>`; o += `<g ${pp("ground")}>${ground(a, id)}</g>`; }
   let body;
   if ("GPTV".includes(t)){
-    body = (a.cl===1 && !icon ? s(34, 104, .62) + s(88, 104, .7) : "") + s(60, 105, a.cl===1 && !icon ? .85 : 1);
-  } else body = other(t, id, a, cap, icon);
-  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${defs}${ground}${body}</svg>`;
+    const W = SIZE_W[a.size] || 70, sw = STEM_W[a.sw] || (t==="P" ? 18 : t==="V" ? 11 : 11);
+    const cl = a.cl===1 && !icon;
+    body = "";
+    if (cl){ body += capMushroom(a, t, id, cap, gill, stem, 62, baseY+2, W*.68, sw*.75, pp, -8, icon); body += capMushroom(a, t, id, cap, gill, stem, 140, baseY+1, W*.74, sw*.8, pp, 7, icon); }
+    body += capMushroom(a, t, id, cap, gill, stem, cl ? 100 : 100, baseY, W, sw, pp, 0, icon);
+    if (!icon && a.size && !cl){
+      const mm = 50, px = W * mm / SIZE_MID[a.size];
+      if (px > 8 && px < 70) body += `<g opacity=".7"><path d="M${f1(184-px)} 24 H184 M${f1(184-px)} 21 V27 M184 21 V27" stroke="#3b3024" stroke-width="1.2"/><text x="${f1(184-px/2)}" y="17" font-size="8" text-anchor="middle" fill="#3b3024">5 cm</text></g>`;
+    }
+  } else body = `<g ${pp("cap")}>${otherShape(t, id, a, cap, stem, baseY, icon)}</g>`;
+  o += body;
+  const vb = icon ? (("GPTV".includes(t)) ? "40 22 120 112" : "30 18 140 116") : "0 0 200 140";
+  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img">${defs}${o}</svg>`;
 }
-function one(a, t, id, cap, gill, stem, W, sw, cx, base, icon){
-  const H = W*.42, top = base - 40*W/72 - H, rim = top + H;           // cap top and rim
-  const x0 = cx - W/2, x1 = cx + W/2, st = sw/2;
+
+function background(a){
+  const hab = a.hab || [];
   let o = "";
-  // stem
-  const sb = st * (t==="P" ? 1.35 : 1.15);
-  o += `<path d="M${cx-st} ${rim} C${cx-st} ${(rim+base)/2} ${cx-sb} ${base-6} ${cx-sb} ${base} H${cx+sb} C${cx+sb} ${base-6} ${cx+st} ${(rim+base)/2} ${cx+st} ${rim}Z" fill="url(#${id}s)" stroke="${KC.line}" stroke-width=".8"/>`;
-  if (t==="P" && !icon) o += `<path d="M${cx-st+2} ${rim+8} l4 4 M${cx} ${rim+10} l4 4 M${cx-st+3} ${rim+18} l4 4 M${cx+1} ${rim+20} l4 4" stroke="${shade(stem,-.2)}" stroke-width=".8"/>`;
-  if (a.ri===1) o += `<path d="M${cx-st-3} ${rim+9} Q${cx} ${rim+16} ${cx+st+3} ${rim+9} L${cx+st} ${rim+5} Q${cx} ${rim+9} ${cx-st} ${rim+5}Z" fill="${shade(stem,.3)}" stroke="${KC.line}" stroke-width=".8"/>`;
-  if (a.ju===1 && !icon){ const jc = a.jc || "#f8f4ea"; o += `<circle cx="${cx+st+3}" cy="${rim+4}" r="2.4" fill="${jc}" stroke="${KC.line}" stroke-width=".5"/><path d="M${cx+st+3} ${rim+8} q-2 3 0 4.5 q2-1.5 0-4.5" fill="${jc}" stroke="${KC.line}" stroke-width=".5"/>`; }
-  // underside band
-  if (t==="V"){
-    o += `<path d="M${x0+4} ${rim} Q${cx} ${rim+10} ${x1-4} ${rim} L${cx+st} ${rim+14} H${cx-st}Z" fill="${gill}"/>`;
-    for (let i=-3;i<=3;i++) o += `<path d="M${cx+i*W/9} ${rim+2} Q${cx+i*st/4} ${rim+8} ${cx+i*st/4} ${rim+14}" stroke="${shade(gill,-.25)}" stroke-width=".9" fill="none"/>`;
-  } else {
-    o += `<path d="M${x0+2} ${rim} Q${cx} ${rim+7} ${x1-2} ${rim}Z" fill="${gill}" stroke="${KC.line}" stroke-width=".6"/>`;
-    if (t==="G") for (let i=1;i<12;i++){ const x = x0+2+i*(W-4)/12; o += `<path d="M${x} ${rim+.5} L${cx+(x-cx)*.35} ${rim+3.5}" stroke="${shade(gill,-.25)}" stroke-width=".6"/>`; }
-    if (t==="T") for (let i=1;i<11;i++){ const x = x0+4+i*(W-8)/11; o += `<path d="M${x-1.4} ${rim+1} L${x} ${rim+6} L${x+1.4} ${rim+1}Z" fill="${shade(gill,-.1)}"/>`; }
-    if (t==="P") for (let i=1;i<12;i++){ const x = x0+4+i*(W-8)/12; o += `<circle cx="${x}" cy="${rim+2.2}" r=".7" fill="${shade(gill,-.35)}"/>`; }
-  }
-  // cap
-  if (t==="V") o += `<path d="M${x0} ${rim} Q${x0+4} ${top+H*.25} ${cx} ${top+H*.45} Q${x1-4} ${top+H*.25} ${x1} ${rim} Q${x1-W*.15} ${rim+3} ${cx+W*.2} ${rim-1} Q${cx} ${rim+3} ${cx-W*.2} ${rim-1} Q${x0+W*.15} ${rim+3} ${x0} ${rim}Z" fill="url(#${id}c)" stroke="${KC.line}" stroke-width=".8"/>`;
-  else o += `<path d="M${x0} ${rim} C${x0} ${top+H*.15} ${cx-W*.3} ${top} ${cx} ${top} C${cx+W*.3} ${top} ${x1} ${top+H*.15} ${x1} ${rim} Q${cx} ${rim+3} ${x0} ${rim}Z" fill="url(#${id}c)" stroke="${KC.line}" stroke-width=".8"/>`;
-  if (t!=="V") o += `<path d="M${cx-W*.32} ${top+H*.45} Q${cx-W*.26} ${top+H*.12} ${cx-W*.05} ${top+H*.08}" stroke="${shade(a.cap||KC.cap,.45)}" stroke-width="${Math.max(1.2,W/30)}" stroke-linecap="round" fill="none" opacity=".7"/>`;
-  if (a.sp===1){ const pts=[[-.25,.45],[0,.25],[.22,.42],[-.08,.6],[.32,.72],[-.36,.75],[.1,.78]]; o += pts.map(([u,v])=>`<ellipse cx="${cx+u*W}" cy="${top+v*H}" rx="${W/26}" ry="${W/34}" fill="${KC.spot}" stroke="${KC.line}" stroke-width=".4"/>`).join(""); }
-  if (a.sc===1){ for (let r=0;r<3;r++) for (let i=-3;i<=3;i++){ const x = cx + i*W/9 + (r%2)*W/18, y = top + H*(.3 + r*.2); if (Math.abs(x-cx) < W*(.28+r*.08)) o += `<path d="M${x-1.6} ${y} l1.6 2.6 l1.6 -2.6" fill="${shade(a.cap||KC.cap,-.35)}"/>`; } }
-  if (a.st===1) for (let i=-6;i<=6;i++){ const x = cx + i*W/14; o += `<path d="M${x} ${rim-.5} L${cx+(x-cx)*.92} ${rim-H*.28}" stroke="${shade(a.cap||KC.cap,-.3)}" stroke-width=".7"/>`; }
+  const tree = (kind, x, s) => {
+    if (kind==="gran") return `<path d="M${x} ${20} L${x-14*s} ${62} H${x-6*s} L${x-18*s} ${92} H${x-7*s} L${x-22*s} ${122} H${x+22*s} L${x+7*s} ${92} H${x+18*s} L${x+6*s} ${62} H${x+14*s}Z" fill="#2f4a37" opacity=".16"/>`;
+    if (kind==="tall") return `<path d="M${x-2.2} 124 V30 H${x+2.2} V124Z" fill="#8a5a36" opacity=".3"/><path d="M${x} 58 L${x-10} 50 M${x} 46 L${x+11} 38" stroke="#8a5a36" stroke-width="1.6" opacity=".3"/>
+      <ellipse cx="${x-12}" cy="46" rx="${11*s}" ry="${6*s}" fill="#2f4a37" opacity=".18"/><ellipse cx="${x+12}" cy="34" rx="${12*s}" ry="${6*s}" fill="#2f4a37" opacity=".18"/><ellipse cx="${x-2}" cy="22" rx="${13*s}" ry="${7*s}" fill="#2f4a37" opacity=".18"/>`;
+    if (kind==="bjork") return `<path d="M${x-2.5} 122 V40 H${x+2.5} V122Z" fill="#f4f1ea" opacity=".9"/><path d="M${x-2.5} 60 h3 M${x} 78 h2.5 M${x-2.5} 96 h3 M${x} 110 h2.5" stroke="#3a3a3a" stroke-width="1.3" opacity=".55"/><ellipse cx="${x}" cy="38" rx="${18*s}" ry="${22*s}" fill="#7f9f55" opacity=".2"/>`;
+    return `<path d="M${x-2.5} 122 V58 H${x+2.5} V122Z" fill="#6e4a2e" opacity=".2"/><circle cx="${x-10*s}" cy="50" r="${15*s}" fill="#4f7a45" opacity=".16"/><circle cx="${x+10*s}" cy="46" r="${17*s}" fill="#4f7a45" opacity=".16"/><circle cx="${x}" cy="34" r="${15*s}" fill="#4f7a45" opacity=".16"/>`;
+  };
+  const trees = hab.filter(h=>["gran","tall","bjork","ek","bok","asp","hassel","al"].includes(h));
+  if (!trees.length){ if (hab.includes("B")) trees.push("gran","tall"); else if (hab.includes("L")) trees.push("ek","bjork"); }
+  trees.slice(0,2).forEach((k,i)=> o += tree(k, i ? 172 : 30, .9));
+  if (hab.includes("G")) for (let i=0;i<14;i++){ const x = 8 + i*14 + (i%3)*3; o += `<path d="M${x} 130 Q${x-2} 116 ${x-4+(i%2)*8} 104" stroke="#7da363" stroke-width="1.6" fill="none" opacity=".55" stroke-linecap="round"/>`; }
   return o;
 }
-function other(t, id, a, cap, icon){
-  const c = `url(#${id}c)`, L = `stroke="${KC.line}" stroke-width=".8"`;
+
+function ground(a, id){
+  const sub = a.t==="K" ? "m" : (a.sub || "m"), sand = (a.hab||[]).includes("sand");
+  const shadow = `<ellipse cx="100" cy="${sub==="s"?110:sub==="v"?116:130}" rx="${sub==="s"?30:38}" ry="4" fill="#1a120a" opacity=".35" filter="url(#${id}b)"/>`;
+  if (sub==="v") return `<path d="M-5 112 H205 V140 H-5Z" fill="#8a6748"/><path d="M-5 112 H205 V117 H-5Z" fill="#a07c58"/><path d="M10 124 H70 M90 130 H150 M40 134 H110 M160 122 H195" stroke="#6e5238" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>` + shadow;
+  if (sub==="s") return `<path d="M0 128 Q100 118 200 128 V140 H0Z" fill="#5f7d4e"/><path d="M52 108 V136 Q100 144 148 136 V108Z" fill="#7a5a3e"/><ellipse cx="100" cy="108" rx="48" ry="10" fill="#c8a67a"/><ellipse cx="100" cy="108" rx="34" ry="7" fill="none" stroke="#a8865a" stroke-width="1"/><ellipse cx="100" cy="108" rx="20" ry="4" fill="none" stroke="#a8865a" stroke-width="1"/><path d="M60 116 V134 M80 118 V138 M122 118 V138 M140 116 V134" stroke="#5e4430" stroke-width="1.2" opacity=".6"/>` + shadow;
+  const top = sub==="l" ? "#8a7548" : sand ? "#d8c08e" : "#5f7d4e", low = sub==="l" ? "#6e5c36" : sand ? "#c4a874" : "#4c6a3e";
+  let o = `<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${low}"/></linearGradient><path d="M0 126 Q100 116 200 126 V140 H0Z" fill="url(#${id}g)"/>`;
+  if (sub==="l"){ const r = rnd(7); for (let i=0;i<9;i++){ const x = 8 + i*22 + r()*8, y = 128 + r()*8, rot = r()*360; o += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(rot)})"><path d="M-7 0 Q0 -4 7 0 Q0 4 -7 0Z" fill="${["#b8863c","#a5652c","#c9a04a"][i%3]}"/><path d="M-6 0 H6" stroke="#6e4a22" stroke-width=".5"/></g>`; } }
+  else if (!sand){ const r = rnd(3); for (let i=0;i<10;i++){ const x = 6 + i*20 + r()*8; o += `<ellipse cx="${f1(x)}" cy="${f1(127+r()*3)}" rx="${f1(5+r()*4)}" ry="2.2" fill="#6f8f58" opacity=".8"/>`; } }
+  return o + shadow;
+}
+
+/** One mushroom with cap and stem, seen from slightly below. */
+function capMushroom(a, t, id, cap, gill, stem, cx, base, W, sw, pp, lean, icon){
+  const P = t==="P", V = t==="V";
+  const stemH = W * (P ? .62 : V ? .55 : .78) + 8;
+  const rimY = base - stemH, capH = W * (V ? .2 : P ? .5 : .46), x0 = cx - W/2, x1 = cx + W/2;
+  const ry = W * .17, st = sw/2, k = ry / (W/2);
+  const cid = id + Math.round(cx);
+  let o = `<g transform="rotate(${lean} ${cx} ${base})" filter="url(#${id}d)">`;
+
+  // stem (behind the underside for ridged chanterelles, in front otherwise)
+  const sb = st * (P ? 1.55 : V ? .85 : 1.18);
+  const stemPath = V
+    ? `M${f1(cx-st*2.2)} ${f1(rimY+ry*.4)} C${f1(cx-st)} ${f1(rimY+stemH*.35)} ${f1(cx-st)} ${f1(base-8)} ${f1(cx-sb)} ${base} H${f1(cx+sb)} C${f1(cx+st)} ${f1(base-8)} ${f1(cx+st)} ${f1(rimY+stemH*.35)} ${f1(cx+st*2.2)} ${f1(rimY+ry*.4)}Z`
+    : `M${f1(cx-st)} ${f1(rimY+ry*.3)} C${f1(cx-st)} ${f1(rimY+stemH*.55)} ${f1(cx-sb)} ${f1(base-stemH*.18)} ${f1(cx-sb)} ${f1(base-2)} Q${f1(cx-sb)} ${base+1} ${f1(cx-sb+3)} ${base+1} H${f1(cx+sb-3)} Q${f1(cx+sb)} ${base+1} ${f1(cx+sb)} ${f1(base-2)} C${f1(cx+sb)} ${f1(base-stemH*.18)} ${f1(cx+st)} ${f1(rimY+stemH*.55)} ${f1(cx+st)} ${f1(rimY+ry*.3)}Z`;
+  const stemSVG = `<g ${pp("stem")}><path d="${stemPath}" fill="url(#${id}s)" stroke="${KC.ink}" stroke-width=".7"/>${P && !icon ? stemNet(cx, rimY, base, st, stem) : ""}</g>`;
+
+  // cap
+  let capSVG;
+  if (V){
+    // funnel: a wavy rim seen from below, the top only as a thin band
+    const r = rnd(11), n = 18, pts = [];
+    for (let i=0;i<n;i++){ const ang = i*2*Math.PI/n; const wob = 1 + (r()-.5)*.1; pts.push([cx + Math.cos(ang)*W/2*wob, rimY - ry*.35 + Math.sin(ang)*ry*.75*wob]); }
+    const rim = pts.map((p,i)=>{ const q = pts[(i+1)%n]; return (i ? "" : `M${f1((p[0]+q[0])/2)} ${f1((p[1]+q[1])/2)} `) + `Q${f1(q[0])} ${f1(q[1])} ${f1((q[0]+pts[(i+2)%n][0])/2)} ${f1((q[1]+pts[(i+2)%n][1])/2)}`; }).join(" ") + "Z";
+    capSVG = `<g ${pp("cap")}><path d="${rim}" fill="url(#${id}c)" stroke="${KC.ink}" stroke-width=".7"/><ellipse cx="${f1(cx-W*.12)}" cy="${f1(rimY-ry*.55)}" rx="${f1(W*.2)}" ry="${f1(ry*.25)}" fill="url(#${id}h)"/></g>`;
+  } else {
+    const dome = `M${f1(x0)} ${f1(rimY)} C${f1(x0)} ${f1(rimY-capH*.82)} ${f1(cx-W*.3)} ${f1(rimY-capH)} ${f1(cx)} ${f1(rimY-capH)} C${f1(cx+W*.3)} ${f1(rimY-capH)} ${f1(x1)} ${f1(rimY-capH*.82)} ${f1(x1)} ${f1(rimY)}Z`;
+    let deco = "";
+    if (!icon){
+      if (a.st===1) for (let i=-9;i<=9;i++){ const x = cx + i*W/20; deco += `<path d="M${f1(x)} ${f1(rimY)} L${f1(cx+(x-cx)*.86)} ${f1(rimY-capH*.3)}" stroke="${shade(cap,-.35)}" stroke-width=".8" opacity=".8"/>`; }
+      if (a.sc===1){ const r = rnd(5); for (let row=0; row<4; row++){ const yy = rimY - capH*(.18 + row*.2), half = W*.5*Math.sqrt(1 - Math.pow((rimY-yy)/capH,2))*.92, n = Math.max(3, Math.round(half/5)); for (let i=0;i<n;i++){ const x = cx - half + (i+.5+(row%2)*.5)*(2*half/n) + (r()-.5)*2; if (Math.abs(x-cx) < half) deco += `<path d="M${f1(x-2.4)} ${f1(yy-1)} Q${f1(x)} ${f1(yy+2.6)} ${f1(x+2.4)} ${f1(yy-1)}" stroke="${shade(cap,-.42)}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`; } } }
+      if (a.sp===1){ const r = rnd(9); [[-.28,.55],[-.05,.82],[.2,.6],[.34,.32],[-.36,.25],[.05,.4],[-.15,.32],[.18,.2],[-.02,.15]].forEach(([u,v])=>{ const x = cx + u*W, y = rimY - capH*v; const s = W/30*(.8+r()*.5); deco += `<path d="M${f1(x-s)} ${f1(y)} Q${f1(x-s*.8)} ${f1(y-s*.8)} ${f1(x)} ${f1(y-s*.7)} Q${f1(x+s*1.1)} ${f1(y-s*.6)} ${f1(x+s)} ${f1(y+s*.2)} Q${f1(x)} ${f1(y+s*.9)} ${f1(x-s)} ${f1(y)}Z" fill="${KC.spot}" opacity=".95"/>`; }); }
+    }
+    capSVG = `<g ${pp("cap")}><clipPath id="${cid}k"><path d="${dome}"/></clipPath><path d="${dome}" fill="url(#${id}c)" stroke="${KC.ink}" stroke-width=".7"/>
+      <g clip-path="url(#${cid}k)"><ellipse cx="${f1(cx-W*.16)}" cy="${f1(rimY-capH*.7)}" rx="${f1(W*.24)}" ry="${f1(capH*.3)}" fill="url(#${id}h)"/>${deco}</g></g>`;
+  }
+
+  // underside
+  let under;
+  if (V){
+    // ridges running from the rim down onto the stem
+    const r = rnd(17); let lines = "";
+    const cone = `M${f1(x0)} ${f1(rimY)} Q${f1(cx-W*.18)} ${f1(rimY+ry*1.3)} ${f1(cx-st*2.2)} ${f1(rimY+W*.36)} H${f1(cx+st*2.2)} Q${f1(cx+W*.18)} ${f1(rimY+ry*1.3)} ${f1(x1)} ${f1(rimY)} Q${f1(cx)} ${f1(rimY+ry*.9)} ${f1(x0)} ${f1(rimY)}Z`;
+    for (let i=0;i<=16;i++){ const u = i/16, xs = x0 + u*W, ys = rimY + Math.sin(u*Math.PI)*ry*.9; const xe = cx + (u-.5)*st*4.2, ye = rimY + W*.36 + (r()-.5)*3;
+      const xm = (xs+xe)/2 + (r()-.5)*3, ym = (ys+ye)/2; lines += `<path d="M${f1(xs)} ${f1(ys)} Q${f1(xm)} ${f1(ym)} ${f1(xe)} ${f1(ye)}" stroke="${detail(gill)}" stroke-width="1" fill="none" opacity=".85"/>`;
+      if (i%3===1) lines += `<path d="M${f1(xm)} ${f1(ym)} L${f1(xm+(r()-.5)*6)} ${f1(ys+2)}" stroke="${detail(gill)}" stroke-width=".8" opacity=".7"/>`; }
+    under = `<g ${pp("under")}><path d="${cone}" fill="${gill}" stroke="${KC.ink}" stroke-width=".6"/><clipPath id="${cid}v"><path d="${cone}"/></clipPath><g clip-path="url(#${cid}v)">${lines}</g></g>`;
+  } else {
+    let pat = "";
+    const dk = detail(gill), U = `<clipPath id="${cid}u"><ellipse cx="${cx}" cy="${f1(rimY)}" rx="${f1(W/2-1)}" ry="${f1(ry-1)}"/></clipPath>`;
+    if (t==="G"){ const n = {t:70, m:44, g:24}[a.gd] || 44; for (let i=0;i<n;i++){ const ang = i*2*Math.PI/n, inner = i%2 ? .5 : (st*1.25)/(W/2);
+        pat += `<path d="M${f1(cx+Math.cos(ang)*W/2*inner)} ${f1(rimY+Math.sin(ang)*ry*inner)} L${f1(cx+Math.cos(ang)*W/2)} ${f1(rimY+Math.sin(ang)*ry)}" stroke="${dk}" stroke-width="${i%2?.5:.7}"/>`; } }
+    if (t==="P"){ const step = {s:3.2, m:4.4, l:6.2}[a.ps] || 4.4, rr = {s:.75, m:1.15, l:1.9}[a.ps] || 1.15;
+      for (let y=rimY-ry; y<=rimY+ry; y+=step*k*1.6) for (let x=x0+((Math.round((y-rimY)/(step*k*1.6)))%2)*step/2; x<=x1; x+=step) pat += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${rr}" ry="${f1(rr*k*1.6)}" fill="${dk}"/>`; }
+    if (t==="T"){ const r = rnd(21); for (let i=0;i<150;i++){ const ang = r()*2*Math.PI, rad = Math.sqrt(r())*.95; pat += `<circle cx="${f1(cx+Math.cos(ang)*W/2*rad)}" cy="${f1(rimY+Math.sin(ang)*ry*rad)}" r=".9" fill="${dk}"/>`; } }
+    under = `<g ${pp("under")}>${U}<ellipse cx="${cx}" cy="${f1(rimY)}" rx="${f1(W/2)}" ry="${f1(ry)}" fill="${gill}" stroke="${KC.ink}" stroke-width=".6"/>
+      <g clip-path="url(#${cid}u)">${pat}<ellipse cx="${cx}" cy="${f1(rimY)}" rx="${f1(W/2)}" ry="${f1(ry)}" fill="url(#${id}u)"/></g>`;
+    if (t==="T"){ const r = rnd(23); for (let i=0;i<22;i++){ const ang = .15 + i*(Math.PI-.3)/21, x = cx + Math.cos(ang)*W/2*.96, y = rimY + Math.sin(ang)*ry*.96, l = 3 + r()*2.5; under += `<path d="M${f1(x-1.1)} ${f1(y-.5)} L${f1(x)} ${f1(y+l)} L${f1(x+1.1)} ${f1(y-.5)}Z" fill="${shade(gill,-.08)}" stroke="${KC.ink}" stroke-width=".3"/>`; } }
+    under += `</g>`;
+  }
+
+  // ring and milk
+  let ring = "";
+  if (a.ri===1){ const y = rimY + ry*.3 + stemH*.12, w = st + 3.5;
+    ring = `<g ${pp("ring")}><path d="M${f1(cx-st)} ${f1(y-2)} Q${f1(cx-w-1)} ${f1(y+2)} ${f1(cx-w)} ${f1(y+6)} Q${f1(cx-w*.5)} ${f1(y+8.5)} ${f1(cx)} ${f1(y+7)} Q${f1(cx+w*.5)} ${f1(y+8.5)} ${f1(cx+w)} ${f1(y+6)} Q${f1(cx+w+1)} ${f1(y+2)} ${f1(cx+st)} ${f1(y-2)}Z" fill="${shade(stem,.35)}" stroke="${KC.ink}" stroke-width=".6"/>
+      <path d="M${f1(cx-w+1.5)} ${f1(y+5)} Q${f1(cx)} ${f1(y+8)} ${f1(cx+w-1.5)} ${f1(y+5)}" stroke="${shade(stem,-.15)}" stroke-width=".6" fill="none"/></g>`; }
+  let milk = "";
+  if (a.ju===1 && !icon){ const jc = a.jc || "#fbf8ef"; milk = `<g ${pp("milk")}>` + [[.35,1],[.62,.8],[.12,.7]].map(([u,s])=>{ const ang = Math.PI*u + Math.PI*.15, x = cx + Math.cos(ang)*W/2*.75, y = rimY + Math.sin(ang)*ry*.75 + 1;
+      return `<path d="M${f1(x)} ${f1(y)} C${f1(x-2.4*s)} ${f1(y+3.5*s)} ${f1(x-2*s)} ${f1(y+6*s)} ${f1(x)} ${f1(y+6*s)} C${f1(x+2*s)} ${f1(y+6*s)} ${f1(x+2.4*s)} ${f1(y+3.5*s)} ${f1(x)} ${f1(y)}Z" fill="${jc}" stroke="${KC.ink}" stroke-width=".4"/><circle cx="${f1(x-.6*s)}" cy="${f1(y+4*s)}" r="${f1(.7*s)}" fill="#fff" opacity=".7"/>`; }).join("") + `</g>`; }
+
+  o += V ? capSVG + under + stemSVG + ring : capSVG + under + stemSVG + ring + milk;
+  return o + `</g>`;
+}
+
+function stemNet(cx, rimY, base, st, stem){
+  let o = ""; const c = shade(stem,-.18);
+  for (let y = rimY + 8; y < rimY + (base-rimY)*.45; y += 4) for (let x = cx - st + 2 + ((y/4)%2)*2; x < cx + st - 2; x += 4) o += `<path d="M${f1(x)} ${f1(y)} l2 2 l2 -2" stroke="${c}" stroke-width=".5" fill="none"/>`;
+  return o;
+}
+
+function otherShape(t, id, a, cap, stem, base, icon){
+  const c = `url(#${id}c)`, L = `stroke="${KC.ink}" stroke-width=".7"`;
   switch (t){
-    case "K": return `<path d="M96 14 V112 H120 V14Z" fill="#7a5a3e"/><path d="M96 14 V112" stroke="#5e4430" stroke-width="2"/>
-      <path d="M96 44 C70 44 40 50 36 60 C46 66 80 64 96 62Z" fill="${c}" ${L}/><path d="M40 60 C60 62 84 61 96 60" stroke="${shade(cap,-.3)}" stroke-width="1" fill="none"/>
-      <path d="M96 70 C76 70 54 74 50 82 C60 87 84 86 96 84Z" fill="${c}" ${L}/><path d="M60 54 C70 50 84 48 92 48" stroke="${shade(cap,.35)}" stroke-width="2" fill="none" opacity=".7"/>`;
-    case "F": { let o = ""; const br = (x,y,a2,l,d) => { if (d>4) return; const x2 = x + Math.sin(a2)*l, y2 = y - Math.cos(a2)*l;
-        o += `<path d="M${x} ${y} L${x2} ${y2}" stroke="${d%2 ? shade(cap,.08) : cap}" stroke-width="${14-d*2.6}" stroke-linecap="round"/>`; br(x2,y2,a2-.42,l*.74,d+1); br(x2,y2,a2+.42,l*.74,d+1); };
-      br(60,104,-.35,20,0); br(60,104,.35,20,0); br(60,104,0,24,0);
-      return `<ellipse cx="60" cy="104" rx="16" ry="4" fill="${shade(cap,-.25)}"/>` + o; }
-    case "M": { const head = "M60 22 C44 26 40 50 44 80 Q60 86 76 80 C80 50 76 26 60 22Z";
-      let o = `<clipPath id="${id}m"><path d="${head}"/></clipPath><path d="M54 104 C55 92 54 84 52 78 H68 C66 84 65 92 66 104Z" fill="url(#${id}s)" ${L}/><path d="${head}" fill="${c}"/><g clip-path="url(#${id}m)">`;
-      for (let r=0, y=28; y<84; y+=8.5, r++) for (let x=40+(r%2)*5; x<82; x+=10) o += `<ellipse cx="${x}" cy="${y}" rx="3.6" ry="3.1" fill="${shade(cap,-.42)}"/>`;
+    case "K": { // bracket fungus on a trunk, zoned top, pale pore layer underneath
+      const shelf = (y, w, h) => { const top = `M150 ${y} C120 ${y-h*.6} ${150-w*.9} ${y-h*.2} ${150-w} ${y+h*.25} C${150-w*.96} ${y+h*.5} ${150-w*.7} ${y+h*.62} 150 ${y+h*.55}Z`;
+        let z = ""; for (let i=1;i<5;i++){ const s = 1 - i*.17; z += `<path d="M150 ${f1(y+h*.1*i/5)} C${f1(150-w*.3*s)} ${f1(y-h*.45*s)} ${f1(150-w*.9*s)} ${f1(y-h*.05)} ${f1(150-w*s)} ${f1(y+h*.28)}" stroke="${shade(cap, i%2 ? -.25 : .25)}" stroke-width="1.6" fill="none" opacity=".7"/>`; }
+        return `<path d="M${150-w} ${f1(y+h*.25)} C${f1(150-w*.96)} ${f1(y+h*.5)} ${f1(150-w*.7)} ${f1(y+h*.62)} 150 ${f1(y+h*.55)} L150 ${f1(y+h*.72)} C${f1(150-w*.6)} ${f1(y+h*.8)} ${f1(150-w*.95)} ${f1(y+h*.6)} ${150-w} ${f1(y+h*.32)}Z" fill="#e9dcc0" ${L}/><path d="${top}" fill="${c}" ${L}/>${z}`; };
+      return `<path d="M150 0 H200 V140 H150Z" fill="#7a5a3e"/><path d="M158 0 V140 M170 0 V140 M184 0 V140 M194 0 V140" stroke="#5e4430" stroke-width="1.4" opacity=".5"/>` + shelf(52, 70, 26) + shelf(88, 54, 20); }
+    case "F": { let o = ""; const r = rnd(31);
+      const br = (x,y,ang,l,d) => { const x2 = x + Math.sin(ang)*l, y2 = y - Math.cos(ang)*l; const w = Math.max(2.4, 13 - d*2.6);
+        o += `<path d="M${f1(x)} ${f1(y)} L${f1(x2)} ${f1(y2)}" stroke="${d%2 ? shade(cap,.1) : cap}" stroke-width="${f1(w)}" stroke-linecap="round"/>`;
+        if (d >= 4){ o += `<circle cx="${f1(x2)}" cy="${f1(y2)}" r="${f1(w*.55)}" fill="${shade(cap,.3)}"/>`; return; }
+        br(x2,y2,ang-.38-r()*.12,l*.74,d+1); br(x2,y2,ang+.38+r()*.12,l*.74,d+1); };
+      br(100,base,-.4,22,0); br(100,base,.4,22,0); br(100,base,0,26,0);
+      return `<ellipse cx="100" cy="${base-2}" rx="18" ry="6" fill="${shade(cap,-.2)}"/>` + o; }
+    case "M": { const head = `M100 26 C84 30 80 56 84 ${base-40} Q100 ${base-33} 116 ${base-40} C120 56 116 30 100 26Z`;
+      let o = `<clipPath id="${id}m"><path d="${head}"/></clipPath><path d="M93 ${base} C94 ${base-14} 93 ${base-26} 91 ${base-38} H109 C107 ${base-26} 106 ${base-14} 107 ${base}Z" fill="url(#${id}s)" ${L}/><path d="${head}" fill="${shade(cap,.2)}"/><g clip-path="url(#${id}m)">`;
+      const r = rnd(41); for (let row=0, y=30; y<base-34; y+=8, row++) for (let x=80+(row%2)*5; x<122; x+=10) o += `<path d="M${f1(x-3.4)} ${f1(y)} Q${f1(x-3)} ${f1(y-3.4)} ${f1(x)} ${f1(y-3.2)} Q${f1(x+3.4)} ${f1(y-3)} ${f1(x+3.2)} ${f1(y+.5)} Q${f1(x+2.6)} ${f1(y+3.6)} ${f1(x-.2)} ${f1(y+3.2)} Q${f1(x-3.6)} ${f1(y+2.8)} ${f1(x-3.4)} ${f1(y)}Z" fill="${shade(cap,-.42)}" transform="rotate(${f1((r()-.5)*30)} ${f1(x)} ${f1(y)})"/>`;
       return o + `</g><path d="${head}" fill="none" ${L}/>`; }
-    case "R": return `<path d="M30 96 C24 70 40 46 60 46 C80 46 96 70 90 96 Q60 108 30 96Z" fill="${c}" ${L}/><path d="M44 60 Q52 52 62 52" stroke="${shade(cap,.45)}" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/>` +
-      [[50,70],[64,66],[74,78],[56,84],[44,82],[70,90]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="${shade(cap,.35)}"/>`).join("");
-    case "S": return `<path d="M24 64 Q60 54 96 64 Q92 100 60 102 Q28 100 24 64Z" fill="${c}" ${L}/><ellipse cx="60" cy="64" rx="36" ry="9" fill="${shade(cap,.15)}" ${L}/><ellipse cx="60" cy="66" rx="28" ry="5" fill="${shade(cap,-.15)}"/>`;
-    case "J": return `<path d="M30 80 C20 60 40 44 54 52 C60 36 84 40 86 56 C100 58 98 82 84 86 C76 98 50 98 42 90 C34 92 26 88 30 80Z" fill="${c}" ${L} opacity=".95"/><path d="M44 62 Q54 56 64 60 M60 70 Q70 64 80 70" stroke="${shade(cap,.4)}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".7"/>`;
-    default: return `<path d="M56 104 C57 90 56 76 54 64 H66 C64 76 63 90 64 104Z" fill="url(#${id}s)" ${L}/><path d="M60 30 C44 36 44 62 54 64 H66 C76 62 76 36 60 30Z" fill="${c}" ${L}/>`;
+    case "R": { let o = `<path d="M74 ${base-24} C64 ${base-60} 84 ${base-80} 100 ${base-80} C116 ${base-80} 136 ${base-60} 126 ${base-24} C120 ${base-8} 112 ${base} 100 ${base} C88 ${base} 80 ${base-8} 74 ${base-24}Z" fill="${c}" ${L}/>
+        <ellipse cx="90" cy="${base-62}" rx="12" ry="8" fill="url(#${id}h)"/>`;
+      const r = rnd(51); for (let i=0;i<60;i++){ const ang = r()*Math.PI*2, rad = Math.sqrt(r())*.85; const x = 100 + Math.cos(ang)*24*rad, y = base-52 + Math.sin(ang)*22*rad; o += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(.6+r()*.7)}" fill="${shade(cap,-.25)}" opacity=".8"/>`; }
+      return o; }
+    case "S": { // cup fungus: irregular, wavy and split cups sitting directly on the ground
+      const cup = (cx, cy, rx, ry, seed, sc) => { const r = rnd(seed), n = 22; let rim = "";
+        const pts = []; for (let i=0;i<n;i++){ const ang = i*2*Math.PI/n; const wob = 1 + (r()-.5)*.22 - (i===5 ? .25 : 0); pts.push([cx + Math.cos(ang)*rx*wob, cy + Math.sin(ang)*ry*wob]); }
+        rim = pts.map((p,i)=>{ const q = pts[(i+1)%n]; const mx = (p[0]+q[0])/2, my = (p[1]+q[1])/2; return (i ? "" : `M${f1(mx)} ${f1(my)} `) + `Q${f1(q[0])} ${f1(q[1])} ${f1((q[0]+pts[(i+2)%n][0])/2)} ${f1((q[1]+pts[(i+2)%n][1])/2)}`; }).join(" ") + "Z";
+        const left = pts[Math.round(n/2)], right = pts[0];
+        const outer = `M${f1(left[0])} ${f1(left[1])} C${f1(left[0]+2)} ${f1(cy+ry*2.2)} ${f1(cx-rx*.25)} ${f1(cy+ry*2.6*sc)} ${f1(cx)} ${f1(cy+ry*2.6*sc)} C${f1(cx+rx*.25)} ${f1(cy+ry*2.6*sc)} ${f1(right[0]-2)} ${f1(cy+ry*2.2)} ${f1(right[0])} ${f1(right[1])}Z`;
+        return `<path d="${outer}" fill="${shade(cap,.42)}" ${L}/><path d="${rim}" fill="${shade(cap,.05)}" ${L}/>
+          <ellipse cx="${f1(cx+rx*.06)}" cy="${f1(cy+ry*.18)}" rx="${f1(rx*.72)}" ry="${f1(ry*.62)}" fill="${shade(cap,-.18)}" opacity=".7"/>
+          <ellipse cx="${f1(cx-rx*.3)}" cy="${f1(cy-ry*.25)}" rx="${f1(rx*.25)}" ry="${f1(ry*.25)}" fill="#fff" opacity=".18"/>`; };
+      return cup(74, base-30, 22, 9, 61, .95) + cup(112, base-22, 30, 12, 67, .82); }
+    case "J": { base += 12; const r = rnd(71); let o = `<path d="M76 ${base-30} C64 ${base-48} 80 ${base-70} 96 ${base-62} C102 ${base-82} 132 ${base-76} 130 ${base-56} C144 ${base-50} 140 ${base-24} 124 ${base-20} C116 ${base-6} 88 ${base-8} 84 ${base-18} C72 ${base-16} 68 ${base-24} 76 ${base-30}Z" fill="${c}" ${L}/>`;
+      for (let i=0;i<7;i++){ const x = 80 + r()*44, y = base-62 + r()*36; o += `<path d="M${f1(x)} ${f1(y)} q${f1(4+r()*5)} ${f1(-4-r()*3)} ${f1(10+r()*6)} ${f1(r()*4-1)}" stroke="${shade(cap,-.3)}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".7"/>`; }
+      return o + `<ellipse cx="96" cy="${base-58}" rx="10" ry="5" fill="#fff" opacity=".3"/>`; }
+    default: return `<path d="M94 ${base} C95 ${base-24} 94 ${base-46} 92 ${base-62} H108 C106 ${base-46} 105 ${base-24} 106 ${base}Z" fill="url(#${id}s)" ${L}/><path d="M100 ${base-92} C86 ${base-88} 84 ${base-66} 92 ${base-60} H108 C116 ${base-66} 114 ${base-88} 100 ${base-92}Z" fill="${c}" ${L}/>`;
   }
 }
-function capTopSVG(a, id, cap, W, defs){
-  const r = 18 + W*.28; let o = `<circle cx="60" cy="60" r="${r}" fill="url(#${id}r)" stroke="${KC.line}" stroke-width="1"/>`;
-  defs = defs.replace("</defs>", `<radialGradient id="${id}r" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="${shade(cap,.2)}"/><stop offset="1" stop-color="${shade(cap,-.25)}"/></radialGradient></defs>`);
-  if (a.sp===1) o += [[-.4,-.2],[.1,-.5],[.45,-.05],[-.1,.3],[.3,.45],[-.45,.35],[0,0]].map(([u,v])=>`<circle cx="${60+u*r}" cy="${60+v*r}" r="${r/9}" fill="${KC.spot}" stroke="${KC.line}" stroke-width=".4"/>`).join("");
-  if (a.sc===1) for (let k=0;k<36;k++){ const ang = k*2.4, rr = r*(.25+.6*((k*37)%10)/10); const x = 60+Math.cos(ang)*rr, y = 60+Math.sin(ang)*rr; o += `<path d="M${x-2} ${y-1} l2 3 l2 -3" fill="${shade(cap,-.4)}"/>`; }
-  if (a.st===1) for (let k=0;k<40;k++){ const ang = k*Math.PI/20; o += `<path d="M${60+Math.cos(ang)*r*.78} ${60+Math.sin(ang)*r*.78} L${60+Math.cos(ang)*r*.98} ${60+Math.sin(ang)*r*.98}" stroke="${shade(cap,-.35)}" stroke-width=".8"/>`; }
-  o += `<path d="M${60-r*.55} ${60-r*.25} A${r*.6} ${r*.6} 0 0 1 ${60-r*.1} ${60-r*.62}" stroke="${shade(cap,.5)}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>`;
-  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${defs}${o}</svg>`;
-}
+
+/** Detail for the "Undersidan" step: the underside from below, and how the gills meet the stem. */
 function underSVG(a, id, cap, gill, stem, defs){
-  const t = a.t || "G", R0 = 40, sr = (STEM_W[a.sw] || 12)/2 + 2;
-  let o = `<circle cx="50" cy="55" r="${R0+2}" fill="${shade(cap,-.15)}"/><circle cx="50" cy="55" r="${R0}" fill="${gill}" stroke="${KC.line}" stroke-width=".8"/>`;
-  const lum = (()=>{ const n = parseInt(gill.slice(1),16); return (.3*(n>>16) + .59*((n>>8)&255) + .11*(n&255))/255; })();
-  const dark = lum > .6 ? shade(gill,-.45) : shade(gill,.4);
-  if (t==="G"){ const n = {t:72, m:44, g:24}[a.gd] || 44; for (let i=0;i<n;i++){ const ang = i*2*Math.PI/n, inner = i%2 ? R0*.55 : sr; o += `<path d="M${50+Math.cos(ang)*inner} ${55+Math.sin(ang)*inner} L${50+Math.cos(ang)*(R0-1)} ${55+Math.sin(ang)*(R0-1)}" stroke="${dark}" stroke-width=".7"/>`; } }
-  else if (t==="P"){ const step = {s:4, m:5.5, l:8}[a.ps] || 5.5, rr = {s:.9, m:1.4, l:2.4}[a.ps] || 1.4;
-    for (let y=55-R0;y<=55+R0;y+=step*.87) for (let x=50-R0+((Math.round((y-15)/(step*.87)))%2)*step/2;x<=50+R0;x+=step){ const d = Math.hypot(x-50,y-55); if (d < R0-2 && d > sr) o += a.ps==="l" ? `<path d="M${x-rr} ${y} l${rr/2} ${-rr*.85} h${rr} l${rr/2} ${rr*.85} l${-rr/2} ${rr*.85} h${-rr}Z" fill="${dark}"/>` : `<circle cx="${x}" cy="${y}" r="${rr}" fill="${dark}"/>`; } }
-  else if (t==="T"){ for (let k=0;k<160;k++){ const ang = k*2.399, rr = sr + (R0-sr-2)*Math.sqrt(((k*0.618)%1)); o += `<circle cx="${50+Math.cos(ang)*rr}" cy="${55+Math.sin(ang)*rr}" r="1.3" fill="${dark}"/>`; } }
-  else if (t==="V"){ for (let i=0;i<22;i++){ const ang = i*2*Math.PI/22, mid = R0*.55, a2 = ang + .12; o += `<path d="M${50+Math.cos(ang)*sr} ${55+Math.sin(ang)*sr} Q${50+Math.cos(ang)*mid} ${55+Math.sin(ang)*mid} ${50+Math.cos(ang-.08)*(R0-2)} ${55+Math.sin(ang-.08)*(R0-2)} M${50+Math.cos(ang)*mid} ${55+Math.sin(ang)*mid} L${50+Math.cos(a2)*(R0-2)} ${55+Math.sin(a2)*(R0-2)}" stroke="${dark}" stroke-width="1.1" fill="none"/>`; } }
-  o += `<circle cx="50" cy="55" r="${sr}" fill="url(#${id}s)" stroke="${KC.line}" stroke-width=".8"/>`;
-  // cross-section showing how the gills meet the stem
+  const t = a.t || "G", R0 = 40, sr = (STEM_W[a.sw] || 12)/2 + 2, dk = detail(gill);
+  let o = `<circle cx="50" cy="52" r="${R0+3}" fill="${shade(cap,-.12)}"/><circle cx="50" cy="52" r="${R0}" fill="${gill}" stroke="${KC.ink}" stroke-width=".7"/>`;
+  if (t==="G"){ const n = {t:72, m:44, g:24}[a.gd] || 44; for (let i=0;i<n;i++){ const ang = i*2*Math.PI/n, inner = i%2 ? R0*.55 : sr; o += `<path d="M${f1(50+Math.cos(ang)*inner)} ${f1(52+Math.sin(ang)*inner)} L${f1(50+Math.cos(ang)*(R0-1))} ${f1(52+Math.sin(ang)*(R0-1))}" stroke="${dk}" stroke-width="${i%2?.55:.8}"/>`; } }
+  else if (t==="P"){ const step = {s:4, m:5.5, l:8}[a.ps] || 5.5, rr = {s:.95, m:1.45, l:2.5}[a.ps] || 1.45;
+    for (let row=0, y=52-R0; y<=52+R0; y+=step*.87, row++) for (let x=50-R0+(row%2)*step/2; x<=50+R0; x+=step){ const d = Math.hypot(x-50,y-52); if (d < R0-2 && d > sr) o += a.ps==="l" ? `<path d="M${f1(x-rr)} ${f1(y)} l${f1(rr/2)} ${f1(-rr*.85)} h${f1(rr)} l${f1(rr/2)} ${f1(rr*.85)} l${f1(-rr/2)} ${f1(rr*.85)} h${f1(-rr)}Z" fill="${dk}"/>` : `<circle cx="${f1(x)}" cy="${f1(y)}" r="${rr}" fill="${dk}"/>`; } }
+  else if (t==="T"){ for (let i=0;i<170;i++){ const ang = i*2.399, rr = sr + (R0-sr-2)*Math.sqrt((i*.618)%1); o += `<circle cx="${f1(50+Math.cos(ang)*rr)}" cy="${f1(52+Math.sin(ang)*rr)}" r="1.25" fill="${dk}"/>`; } }
+  else if (t==="V"){ for (let i=0;i<22;i++){ const ang = i*2*Math.PI/22, mid = R0*.55, a2 = ang + .13; o += `<path d="M${f1(50+Math.cos(ang)*sr)} ${f1(52+Math.sin(ang)*sr)} Q${f1(50+Math.cos(ang)*mid)} ${f1(52+Math.sin(ang)*mid)} ${f1(50+Math.cos(ang-.08)*(R0-2))} ${f1(52+Math.sin(ang-.08)*(R0-2))} M${f1(50+Math.cos(ang)*mid)} ${f1(52+Math.sin(ang)*mid)} L${f1(50+Math.cos(a2)*(R0-2))} ${f1(52+Math.sin(a2)*(R0-2))}" stroke="${dk}" stroke-width="1.1" fill="none"/>`; } }
+  o += `<circle cx="50" cy="52" r="${sr}" fill="url(#${id}s)" stroke="${KC.ink}" stroke-width=".7"/>`;
+  let w = 100;
   if (t==="G"){
-    const at = a.at || "a", gx = 128, gy = 34;
-    const gillPath = {f:`M${gx+4} ${gy+6} L${gx+24} ${gy+6} Q${gx+22} ${gy+16} ${gx+6} ${gy+16} Q${gx+4} ${gy+12} ${gx+4} ${gy+6}Z`,
-      a:`M${gx} ${gy+6} L${gx+24} ${gy+6} Q${gx+22} ${gy+16} ${gx} ${gy+16}Z`,
-      u:`M${gx} ${gy+6} L${gx+24} ${gy+6} Q${gx+22} ${gy+16} ${gx+6} ${gy+16} Q${gx+4} ${gy+11} ${gx} ${gy+12}Z`,
-      n:`M${gx} ${gy+6} L${gx+24} ${gy+6} Q${gx+20} ${gy+14} ${gx} ${gy+26}Z`}[at];
-    o += `<g><path d="M${gx-8} ${gy} H${gx+26} Q${gx+28} ${gy+6} ${gx+24} ${gy+6} H${gx-8}Z" fill="${cap}" stroke="${KC.line}" stroke-width=".7"/>
-      <path d="M${gx-8} ${gy+6} H${gx} V${gy+60} H${gx-8}Z" fill="url(#${id}s)" stroke="${KC.line}" stroke-width=".7"/>
-      <path d="${gillPath}" fill="${gill}" stroke="${dark}" stroke-width=".7"/>
-      <text x="${gx+4}" y="${gy+64}" font-size="9" fill="currentColor" opacity=".6" text-anchor="middle">${({f:"fria",a:"breda",u:"urnupna",n:"nedlöpande"})[at]}</text></g>`;
+    w = 180; const at = a.at || "a", gx = 140, gy = 22;
+    const gp = {f:`M${gx+5} ${gy+8} H${gx+34} Q${gx+31} ${gy+22} ${gx+8} ${gy+22} Q${gx+5} ${gy+16} ${gx+5} ${gy+8}Z`,
+      a:`M${gx} ${gy+8} H${gx+34} Q${gx+31} ${gy+22} ${gx} ${gy+22}Z`,
+      u:`M${gx} ${gy+8} H${gx+34} Q${gx+31} ${gy+22} ${gx+8} ${gy+22} Q${gx+5} ${gy+15} ${gx} ${gy+16}Z`,
+      n:`M${gx} ${gy+8} H${gx+34} Q${gx+28} ${gy+18} ${gx} ${gy+36}Z`}[at];
+    o += `<path d="M${gx-10} ${gy} H${gx+34} Q${gx+38} ${gy+8} ${gx+34} ${gy+8} H${gx-10}Z" fill="url(#${id}c)" stroke="${KC.ink}" stroke-width=".7"/>
+      <path d="M${gx-10} ${gy+8} H${gx} V${gy+70} H${gx-10}Z" fill="url(#${id}s)" stroke="${KC.ink}" stroke-width=".7"/>
+      <path d="${gp}" fill="${gill}" stroke="${dk}" stroke-width=".8"/>
+      <text x="${gx+8}" y="${gy+82}" font-size="9" fill="currentColor" opacity=".65" text-anchor="middle">${({f:"fria",a:"breda",u:"urnupna",n:"nedlöpande"})[at]}${a.at ? "" : " (exempel)"}</text>`;
   }
-  return `<svg viewBox="0 0 ${t==="G"?170:100} 100" xmlns="http://www.w3.org/2000/svg">${defs}${o}</svg>`;
+  return `<svg viewBox="0 0 ${w} 104" xmlns="http://www.w3.org/2000/svg">${defs}${o}</svg>`;
 }
-function stemSVG(a, id, stem, sw, defs){
-  const cx = 50, st = sw/2 + 2, top = 18, base = 92;
-  let o = `<path d="M${cx-st} ${top} C${cx-st} 55 ${cx-st*1.2} 84 ${cx-st*1.25} ${base} H${cx+st*1.25} C${cx+st*1.2} 84 ${cx+st} 55 ${cx+st} ${top}Z" fill="url(#${id}s)" stroke="${KC.line}" stroke-width=".8"/>`;
-  o += `<path d="M${cx-24} ${top} Q${cx} ${top-8} ${cx+24} ${top} Q${cx} ${top+5} ${cx-24} ${top}Z" fill="${a.cap||KC.cap}" stroke="${KC.line}" stroke-width=".7"/>`;
-  if (a.ri===1) o += `<path d="M${cx-st-4} ${top+16} Q${cx} ${top+25} ${cx+st+4} ${top+16} L${cx+st} ${top+10} Q${cx} ${top+15} ${cx-st} ${top+10}Z" fill="${shade(stem,.3)}" stroke="${KC.line}" stroke-width=".8"/>`;
-  if (a.cl===1) o += `<path d="M${cx+st+10} ${top+20} C${cx+st+10} 60 ${cx+st+8} 84 ${cx+st+7} ${base} H${cx+st+17} C${cx+st+16} 84 ${cx+st+16} 60 ${cx+st+16} ${top+20}Z" fill="${shade(stem,-.08)}" stroke="${KC.line}" stroke-width=".7"/>`;
-  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${defs}${o}</svg>`;
+
+/** A short caption of what has been described so far. */
+function describe(a){
+  const col = (hex, list=SWATCH) => (list.find(x=>x[1]===hex)||[])[0];
+  const p = [];
+  const tn = {G:"skivor",P:"rör",T:"taggar",V:"åsar",K:"ticka",F:"fingersvamp",M:"murkla",R:"rund",S:"skålsvamp",J:"gelésvamp",X:"annan form"}[a.t];
+  if (tn) p.push(tn);
+  const capBits = [col(a.cap) && (capType(a) ? col(a.cap)+" hatt" : col(a.cap)), a.size && ({"0-30":"under 3 cm","30-60":"3–6 cm","60-100":"6–10 cm","100-150":"10–15 cm","150-400":"över 15 cm"})[a.size],
+    a.sc===1 && "fjällig", a.sp===1 && "prickig", a.st===1 && "räfflad"].filter(Boolean);
+  if (capBits.length) p.push(capBits.join(", "));
+  if (col(a.gc)) p.push(col(a.gc) + " " + ({P:"rör",T:"taggar",V:"åsar"}[a.t] || "skivor"));
+  if (a.ri===1) p.push("ring"); if (a.ri===0) p.push("ingen ring");
+  if (a.ju===1) p.push("mjölksaft");
+  if (a.sub) p.push("på " + ({m:"marken",v:"ved",s:"stubbe",r:"rötter",l:"löv",p:"svamp"})[a.sub]);
+  if (a.hab && a.hab.length) p.push(a.hab.map(h=>HAB_NAME[h]).join(", "));
+  return p.join(" · ");
 }
-const SEC_VIEW = {hatt:"capTop", under:"under", fot:"stem"};
+
 
 const TYPE_NAME = {G:"hatt med skivor", P:"hatt med rör", T:"hatt med taggar", V:"hatt med åsar", K:"ticka", F:"fingersvamp", M:"murkla", R:"rund, bollformad", S:"skålformad", J:"gelésvamp", X:"annan form"};
 const SUB_NAME = {m:"marken", v:"ved", s:"stubbar", r:"rötter", p:"andra svampar", l:"löv och barr"};
@@ -1101,59 +1244,83 @@ async function openKey(){
   if (!TRAITS){
     try { TRAITS = await (await fetch("data/traits.json")).json(); } catch(e){ toast("Kunde inte läsa beskrivningarna"); return; }
   }
-  openSheet("s-key"); renderKey();
+  openSheet("s-key"); lastKey = null; renderKey();
+  const hd = document.querySelector("#s-key .top"); if (hd) $("k-stick").style.top = hd.offsetHeight + "px";
 }
-function resetKey(){ keyAns = {}; renderKey(); renderIdentify(); }
+function resetKey(){ keyAns = {}; keyStep = 0; lastKey = null; renderKey(); renderIdentify(); }
 function keySet(k, v){
   const q = KEY_Q.find(x=>x.k===k);
   if (q && q.multi){ const cur = new Set(keyAns[k]||[]); cur.has(v) ? cur.delete(v) : cur.add(v); keyAns[k] = [...cur]; }
   else keyAns[k] = keyAns[k] === v ? null : v;
-  renderKey(); renderIdentify();
+  lastKey = k; renderKey(); renderIdentify();
 }
-function keyTri(k){ const v = keyAns[k]; keyAns[k] = v == null ? 1 : v === 1 ? 0 : null; renderKey(); renderIdentify(); }
+function keyTri(k){ const v = keyAns[k]; keyAns[k] = v == null ? 1 : v === 1 ? 0 : null; lastKey = k; renderKey(); renderIdentify(); }
+let keyStep = 0, lastKey = null;
+/** The steps of the key; the last one is the suggestions. Steps that do not apply to the shape are left out. */
+function keySteps(){
+  const qs = KEY_Q.filter(q=>!q.show || q.show(keyAns));
+  const steps = SECTIONS.filter(([sid])=>qs.some(q=>q.s===sid)).map(([sid, title])=>({sid, title: sid==="hatt" && !capType(keyAns) ? "Svampen" : title, qs: qs.filter(q=>q.s===sid)}));
+  steps.push({sid:"res", title:"Förslag", qs:[]});
+  return steps;
+}
+function goStep(i){ const n = keySteps().length; keyStep = Math.max(0, Math.min(n-1, i)); lastKey = null; renderKey(); $("s-key").scrollTop = 0; }
 function renderKey(){
-  const a = keyAns;
-  const qs = KEY_Q.filter(q=>!q.show || q.show(a));
+  const a = keyAns, steps = keySteps();
+  if (keyStep >= steps.length) keyStep = steps.length - 1;
+  const step = steps[keyStep], isRes = step.sid === "res";
   figN = 0;
-  $("k-fig").innerHTML = mushroomSVG(a, "full");
-  $("k-q").innerHTML = SECTIONS.map(([sid, stitle], si)=>{
-    const sq = qs.filter(q=>q.s===sid); if (!sq.length) return "";
-    const done = sq.some(q=>qKeys(q).some(k=>isSet(a[k])));
-    const title = sid==="hatt" && !capType(a) ? "Svampen" : stitle;
-    const fig = SEC_VIEW[sid] && (sid!=="hatt" || capType(a)) && (sid!=="under" || done || a.t) ? `<span class="sfig ${sid==="under" && (a.t||"G")==="G" ? "wide" : ""}">${mushroomSVG(a, SEC_VIEW[sid])}</span>` : "";
-    return `<section class="ksec"><h3><span class="n ${done?"done":""}">${done?"✓":si+1}</span>${title}${done?`<button class="clr" onclick="clearSection('${sid}')">Rensa</button>`:""}</h3>${fig}${sq.map(q=>{
-      const t = typeof q.q === "function" ? q.q(a) : q.q;
-      let body = "";
-      if (q.opts) body = `<div class="kchips">${q.opts.map(([v,l])=>{
-        const on = q.multi ? (a[q.k]||[]).includes(v) : a[q.k]===v;
-        const ic = q.k==="t" ? `<span class="ic">${mushroomSVG({t:v, cap:"#b5804f"}, "icon")}</span>` : "";
-        return `<button class="chip ${on?"on":""}" onclick="keySet('${q.k}','${v}')">${ic}${esc(l)}</button>`; }).join("")}</div>`;
-      if (q.sw) body = `<div class="kchips">${q.sw.map(([l,c])=>`<button class="chip ${a[q.k]===c?"on":""}" onclick="keySet('${q.k}','${c}')"><span class="cd" style="background:${c}"></span>${esc(l)}</button>`).join("")}</div>`;
-      if (q.tri) body = `<div class="kchips">${q.tri.map(([k,l])=>`<button class="chip ${a[k]===1?"on":a[k]===0?"no":""}" onclick="keyTri('${k}')">${a[k]===1?'<span class="mk">✓</span>':a[k]===0?'<span class="mk">✗</span>':""}${esc(l)}</button>`).join("")}</div>`;
-      return `<div class="kq"><b>${esc(t)}</b>${q.hint?`<div class="hint">${esc(q.hint)}</div>`:""}${body}</div>`;
-    }).join("")}</section>`;
+  $("k-fig").innerHTML = mushroomSVG(a, "full", lastKey ? PART[lastKey] : null);
+  $("k-cap").textContent = describe(a) || "Bilden ritas om efter varje svar.";
+  $("k-steps").innerHTML = steps.map((s,i)=>{
+    const done = s.qs.some(q=>qKeys(q).some(k=>isSet(a[k])));
+    return `<button class="kstep ${i===keyStep?"on":""} ${done?"done":""}" onclick="goStep(${i})">${done && i!==keyStep ? "✓ " : ""}${esc(s.title)}</button>`;
   }).join("");
+  const cur = $("k-steps").children[keyStep]; if (cur) cur.scrollIntoView({block:"nearest", inline:"center"});
+  if (!isRes){
+    $("k-q").innerHTML = `<section class="ksec"><h3><span class="n">${keyStep+1}</span>${esc(step.title)}<span class="small muted" style="margin-left:6px;font-family:system-ui,sans-serif;font-weight:400">av ${steps.length-1}</span>${step.qs.some(q=>qKeys(q).some(k=>isSet(a[k])))?`<button class="clr" onclick="clearSection('${step.sid}')">Rensa</button>`:""}</h3>
+      ${step.sid==="under" && a.t && "GPTV".includes(a.t) ? `<div class="sfig">${mushroomSVG(a, "under")}</div>` : ""}
+      ${step.qs.map(q=>{
+        const t = typeof q.q === "function" ? q.q(a) : q.q;
+        let body = "";
+        if (q.opts) body = `<div class="kchips">${q.opts.map(([v,l])=>{
+          const on = q.multi ? (a[q.k]||[]).includes(v) : a[q.k]===v;
+          const ic = q.k==="t" ? `<span class="ic">${mushroomSVG({t:v, cap:"#b5804f"}, "icon")}</span>` : "";
+          return `<button class="chip ${on?"on":""} ${ic?"big":""}" onclick="keySet('${q.k}','${v}')">${ic}${esc(l)}</button>`; }).join("")}</div>`;
+        if (q.sw) body = `<div class="kchips">${q.sw.map(([l,c])=>`<button class="chip ${a[q.k]===c?"on":""}" onclick="keySet('${q.k}','${c}')"><span class="cd" style="background:${c}"></span>${esc(l)}</button>`).join("")}</div>`;
+        if (q.tri) body = `<div class="kchips">${q.tri.map(([k,l])=>`<button class="chip ${a[k]===1?"on":a[k]===0?"no":""}" onclick="keyTri('${k}')">${a[k]===1?'<span class="mk">✓</span>':a[k]===0?'<span class="mk">✗</span>':""}${a[k]===0?"inte ":""}${esc(l)}</button>`).join("")}</div>
+          <div class="hint">Tryck en gång för ja, en gång till för nej.</div>`;
+        return `<div class="kq"><b>${esc(t)}</b>${q.hint?`<div class="hint">${esc(q.hint)}</div>`:""}${body}</div>`;
+      }).join("")}</section>`;
+    $("k-nav").innerHTML = `${keyStep ? `<button class="btn" onclick="goStep(${keyStep-1})">← Tillbaka</button>` : `<span></span>`}
+      <button class="btn primary" onclick="goStep(${keyStep+1})">${keyStep === steps.length-2 ? "Visa förslag" : step.qs.some(q=>qKeys(q).some(k=>isSet(a[k]))) ? "Nästa →" : "Hoppa över →"}</button>`;
+  }
   const r = rankKey();
-  if (!r){ $("k-res").innerHTML = `<div class="card small muted">Svara på några frågor så visas förslag här.</div>`; $("k-top").style.display="none"; return; }
-  const t0 = r.rows[0], nm = x => x.sp ? x.sp.sv : (x.e.sv || x.e.n);
+  const nm = x => x.sp ? x.sp.sv : (x.e.sv || x.e.n);
   const thumb = x => x.sp ? pic(x.sp) : `<span class="dot e-${x.e.ed||"O"}">${ICON[x.e.ed||"O"]}</span>`;
   const open = x => x.sp ? `openSpecies(${x.sp.id})` : `openTrait(${TRAITS.indexOf(x.e)})`;
-  $("k-top").style.display = "";
-  $("k-top").innerHTML = `${thumb(t0)}<span style="flex:1;min-width:0"><span class="small muted">Bästa förslag · ${Math.round(t0.p*100)} %</span><br><b>${esc(nm(t0))}</b></span><span class="small muted">alla ↓</span>`;
+  if (!r || isRes) $("k-top").style.display = "none";
+  else {
+    const t0 = r.rows[0];
+    $("k-top").style.display = "";
+    $("k-top").innerHTML = `${thumb(t0)}<span style="flex:1;min-width:0"><span class="small muted">Bästa förslag · ${Math.round(t0.p*100)} %</span><br><b>${esc(nm(t0))}</b></span><span class="small muted">alla förslag →</span>`;
+  }
+  if (!isRes) return;
+  $("k-nav").innerHTML = `<button class="btn" onclick="goStep(${keyStep-1})">← Ändra beskrivningen</button><span></span>`;
+  if (!r){ $("k-q").innerHTML = `<div class="card small muted">Svara på några frågor först, så visas förslag här.</div>`; return; }
   const danger = r.rows.filter(x=>x.p>=0.03 && ((x.sp && (x.sp.e==="D"||x.sp.e==="G")) || (!x.sp && x.e.ed)));
   const dead = danger.filter(x=>(x.sp ? x.sp.e : x.e.ed)==="D");
   let notes = "";
   if (dead.length) notes = `<div class="warnbox dead"><b>☠ Kan vara dödligt giftig</b>Bland förslagen finns ${dead.map(x=>esc(nm(x))).join(", ")}. Ät inte svampen om du inte själv säkert har artbestämt den.</div>`;
   else if (danger.length) notes = `<div class="warnbox warn"><b>Kan vara giftig</b>Bland förslagen finns ${danger.map(x=>esc(nm(x))).join(", ")}. Jämför noga med förväxlingsarterna.</div>`;
   if (r.answered < 4 && !r.photo) notes += `<div class="warnbox info"><b>För få svar än</b>Svara på fler frågor – särskilt form, färg och växtplats – innan du läser för mycket i förslagen.</div>`;
-  $("k-res").innerHTML = notes + `<div class="card"><h3>Förslag${r.photo?" – bild och beskrivning":""}</h3>${r.rows.map(x=>{
+  $("k-q").innerHTML = notes + `<div class="card"><h3>Förslag${r.photo?" – bild och beskrivning":""}</h3>${r.rows.map(x=>{
     const pct = Math.round(x.p*100);
     const sub = x.sp ? `<i>${esc(x.sp.la)}</i>` : `<i>${esc(x.e.n)}</i> · utanför artlistan`;
     const miss = [...new Set(x.fs.filter(([,v])=>v<0.3).map(([k])=>KEY_LABEL[k]))];
     return `<button class="pred" onclick="${open(x)}">${thumb(x)}
       <span style="flex:1;min-width:0"><div class="n" style="font-weight:600">${esc(nm(x))}</div><div class="small muted">${sub}</div>
       ${miss.length?`<div class="miss">Stämmer inte: ${esc(miss.join(", "))}</div>`:""}<div class="bar"><i style="width:${Math.max(2,pct)}%"></i></div></span>
-      <span class="pct">${pct < 1 ? "<1" : pct} %</span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted);flex:none"><path d="m9 6 6 6-6 6"/></svg></button>`;
+      <span class="pct">${pct < 1 ? "<1" : pct} %</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted);flex:none"><path d="m9 6 6 6-6 6"/></svg></button>`;
   }).join("")}<p class="small muted" style="margin:8px 0 0">Tryck på en art för att läsa mer och jämföra. Procenten jämför arterna med varandra utifrån dina svar${r.photo?" och bilderna":""} – de säger inte hur säker artbestämningen är.</p></div>`;
 }
 
