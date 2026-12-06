@@ -80,7 +80,7 @@ async def main():
             await page.evaluate("openKey()"); await page.wait_for_timeout(1200)
             await page.evaluate("keyAns = {t:'G', sub:'m', hab:['bjork'], cap:'#c8281e', size:'100-150', sp:1, ri:1, gc:'#f4f1ea'}; renderKey()")
             await page.wait_for_timeout(500)
-            await page.evaluate("document.querySelectorAll('.ksec')[2].scrollIntoView(); document.getElementById('s-key').scrollBy(0, -70)"); await page.wait_for_timeout(300)
+            await page.evaluate("document.getElementById('s-key').scrollTop = 0"); await page.wait_for_timeout(300)
             await page.screenshot(path=f"{OUT}/screenshot-key.png")
             await page.evaluate("document.querySelector('#k-res .card').scrollIntoView(); document.getElementById('s-key').scrollBy(0, -70)"); await page.wait_for_timeout(1500)
             await page.screenshot(path=f"{OUT}/screenshot-key-results.png")
