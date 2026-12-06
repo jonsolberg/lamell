@@ -117,6 +117,7 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 .kv dt{color:var(--muted)}.kv dd{margin:0}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;display:none;max-width:90%}
 .toast.on{display:block}
+.item.find{cursor:pointer}.item.find .fshare{flex:none;align-self:center;color:var(--muted)}
 .choice{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:10px 0;box-shadow:var(--shadow)}
 button.choice{align-items:center}
 .choice .cicon{flex:none;width:48px;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
@@ -654,12 +655,13 @@ function renderFinds(){
   $("f-count").textContent = finds.length ? `${list.length} fynd` : "";
   $("f-list").innerHTML = list.map(f=>{
     const s = BY_ID.get(f.sp);
-    return `<button class="item find" onclick="editFind('${f.id}')">
+    return `<div class="item find" role="button" tabindex="0" onclick="editFind('${f.id}')">
       ${f.photos&&f.photos.length?`<img src="/photos/${f.photos[0]}_t.jpg" alt="">`:`<span class="ph dot ${s?"e-"+s.e:""}" style="width:64px;height:64px">${s?ICON[s.e]:""}</span>`}
       <span class="t"><div class="n">${esc(findName(f))}</div>
         <div class="small muted">${esc(fmtDate(f.date))}${f.place?" · "+esc(f.place):""}</div>
         <div class="small muted">${f.lat!=null?"📍 "+esc(fmtPos(f)):"Ingen position"}${f.count?` · ${esc(f.count)}`:""}</div></span>
-    </button>`;
+      ${f.lat!=null?`<button class="icon fshare" aria-label="Dela platsen" onclick="event.stopPropagation(); sharePlace('${f.id}')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>`:""}
+    </div>`;
   }).join("") || (finds.length ? `<div class="empty">Inga fynd matchar.</div>` :
     `<div class="empty"><h3>Spara dina svampställen</h3><p>Fyndet sparas med datum, GPS-position, foton och anteckningar – bara i telefonen.</p></div>`);
 }
@@ -693,7 +695,7 @@ function renderFindEditor(){
     <label class="f">Position</label>
     <div class="card" style="margin:0">
       <div id="fe-pos">${f.lat!=null?`<b>${esc(fmtPos(f))}</b><div class="map small" id="fe-map"></div><div class="maphint">${MAP_HINT}</div>`:'<span class="muted">Ingen position sparad</span>'}</div>
-      <div class="btns"><button class="btn" onclick="getPosition()">📍 Hämta position</button>${f.lat!=null?`<button class="btn" onclick="openMap()">Visa på karta</button><button class="btn danger" onclick="clearPos()">Ta bort</button>`:""}</div>
+      <div class="btns"><button class="btn" onclick="getPosition()">📍 Hämta position</button>${f.lat!=null?`<button class="btn" onclick="openMap()">Visa på karta</button><button class="btn" onclick="sharePlace()">Dela plats</button><button class="btn danger" onclick="clearPos()">Ta bort</button>`:""}</div>
     </div>
 
     <label class="f">Platsnamn</label><input id="fe-place" placeholder="Till exempel Delsjöområdet, vid bäcken" value="${esc(f.place)}">
@@ -701,7 +703,7 @@ function renderFindEditor(){
     <label class="f">Anteckningar</label><textarea id="fe-note" placeholder="Träd i närheten, lukt, smak, sporfärg …">${esc(f.note)}</textarea>
 
     <div class="btns wide" style="margin-top:16px"><button class="btn primary" onclick="saveFind()">Spara</button></div>
-    ${f.isNew?"":`<div class="btns wide"><button class="btn" onclick="shareFind()">Dela</button><button class="btn danger" onclick="deleteFind()">Ta bort</button></div>`}`;
+    ${f.isNew?"":`<div class="btns wide">${f.lat!=null?`<button class="btn" onclick="sharePlace()">Dela plats</button>`:""}<button class="btn" onclick="shareFind()">Dela fynd</button><button class="btn danger" onclick="deleteFind()">Ta bort</button></div>`}`;
   if (f.lat!=null) findMap(f);
 }
 function readEditor(){
@@ -769,6 +771,18 @@ function findText(f){
     f.lat!=null ? `Position: ${fmtPos(f)}\nhttps://www.openstreetmap.org/?mlat=${f.lat}&mlon=${f.lon}#map=16/${f.lat}/${f.lon}` : ""].filter(Boolean).join("\n");
 }
 function shareFind(){ readEditor(); Android.shareFind(findText(editing), editing.photos[0]||""); }
+/** Shares just the place of a find as map links, through Android's usual share sheet. */
+function placeText(f){
+  const s = BY_ID.get(f.sp), lat = (+f.lat).toFixed(6), lon = (+f.lon).toFixed(6);
+  return `${findName(f)}${s?` (${s.la})`:""} – ${fmtDate(f.date)}${f.place?", "+f.place:""}
+https://www.google.com/maps/search/?api=1&query=${lat},${lon}
+OpenStreetMap: https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`;
+}
+function sharePlace(id){
+  const f = id ? finds.find(x=>x.id===id) : (readEditor(), editing);
+  if (!f || f.lat==null){ toast("Fyndet har ingen position"); return; }
+  Android.share(placeText(f), "Svampställe: " + findName(f));
+}
 
 function exportFinds(){
   if (!finds.length){ toast("Inga fynd att exportera än"); return; }
@@ -1446,7 +1460,7 @@ function overviewMap(list){
   const m = makeMap("f-map", Object.assign({}, TWO_FINGER, {dragging: !L.Browser.mobile}));
   $("f-hint").textContent = MAP_HINT;
   const group = L.featureGroup(pts.map(f => marker(f).bindPopup(
-    `<b>${esc(findName(f))}</b><br>${esc(fmtDate(f.date))}${f.place?"<br>"+esc(f.place):""}<br><button onclick="editFind('${f.id}')">Öppna fyndet</button>`))).addTo(m);
+    `<b>${esc(findName(f))}</b><br>${esc(fmtDate(f.date))}${f.place?"<br>"+esc(f.place):""}<br><button onclick="editFind('${f.id}')">Öppna fyndet</button> <button onclick="sharePlace('${f.id}')">Dela plats</button>`))).addTo(m);
   if (pts.length === 1) m.setView([pts[0].lat, pts[0].lon], 14);
   else m.fitBounds(group.getBounds(), {padding:[24,24], maxZoom:15});
   const used = new Set(pts.map(f=>{ const s=BY_ID.get(f.sp); return s?s.e:"x"; }));
