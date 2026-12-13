@@ -60,6 +60,7 @@ public class MainActivity extends Activity {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
     private boolean locating;
+    private Watch watch;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -110,6 +111,20 @@ public class MainActivity extends Activity {
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(START);
+
+        // Lamell for Garmin: only does anything when Garmin Connect is installed.
+        watch = new Watch(this, new Watch.Listener() {
+            @Override
+            public void onReady() {
+                js("onWatchReady", "");
+            }
+
+            @Override
+            public void onFinds(String json) {
+                js("onWatchFinds", json);
+            }
+        });
+        watch.start();
         handleShare(getIntent());
 
         // For the CI screenshots: adb shell am start ... --es testphoto <id> identifies a photo
@@ -401,6 +416,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (watch != null) watch.stop();
         worker.shutdown();
         web.destroy();
         super.onDestroy();
@@ -556,6 +572,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setDark(boolean dark) {
             runOnUiThread(() -> applyBars(dark));
+        }
+
+        /** True when Garmin Connect is installed, so a Garmin watch may be paired. */
+        @JavascriptInterface
+        public boolean hasGarmin() {
+            return Watch.hasGarminConnect(MainActivity.this);
+        }
+
+        /** Sends spots, favourite species and acknowledged finds to Lamell for Garmin. */
+        @JavascriptInterface
+        public void watchSync(String json) {
+            if (watch != null) watch.send(json);
         }
     }
 }

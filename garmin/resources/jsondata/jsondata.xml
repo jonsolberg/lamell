@@ -1,0 +1,4 @@
+<resources>
+    <!-- [id, Swedish name, first month, last month] - written by tools/species.py -->
+    <jsonData id="Species" filename="species.json"/>
+</resources>

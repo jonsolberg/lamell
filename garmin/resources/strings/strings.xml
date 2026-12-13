@@ -1,0 +1,33 @@
+<strings>
+    <string id="AppName">Lamell</string>
+
+    <string id="Searching">Searching for GPS…</string>
+    <string id="GpsOk">GPS ready</string>
+    <string id="GpsWeak">Weak GPS</string>
+    <string id="Spots">Spots</string>
+    <string id="ToSync">to sync</string>
+    <string id="StartHint">START: menu</string>
+    <string id="NotSet">not set</string>
+    <string id="DecimalSep">.</string>
+
+    <string id="MarkFind">Mark find</string>
+    <string id="MySpots">My spots</string>
+    <string id="BackToStart">Back to start</string>
+    <string id="Map">Map</string>
+    <string id="InSeason">In season now</string>
+    <string id="NewStart">New start point here</string>
+    <string id="Sync">Sync with phone</string>
+    <string id="SyncHint">Open Lamell on the phone</string>
+    <string id="Synced">Synced</string>
+    <string id="NoSpots">No spots yet. Open Lamell on the phone to sync.</string>
+
+    <string id="WaitGps">Waiting for GPS</string>
+    <string id="SaveAnyway">START saves anyway</string>
+    <string id="Saved">Find saved</string>
+    <string id="WhichSpecies">Species?</string>
+    <string id="Unknown">Unknown species</string>
+    <string id="StartSet">Start point saved</string>
+    <string id="Arrived">You are there</string>
+    <string id="North">N</string>
+    <string id="Start">Start</string>
+</strings>

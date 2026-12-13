@@ -287,7 +287,8 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
     <p style="margin:0 0 8px"><b>Beskriv svampen:</b> Beskrivningarna i nyckeln kommer från Daniel Perssons öppna svampdatabas <a href="https://github.com/bolddp/fungi-machinelearning-dataset">fungi-machinelearning-dataset</a> (MIT-licens), som bygger på fälthandböckerna Svampar i skog och mark (Bo Nylén) och Svampar – en fälthandbok (Ryman och Holmåsen). För de arter i Lamell som databasen saknar finns enklare, egna beskrivningar.</p>
     <p style="margin:0 0 8px"><b>Kartor:</b> Kartbilderna kommer från <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, en fri världskarta som görs av frivilliga (© OpenStreetMap-bidragsgivare, licens ODbL). Kartorna används för dina fynd och för artens utbredning.</p>
     <p style="margin:0 0 8px"><b>Utbredning:</b> Utbredningskartan på varje artsida visar fynd som rapporterats till <a href="https://www.gbif.org/">GBIF</a> (Global Biodiversity Information Facility), ett internationellt nätverk som samlar artfynd från museer, forskare och rapportsystem som Artportalen. Kartan centreras där telefonen senast visste att du var. Knappen GBIF på artsidan leder till artens sida där.</p>
-    <p style="margin:0 0 8px"><b>Integritet:</b> Kartorna kräver internet. När du tittar på en karta hämtas kartbitar för det område kartan visar från OpenStreetMap och GBIF, så de ser vilket område det är. Dina fynd, foton och anteckningar skickas aldrig någonstans. Kartvisningen använder Leaflet (BSD-licens).</p>
+    <p style="margin:0 0 8px"><b>Integritet:</b> Kartorna kräver internet. När du tittar på en karta hämtas kartbitar för det område kartan visar från OpenStreetMap och GBIF, så de ser vilket område det är. Dina fynd, foton och anteckningar skickas aldrig någonstans (utom till din egen Garmin-klocka om du använder Lamell för Garmin). Kartvisningen använder Leaflet (BSD-licens).</p>
+    <p style="margin:0 0 8px"><b>Garmin:</b> Med klockappen Lamell för Garmin markerar du fynd på klockan, hittar tillbaka till dina platser och till startpunkten, och ser vilka arter som är i säsong. Fynden kommer hit när Lamell är öppen i telefonen, och klockan får dina platser och vanligaste arter. Allt går direkt mellan telefonen och klockan via Garmin Connect. <a href="https://github.com/jonsolberg/lamell#lamell-for-garmin">Läs mer</a></p>
     <p style="margin:0 0 8px"><b>Licens:</b> Källkoden är fri programvara under GNU General Public License v3. <a href="https://github.com/jonsolberg/lamell">Källkod på GitHub</a></p>
     <div class="btns"><a class="btn primary" href="https://ko-fi.com/jonsolberg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>Support me</a><a class="btn" href="https://jonsolberg.se:8080/">jonsolberg.se</a></div>
     <div class="btns"><button class="btn" onclick="showDisclaimer(true)">Visa ansvarsfriskrivningen</button></div>
@@ -370,7 +371,7 @@ if (!window.Android) {
     canClassify(){ return false; }, classify(){}, locate(){ setTimeout(()=>onLocation({lat:57.7089,lon:11.9746,acc:12,time:Date.now()}),500); },
     readFinds(){ return localStorage.getItem("finds")||"[]"; }, writeFinds(s){ localStorage.setItem("finds",s); return true; },
     cleanPhotos(){}, share(t){ console.log(t); }, shareFile(n,m,c){ console.log(n,c); }, shareFind(t){ console.log(t); },
-    openUrl(u){ window.open(u); }, lastLocation(){ return localStorage.getItem("lastPos")||""; }, version(){ return "dev"; }, isSystemDark(){ return matchMedia("(prefers-color-scheme: dark)").matches; }, setDark(){}
+    openUrl(u){ window.open(u); }, watchSync(){}, hasGarmin(){ return false; }, lastLocation(){ return localStorage.getItem("lastPos")||""; }, version(){ return "dev"; }, isSystemDark(){ return matchMedia("(prefers-color-scheme: dark)").matches; }, setDark(){}
   };
 }
 
@@ -646,10 +647,50 @@ function findFromSession(){
 let editing = null, photoTarget = null, pickCb = null;
 
 function loadFinds(){ try { finds = JSON.parse(Android.readFinds()) || []; } catch(e){ finds = []; } }
-function saveFinds(){
+function saveFinds(ack){
   finds.sort((a,b)=>(b.date||"").localeCompare(a.date||"") || (b.created||0)-(a.created||0));
   if (!Android.writeFinds(JSON.stringify(finds))) toast("Kunde inte spara");
   renderFinds();
+  watchSync(ack);
+}
+
+// ---------------------------------------------------------------------------
+// Lamell for Garmin: the watch gets your spots and most found species, and
+// sends back finds marked on the watch. Only between the phone and the watch.
+function watchSpots(){
+  const seen = new Set(), out = [];
+  for (const f of finds){            // finds are kept newest first
+    if (f.lat==null) continue;
+    const name = findName(f), key = name+"|"+f.lat.toFixed(4)+"|"+f.lon.toFixed(4);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push([name.slice(0,30), +f.lat.toFixed(6), +f.lon.toFixed(6), f.date ? +f.date.slice(5,7) : 0, (f.place||"").slice(0,30)]);
+    if (out.length >= 80) break;
+  }
+  return out;
+}
+function watchFav(){
+  const n = new Map();
+  finds.forEach(f=>{ if (BY_ID.has(f.sp)) n.set(f.sp, (n.get(f.sp)||0)+1); });
+  return [...n.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12).map(([id])=>[id, BY_ID.get(id).sv]);
+}
+function watchSync(ack){
+  try { Android.watchSync(JSON.stringify({t:"sync", spots:watchSpots(), fav:watchFav(), ack:ack||[]})); } catch(e){}
+}
+function onWatchReady(){ watchSync([]); }
+function onWatchFinds(list){
+  const ack = []; let added = 0;
+  for (const w of list||[]){
+    const [id, t, lat, lon, sp] = w;
+    ack.push(id);
+    if (finds.some(f=>f.id===id)) continue;
+    const d = new Date(t*1000);
+    finds.push({id, created:t*1000, date:new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),
+      sp:BY_ID.has(sp)?sp:null, name:"", place:"", note:"Markerat på klockan", count:"", photos:[], lat, lon, acc:null});
+    added++;
+  }
+  if (added){ saveFinds(ack); toast(added===1 ? "1 fynd från klockan" : added+" fynd från klockan"); }
+  else watchSync(ack);
 }
 function cleanPhotos(){ Android.cleanPhotos(JSON.stringify(finds.flatMap(f=>f.photos||[]).concat(session?session.photos:[]))); }
 function today(){ const d=new Date(); return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); }
@@ -1554,7 +1595,7 @@ async function init(){
   }
   $("sp-total").textContent = "";
   renderFilters(); renderSpecies();
-  loadFinds(); renderFinds(); cleanPhotos();
+  loadFinds(); renderFinds(); cleanPhotos(); watchSync([]);
 
   $("q").addEventListener("input", e=>{ state.q = e.target.value; renderSpecies(); });
   $("fq").addEventListener("input", renderFinds);

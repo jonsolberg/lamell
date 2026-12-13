@@ -1,0 +1,33 @@
+<strings>
+    <string id="AppName">Lamell</string>
+
+    <string id="Searching">Söker GPS…</string>
+    <string id="GpsOk">GPS klar</string>
+    <string id="GpsWeak">Svag GPS</string>
+    <string id="Spots">Platser</string>
+    <string id="ToSync">att synka</string>
+    <string id="StartHint">START: meny</string>
+    <string id="NotSet">inte satt</string>
+    <string id="DecimalSep">,</string>
+
+    <string id="MarkFind">Markera fynd</string>
+    <string id="MySpots">Mina platser</string>
+    <string id="BackToStart">Tillbaka till start</string>
+    <string id="Map">Karta</string>
+    <string id="InSeason">I säsong nu</string>
+    <string id="NewStart">Ny startpunkt här</string>
+    <string id="Sync">Synka med telefonen</string>
+    <string id="SyncHint">Öppna Lamell i telefonen</string>
+    <string id="Synced">Synkad</string>
+    <string id="NoSpots">Inga platser än. Öppna Lamell i telefonen för att synka.</string>
+
+    <string id="WaitGps">Väntar på GPS</string>
+    <string id="SaveAnyway">START sparar ändå</string>
+    <string id="Saved">Fyndet är sparat</string>
+    <string id="WhichSpecies">Vilken art?</string>
+    <string id="Unknown">Okänd art</string>
+    <string id="StartSet">Startpunkten är sparad</string>
+    <string id="Arrived">Du är framme</string>
+    <string id="North">N</string>
+    <string id="Start">Start</string>
+</strings>

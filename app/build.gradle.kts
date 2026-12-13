@@ -13,8 +13,8 @@ android {
         applicationId = "se.jonsolberg.lamell"
         minSdk = 26
         targetSdk = 35
-        versionCode = 22
-        versionName = "1.21"
+        versionCode = 23
+        versionName = "1.22"
         ndk {
             // ONNX Runtime ships about 17 MB of native code per CPU type. Phones from the last
             // years are all 64-bit ARM; debug builds also get x86_64 for the CI emulator.
@@ -61,4 +61,6 @@ dependencies {
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.core:core:1.13.1")
+    // Lamell for Garmin: messages to and from the watch through Garmin Connect
+    implementation("com.garmin.connectiq:ciq-companion-app-sdk:2.4.0@aar")
 }

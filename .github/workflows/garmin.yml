@@ -1,0 +1,107 @@
+# Lamell for Garmin - build the watch app
+# Copyright (C) 2026 Jon Solberg - GPL v3 or later, see LICENSE.
+#
+# Builds garmin/ for the fenix 7 (.prg, to copy to the watch) and exports
+# the Connect IQ Store package (.iq) for every watch in garmin/manifest.xml.
+# On main, both files are added to the current Lamell release.
+#
+# Needs three repository secrets (Settings -> Secrets and variables -> Actions),
+# the same values as in the Tactus repository:
+#   GARMIN_USERNAME        Garmin account e-mail (for the SDK and device files)
+#   GARMIN_PASSWORD        Garmin account password
+#   CIQ_DEVELOPER_KEY_B64  the developer key (developer_key.der), base64 encoded
+
+name: Garmin
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: garmin
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check secrets
+        id: secrets
+        env:
+          KEY_B64: ${{ secrets.CIQ_DEVELOPER_KEY_B64 }}
+          GARMIN_USERNAME: ${{ secrets.GARMIN_USERNAME }}
+        run: |
+          if [ -z "$KEY_B64" ] || [ -z "$GARMIN_USERNAME" ]; then
+            echo "::warning::Garmin secrets are missing - the watch app was not built."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Species list is up to date
+        run: |
+          python3 tools/species.py
+          git diff --exit-code resources/jsondata/species.json || { echo "::error::Run garmin/tools/species.py and commit the result."; exit 1; }
+
+      - uses: actions/setup-java@v4
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Connect IQ SDK manager (CLI)
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          curl -s https://raw.githubusercontent.com/lindell/connect-iq-sdk-manager-cli/master/install.sh | sh -s -- -b "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Download SDK and device files
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          GARMIN_USERNAME: ${{ secrets.GARMIN_USERNAME }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+        run: |
+          connect-iq-sdk-manager agreement accept
+          connect-iq-sdk-manager login
+          connect-iq-sdk-manager sdk set ">=8.0.0"
+          echo "$(connect-iq-sdk-manager sdk current-path --bin)" >> "$GITHUB_PATH"
+          connect-iq-sdk-manager device download --manifest=manifest.xml
+
+      - name: Build
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          KEY_B64: ${{ secrets.CIQ_DEVELOPER_KEY_B64 }}
+        run: |
+          echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/developer_key.der"
+          mkdir -p dist
+          status=0
+          monkeyc -d fenix7 -f monkey.jungle -o dist/Lamell-fenix7.prg -y "$RUNNER_TEMP/developer_key.der" -r -w || status=1
+          monkeyc -d instinct2 -f monkey.jungle -o dist/Lamell-instinct2.prg -y "$RUNNER_TEMP/developer_key.der" -r -w || status=1
+          [ $status = 0 ] && { monkeyc -e -f monkey.jungle -o dist/Lamell.iq -y "$RUNNER_TEMP/developer_key.der" -r -w || status=1; }
+          rm -f "$RUNNER_TEMP/developer_key.der"
+          exit $status
+
+      - uses: actions/upload-artifact@v4
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          name: lamell-garmin
+          path: |
+            garmin/dist/*.prg
+            garmin/dist/*.iq
+
+      - name: Add to the Lamell release
+        if: steps.secrets.outputs.ok == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(grep -oP 'versionName\s*=?\s*"\K[^"]+' ../app/build.gradle.kts | head -1)"
+          # The Build APK workflow creates the release; wait for it (up to 20 minutes).
+          for i in $(seq 1 40); do
+            gh release view "$TAG" >/dev/null 2>&1 && break
+            sleep 30
+          done
+          gh release upload "$TAG" dist/Lamell-fenix7.prg dist/Lamell.iq --clobber

@@ -30,6 +30,19 @@ A field guide to Swedish mushrooms that works offline: 250 species with edibilit
 
 To install the APK, allow your browser or file manager to *install unknown apps* when Android asks.
 
+## Lamell for Garmin
+
+A companion watch app for Garmin watches (fenix, epix, Forerunner, Venu, Instinct …), in `garmin/`:
+
+- **Mark find:** one press saves the position; pick the species afterwards (no edibility on the watch).
+- **My spots:** your finds from the phone, nearest first, with an arrow and distance – and on the watch's map where it has maps.
+- **Back to start:** the first good GPS fix is saved as the start point, with an arrow back to it.
+- **In season now:** the species in season this month.
+
+Finds from the watch show up in Lamell when the app is open on the phone; the phone sends your spots and most found species back. Everything goes directly between phone and watch through Garmin Connect.
+
+Download [Lamell-fenix7.prg](https://github.com/jonsolberg/lamell/releases/latest/download/Lamell-fenix7.prg) and copy it to the watch's `GARMIN/APPS` folder over USB. The *Garmin* workflow builds it, plus `Lamell.iq` for the Connect IQ Store.
+
 ## How it works
 
 The interface is a single page (`app/src/main/assets/index.html`) in a WebView. Native code (`MainActivity.java`) provides the camera, gallery, GPS and file storage. `Classifier.java` runs the image model with [ONNX Runtime](https://onnxruntime.ai/).
@@ -48,6 +61,8 @@ Push to GitHub. The workflow builds the model (cached after the first run) and t
 
 To build locally, run `pip install -r scripts/requirements.txt` and `python scripts/build_model.py`, then open the folder in Android Studio and choose *Build → Build APK(s)*. Without the model the app still works, but without image recognition.
 
+The watch app needs the secrets `GARMIN_USERNAME`, `GARMIN_PASSWORD` and `CIQ_DEVELOPER_KEY_B64` (see `.github/workflows/garmin.yml`).
+
 Release builds are signed with the key in the repository secrets `SIGNING_KEYSTORE_B64`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and `SIGNING_KEY_PASSWORD`; without them the APK is debug-signed.
 
 ## Credits
@@ -57,7 +72,7 @@ Release builds are signed with the key in the repository secrets `SIGNING_KEYSTO
 - Descriptions for the key: [fungi-machinelearning-dataset](https://github.com/bolddp/fungi-machinelearning-dataset) by Daniel Persson (MIT licence, copy in `app/src/main/assets/data/traits-LICENSE.txt`), compiled from *Svampar i skog och mark* (Bo Nylén) and *Svampar – en fälthandbok* (Svengunnar Ryman and Ingmar Holmåsen). Thank you!
 - Taxon ids and red-list categories: [Artfakta](https://artfakta.se/), SLU Artdatabanken.
 - Maps: map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), occurrence maps from [GBIF](https://www.gbif.org/), shown with [Leaflet](https://leafletjs.com/) (BSD 2-Clause). When you look at a map, the tiles for that area are fetched from OpenStreetMap and GBIF; your finds, photos and notes never leave the phone.
-- [ONNX Runtime](https://onnxruntime.ai/) (MIT) and [AndroidX](https://developer.android.com/jetpack/androidx) (Apache 2.0).
+- [ONNX Runtime](https://onnxruntime.ai/) (MIT), [AndroidX](https://developer.android.com/jetpack/androidx) (Apache 2.0) and the [Connect IQ Mobile SDK](https://github.com/garmin/connectiq-android-sdk) (Garmin SDK licence).
 
 ## Support
 
