@@ -39,12 +39,22 @@ class LamellApp extends Application.AppBase {
     function onStart(state) {
         Store.load();
         Theme.apply();
+        seedDemo();
         Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPosition));
         if (Communications has :registerForPhoneAppMessages) {
             Communications.registerForPhoneAppMessages(method(:onPhone));
         }
         // Says hello to the phone and sends finds that have not been synced.
         Sync.send();
+    }
+
+    (:debug)
+    function seedDemo() as Void {
+        Demo.seed(self);
+    }
+
+    (:release)
+    function seedDemo() as Void {
     }
 
     function onStop(state) {
