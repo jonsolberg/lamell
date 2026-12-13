@@ -22,7 +22,18 @@ module Sync {
 
     var state = IDLE;
 
+    (:release)
     function send() {
+        sendNow();
+    }
+
+    // Debug builds (simulator screenshots with demo data) never talk to a phone:
+    // the simulator would stop on a "no data connection" dialog.
+    (:debug)
+    function send() {
+    }
+
+    function sendNow() {
         if (!(Communications has :transmit)) {
             return;
         }
