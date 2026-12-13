@@ -71,9 +71,8 @@ class NavView extends WatchUi.View {
         dc.clear();
 
         var t = Theme.top(h);
-        dc.setColor(Theme.accent, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, (t > 0) ? h * (t + 0.04) : h * 0.14, Graphics.FONT_XTINY, name,
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        Theme.fitText(dc, (t > 0) ? h * (t + 0.04) : h * 0.15, name,
+            [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY], Theme.accent);
 
         var f = app().fix;
         if (f == null) {
