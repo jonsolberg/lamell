@@ -46,6 +46,7 @@ jobs:
           connect-iq-sdk-manager login
           connect-iq-sdk-manager sdk set ">=8.0.0"
           echo "$(connect-iq-sdk-manager sdk current-path --bin)" >> "$GITHUB_PATH"
+          connect-iq-sdk-manager device download --manifest=manifest.xml
           connect-iq-sdk-manager device download -d fenix7 -d instinct2 --include-fonts
 
       - name: Debug build with demo data
