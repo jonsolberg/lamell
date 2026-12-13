@@ -6,7 +6,7 @@
     <string id="GpsWeak">Weak GPS</string>
     <string id="Spots">Spots</string>
     <string id="ToSync">to sync</string>
-    <string id="StartHint">START: menu</string>
+    <string id="StartHint">START = menu</string>
     <string id="NotSet">not set</string>
     <string id="DecimalSep">.</string>
 
@@ -41,6 +41,6 @@
     <string id="FindsUnit">finds</string>
     <string id="FitFinds">Finds</string>
     <string id="Remind">Spot reminder</string>
-    <string id="RemindSub">Buzz near your spots in season</string>
+    <string id="RemindSub">Buzz near your spots</string>
     <string id="Near">Near:</string>
 </strings>

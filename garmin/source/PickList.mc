@@ -40,53 +40,50 @@ class PickList extends WatchUi.View {
         dc.clear();
 
         var t = Theme.top(h);
-        var titleY = (t > 0) ? h * t : h * 0.07;
-        dc.setColor(Theme.accent, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, titleY, Graphics.FONT_XTINY, title, Graphics.TEXT_JUSTIFY_CENTER);
+        var titleY = (t > 0) ? h * (t + 0.03) : h * 0.13;
+        Theme.fitText(dc, titleY, title, [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY], Theme.accent);
 
         var n = labels.size();
         if (n == 0) {
             return;
         }
-        // rows centred in the space between the title and the counter
-        var top = titleY + h * 0.1;
-        var bottom = h * 0.86;
-        var cy = (top + bottom) / 2;
-        var row = (bottom - top) / 4.6;
-
-        for (var k = -2; k <= 2; k++) {
-            var i = index + k;
-            if (i < 0 || i >= n) {
-                continue;
+        var small = [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY];
+        var big = [Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY];
+        if (t > 0) {
+            // Instinct: little room below the sub-screen - just the chosen tea
+            var y0 = h * (t + 0.2);
+            Theme.fitText(dc, y0, labels[index], big, Theme.fg);
+            if (subs != null && subs[index] != null) {
+                Theme.fitText(dc, y0 + h * 0.17, subs[index], small, Theme.accent);
             }
-            var y = cy + k * row;
-            if (k == 0) {
-                dc.setColor(Theme.fg, Graphics.COLOR_TRANSPARENT);
-                var hasSub = subs != null && subs[i] != null && !subs[i].equals("");
-                var ty = hasSub ? y - row * 0.32 : y;
-                dc.drawText(w / 2, ty, Graphics.FONT_SMALL, labels[i],
-                    Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-                if (hasSub) {
-                    dc.setColor(Theme.accent, Graphics.COLOR_TRANSPARENT);
-                    dc.drawText(w / 2, y + row * 0.3, Graphics.FONT_XTINY, subs[i],
-                        Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-                }
-                dc.setColor(Theme.green, Graphics.COLOR_TRANSPARENT);
-                dc.setPenWidth(2);
-                dc.drawLine(w * 0.12, y - row / 2, w * 0.88, y - row / 2);
-                dc.drawLine(w * 0.12, y + row / 2, w * 0.88, y + row / 2);
-                dc.setPenWidth(1);
-            } else {
-                dc.setColor(Theme.dim, Graphics.COLOR_TRANSPARENT);
-                dc.drawText(w / 2, y, Graphics.FONT_XTINY, labels[i],
-                    Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-            }
+            Theme.fitText(dc, h * 0.9, (index + 1).toString() + "/" + n.toString(), [Graphics.FONT_XTINY], Theme.dim);
+            return;
         }
 
-        // position, e.g. 12/150
-        dc.setColor(Theme.dim, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, h * 0.93, Graphics.FONT_XTINY, (index + 1).toString() + "/" + n.toString(),
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        // the chosen row in the middle, one row above and one below
+        var cy = h * 0.55;
+        var row = h * 0.23;
+
+        if (index > 0) {
+            Theme.fitText(dc, cy - row, labels[index - 1], small, Theme.dim);
+        }
+        if (index < n - 1) {
+            Theme.fitText(dc, cy + row, labels[index + 1], small, Theme.dim);
+        }
+
+        var hasSub = subs != null && subs[index] != null && !subs[index].equals("");
+        var ty = hasSub ? cy - row * 0.2 : cy;
+        Theme.fitText(dc, ty, labels[index], big, Theme.fg);
+        if (hasSub) {
+            Theme.fitText(dc, cy + row * 0.27, subs[index], small, Theme.accent);
+        }
+        dc.setColor(Theme.green, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        var lw = Theme.widthAt(dc, cy - row / 2) / 2;
+        dc.drawLine(w / 2 - lw, cy - row / 2, w / 2 + lw, cy - row / 2);
+        lw = Theme.widthAt(dc, cy + row / 2) / 2;
+        dc.drawLine(w / 2 - lw, cy + row / 2, w / 2 + lw, cy + row / 2);
+        dc.setPenWidth(1);
     }
 }
 

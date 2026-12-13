@@ -6,7 +6,7 @@
     <string id="GpsWeak">Svag GPS</string>
     <string id="Spots">Platser</string>
     <string id="ToSync">att synka</string>
-    <string id="StartHint">START: meny</string>
+    <string id="StartHint">START = meny</string>
     <string id="NotSet">inte satt</string>
     <string id="DecimalSep">,</string>
 
@@ -41,6 +41,6 @@
     <string id="FindsUnit">fynd</string>
     <string id="FitFinds">Fynd</string>
     <string id="Remind">Påminnelse vid platser</string>
-    <string id="RemindSub">Vibrerar nära dina platser i säsong</string>
+    <string id="RemindSub">Vibrera nära platser</string>
     <string id="Near">Nära:</string>
 </strings>
