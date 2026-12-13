@@ -20,7 +20,13 @@ module MainMenu {
         if (WatchUi has :MapView) {
             menu.addItem(new WatchUi.MenuItem(str(Rez.Strings.Map), null, :map, null));
         }
+        if (Trip.active()) {
+            menu.addItem(new WatchUi.MenuItem(str(Rez.Strings.TripStop), Trip.summary(), :trip, null));
+        } else {
+            menu.addItem(new WatchUi.MenuItem(str(Rez.Strings.TripStart), str(Rez.Strings.TripStartSub), :trip, null));
+        }
         menu.addItem(new WatchUi.MenuItem(str(Rez.Strings.InSeason), null, :season, null));
+        menu.addItem(new WatchUi.ToggleMenuItem(str(Rez.Strings.Remind), str(Rez.Strings.RemindSub), :remind, Nearby.on, null));
         menu.addItem(new WatchUi.MenuItem(str(Rez.Strings.NewStart), null, :newstart, null));
         menu.addItem(new WatchUi.MenuItem(str(Rez.Strings.Sync), syncLabel(), :sync, null));
         WatchUi.pushView(menu, new MainMenuDelegate(), WatchUi.SLIDE_UP);
@@ -63,6 +69,18 @@ class MainMenuDelegate extends WatchUi.Menu2InputDelegate {
             }
         } else if (id == :map) {
             MapScreen.open(null);
+        } else if (id == :trip) {
+            if (Trip.active()) {
+                WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+                TripEnd.open(false);
+            } else {
+                Trip.start();
+                Marker.buzz();
+                WatchUi.popView(WatchUi.SLIDE_DOWN);
+            }
+        } else if (id == :remind) {
+            Nearby.on = (item as WatchUi.ToggleMenuItem).isEnabled();
+            Store.save();
         } else if (id == :season) {
             var rows = Species.inSeason();
             var names = [];

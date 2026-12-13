@@ -27,6 +27,8 @@ module Store {
         start = (s instanceof Lang.Array && s.size() == 3) ? s : null;
         var t = Application.Storage.getValue("lastSync");
         lastSync = (t instanceof Lang.Number) ? t : 0;
+        var r = Application.Storage.getValue("remind");
+        Nearby.on = (r instanceof Lang.Boolean) ? r : true;
     }
 
     function save() {
@@ -35,6 +37,7 @@ module Store {
         Application.Storage.setValue("pending", pending);
         Application.Storage.setValue("start", start);
         Application.Storage.setValue("lastSync", lastSync);
+        Application.Storage.setValue("remind", Nearby.on);
     }
 
     function arrayOr(v) {

@@ -49,6 +49,8 @@ A companion watch app for Garmin watches (fenix, epix, Forerunner, Venu, Instinc
 - **My spots:** your finds from the phone, nearest first, with an arrow and distance – and on the watch's map where it has maps.
 - **Back to start:** the first good GPS fix is saved as the start point, with an arrow back to it.
 - **In season now:** the species in season this month.
+- **Record trip:** saves the trip as a hike in Garmin Connect, with the number of finds.
+- **Spot reminder:** buzzes when you come within 100 m of a spot you found in this season (while the app is open).
 
 Finds from the watch show up in Lamell when the app is open on the phone; the phone sends your spots and most found species back. Everything goes directly between phone and watch through Garmin Connect.
 

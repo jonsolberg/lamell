@@ -30,4 +30,17 @@
     <string id="Arrived">Du är framme</string>
     <string id="North">N</string>
     <string id="Start">Start</string>
+    <string id="TripStart">Spela in tur</string>
+    <string id="TripStartSub">Sparas i Garmin Connect</string>
+    <string id="TripStop">Avsluta tur</string>
+    <string id="TripEnd">Avsluta tur</string>
+    <string id="TripSave">Spara</string>
+    <string id="TripResume">Fortsätt</string>
+    <string id="TripDiscard">Släng</string>
+    <string id="TripName">Svamptur</string>
+    <string id="FindsUnit">fynd</string>
+    <string id="FitFinds">Fynd</string>
+    <string id="Remind">Påminnelse vid platser</string>
+    <string id="RemindSub">Vibrerar nära dina platser i säsong</string>
+    <string id="Near">Nära:</string>
 </strings>

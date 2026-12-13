@@ -58,6 +58,10 @@ class LamellApp extends Application.AppBase {
     }
 
     function onStop(state) {
+        // A trip still running when the app closes is saved, never lost.
+        if (Trip.active()) {
+            Trip.save();
+        }
         Position.enableLocationEvents(Position.LOCATION_DISABLE, null);
         Store.save();
     }
@@ -76,6 +80,9 @@ class LamellApp extends Application.AppBase {
         fix = info.position.toDegrees();
         quality = info.accuracy;
         fixTime = Time.now().value();
+        if (quality >= Position.QUALITY_USABLE) {
+            Nearby.check(fix);
+        }
 
         if (!_startChecked && quality >= Position.QUALITY_USABLE) {
             _startChecked = true;

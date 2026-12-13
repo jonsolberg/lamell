@@ -30,4 +30,17 @@
     <string id="Arrived">You are there</string>
     <string id="North">N</string>
     <string id="Start">Start</string>
+    <string id="TripStart">Record trip</string>
+    <string id="TripStartSub">Saved in Garmin Connect</string>
+    <string id="TripStop">End trip</string>
+    <string id="TripEnd">End trip</string>
+    <string id="TripSave">Save</string>
+    <string id="TripResume">Resume</string>
+    <string id="TripDiscard">Discard</string>
+    <string id="TripName">Mushroom trip</string>
+    <string id="FindsUnit">finds</string>
+    <string id="FitFinds">Finds</string>
+    <string id="Remind">Spot reminder</string>
+    <string id="RemindSub">Buzz near your spots in season</string>
+    <string id="Near">Near:</string>
 </strings>

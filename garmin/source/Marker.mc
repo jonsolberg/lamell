@@ -27,6 +27,7 @@ module Marker {
         var id = "w" + now.toString();
         Store.pending.add([id, now, f[0], f[1], 0]);
         Store.save();
+        Trip.addFind();
         buzz();
         new SpeciesPicker(id).open();
     }

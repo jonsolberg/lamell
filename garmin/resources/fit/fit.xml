@@ -1,0 +1,7 @@
+<resources>
+    <!-- The number of finds marked during a recorded trip, shown in Garmin Connect -->
+    <fitContributions>
+        <fitField id="0" displayInChart="false" sortOrder="0" precision="0"
+            dataLabel="@Strings.FitFinds" unitLabel="@Strings.FindsUnit"/>
+    </fitContributions>
+</resources>

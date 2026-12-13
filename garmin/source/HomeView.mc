@@ -57,14 +57,20 @@ class HomeView extends WatchUi.View {
 
         var gps;
         if (a.fix == null) {
-            gps = Rez.Strings.Searching;
+            gps = WatchUi.loadResource(Rez.Strings.Searching);
         } else if (a.quality >= Position.QUALITY_USABLE) {
-            gps = Rez.Strings.GpsOk;
+            gps = WatchUi.loadResource(Rez.Strings.GpsOk);
         } else {
-            gps = Rez.Strings.GpsWeak;
+            gps = WatchUi.loadResource(Rez.Strings.GpsWeak);
         }
         dc.setColor(Theme.dim, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, h * ys[1], Graphics.FONT_XTINY, WatchUi.loadResource(gps),
+        if (Trip.active()) {
+            // a trip is recording: time, distance and finds instead of the GPS state
+            gps = (Trip.recording() ? "" : "|| ") + Trip.summary() + " · " + Trip.finds.toString()
+                + " " + WatchUi.loadResource(Rez.Strings.FindsUnit);
+            dc.setColor(Theme.accent, Graphics.COLOR_TRANSPARENT);
+        }
+        dc.drawText(w / 2, h * ys[1], Graphics.FONT_XTINY, gps,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         // distance back to the start
@@ -88,8 +94,15 @@ class HomeView extends WatchUi.View {
         dc.drawText(w / 2, h * ys[3], Graphics.FONT_XTINY, line,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
+        // a spot reminder from the last two minutes, else the button hint
+        var near = Nearby.recent();
+        var hint = WatchUi.loadResource(Rez.Strings.StartHint);
         dc.setColor(Theme.dim, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, h * ys[4], Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.StartHint),
+        if (near != null) {
+            hint = WatchUi.loadResource(Rez.Strings.Near) + " " + near[0];
+            dc.setColor(Theme.green, Graphics.COLOR_TRANSPARENT);
+        }
+        dc.drawText(w / 2, h * ys[4], Graphics.FONT_XTINY, hint,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 }
@@ -108,5 +121,14 @@ class HomeDelegate extends WatchUi.BehaviorDelegate {
     function onMenu() {
         MainMenu.open();
         return true;
+    }
+
+    // Leaving while a trip records: save it, throw it away or keep going.
+    function onBack() {
+        if (Trip.active()) {
+            TripEnd.open(true);
+            return true;
+        }
+        return false;
     }
 }
