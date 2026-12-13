@@ -34,6 +34,12 @@ To install the APK, allow your browser or file manager to *install unknown apps*
 
 A companion watch app for Garmin watches (fenix, epix, Forerunner, Venu, Instinct …), in `garmin/`:
 
+<p align="center">
+  <img src="docs/garmin-home.png" width="160" alt="Lamell for Garmin start screen">
+  <img src="docs/garmin-arrow.png" width="160" alt="Arrow and distance to a spot">
+  <img src="docs/garmin-map.png" width="160" alt="Spots on the watch map">
+</p>
+
 - **Mark find:** one press saves the position; pick the species afterwards (no edibility on the watch).
 - **My spots:** your finds from the phone, nearest first, with an arrow and distance – and on the watch's map where it has maps.
 - **Back to start:** the first good GPS fix is saved as the start point, with an arrow back to it.
