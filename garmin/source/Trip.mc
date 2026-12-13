@@ -14,7 +14,7 @@ module Trip {
 
     var session = null;
     var finds = 0;
-    hidden var _field = null;
+    var _field = null;
 
     function recording() {
         return session != null && session.isRecording();

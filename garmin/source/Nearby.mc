@@ -16,7 +16,7 @@ module Nearby {
     var on = true;
     var hit = null;          // [name, metres] of the last reminder
     var hitTime = 0;
-    hidden var _done = [];   // spots already reminded about in this run
+    var _done = [];   // spots already reminded about in this run
 
     function check(fix) {
         if (!on || fix == null) {
