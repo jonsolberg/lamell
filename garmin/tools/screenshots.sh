@@ -50,6 +50,12 @@ click $BACK 1.2                     # species list -> home
 click $START 1.2
 click $DOWN; click $DOWN; click $DOWN; click $START 6   # Map
 snap f7-08-map
+click $BACK 1.2                     # map -> menu (on Map)
+click $DOWN; click $START 6         # Record trip -> back on the start screen
+snap f7-09-trip
+click $START 1.2
+click $DOWN; click $DOWN; click $DOWN; click $DOWN
+snap f7-10-trip-menu
 
 run_app dist/instinct2.prg instinct2 monkeydo-instinct2
 sleep 6
