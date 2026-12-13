@@ -1,0 +1,6 @@
+
+(simulator:4012): dbind-WARNING **: 19:28:37.700: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+19:29:02: Debug: Adding duplicate image handler for 'JPEG file'
+19:29:03: Debug: SetLayout
+connected on try 1
+connected on try 1
