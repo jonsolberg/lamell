@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   shots:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: garmin
@@ -30,7 +30,7 @@ jobs:
       - name: System packages for the simulator
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb xdotool imagemagick libwebkit2gtk-4.0-37 libwebkit2gtk-4.1-0 libusb-1.0-0 libsm6 libgtk-3-0 libgl1-mesa-dri mesa-utils > /dev/null
+          sudo apt-get install -y -qq xvfb xdotool imagemagick libwebkit2gtk-4.1-0 libusb-1.0-0 libsm6 libgtk-3-0 libgl1-mesa-dri mesa-utils > /dev/null
 
       - name: Install Connect IQ SDK manager (CLI)
         run: |
