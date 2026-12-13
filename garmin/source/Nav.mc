@@ -70,8 +70,9 @@ class NavView extends WatchUi.View {
         dc.setColor(Theme.bg, Theme.bg);
         dc.clear();
 
+        var t = Theme.top(h);
         dc.setColor(Theme.accent, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, h * 0.14, Graphics.FONT_XTINY, name,
+        dc.drawText(w / 2, (t > 0) ? h * (t + 0.04) : h * 0.14, Graphics.FONT_XTINY, name,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         var f = app().fix;
@@ -88,8 +89,8 @@ class NavView extends WatchUi.View {
         var angle = (hd == null) ? b : b - hd;
 
         var cx = w / 2;
-        var cy = h * 0.46;
-        var r = h * 0.2;
+        var cy = (t > 0) ? h * (t + 0.79) / 2 : h * 0.46;
+        var r = (t > 0) ? h * (0.79 - t) * 0.38 : h * 0.2;
         if (d > ARRIVED_M) {
             drawArrow(dc, cx, cy, r, angle);
             _arrived = false;

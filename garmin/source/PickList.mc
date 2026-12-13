@@ -39,15 +39,20 @@ class PickList extends WatchUi.View {
         dc.setColor(Theme.bg, Theme.bg);
         dc.clear();
 
+        var t = Theme.top(h);
+        var titleY = (t > 0) ? h * t : h * 0.07;
         dc.setColor(Theme.accent, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, h * 0.07, Graphics.FONT_XTINY, title, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w / 2, titleY, Graphics.FONT_XTINY, title, Graphics.TEXT_JUSTIFY_CENTER);
 
         var n = labels.size();
         if (n == 0) {
             return;
         }
-        var cy = h * 0.55;
-        var row = h * 0.16;
+        // rows centred in the space between the title and the counter
+        var top = titleY + h * 0.1;
+        var bottom = h * 0.86;
+        var cy = (top + bottom) / 2;
+        var row = (bottom - top) / 4.6;
 
         for (var k = -2; k <= 2; k++) {
             var i = index + k;
@@ -80,7 +85,7 @@ class PickList extends WatchUi.View {
 
         // position, e.g. 12/150
         dc.setColor(Theme.dim, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, h * 0.9, Graphics.FONT_XTINY, (index + 1).toString() + "/" + n.toString(),
+        dc.drawText(w / 2, h * 0.93, Graphics.FONT_XTINY, (index + 1).toString() + "/" + n.toString(),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 }

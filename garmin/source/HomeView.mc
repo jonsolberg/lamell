@@ -41,8 +41,18 @@ class HomeView extends WatchUi.View {
         dc.setColor(Theme.bg, Theme.bg);
         dc.clear();
 
+        // five lines; pushed down below the sub-screen where there is one
+        var t = Theme.top(h);
+        var ys = [0.2, 0.34, 0.5, 0.65, 0.82];
+        if (t > 0) {
+            var step = (0.9 - t) / 5;
+            for (var i = 0; i < 5; i++) {
+                ys[i] = t + step * (i + 0.5);
+            }
+        }
+
         dc.setColor(Theme.accent, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, h * 0.2, Graphics.FONT_MEDIUM, WatchUi.loadResource(Rez.Strings.AppName),
+        dc.drawText(w / 2, h * ys[0], (t > 0) ? Graphics.FONT_SMALL : Graphics.FONT_MEDIUM, WatchUi.loadResource(Rez.Strings.AppName),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         var gps;
@@ -54,7 +64,7 @@ class HomeView extends WatchUi.View {
             gps = Rez.Strings.GpsWeak;
         }
         dc.setColor(Theme.dim, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, h * 0.34, Graphics.FONT_XTINY, WatchUi.loadResource(gps),
+        dc.drawText(w / 2, h * ys[1], Graphics.FONT_XTINY, WatchUi.loadResource(gps),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         // distance back to the start
@@ -67,7 +77,7 @@ class HomeView extends WatchUi.View {
             startText += (d == null) ? "–" : Geo.format(d);
         }
         dc.setColor(Theme.fg, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, h * 0.5, Graphics.FONT_SMALL, startText,
+        dc.drawText(w / 2, h * ys[2], Graphics.FONT_SMALL, startText,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         var line = WatchUi.loadResource(Rez.Strings.Spots) + ": " + Store.spots.size().toString();
@@ -75,11 +85,11 @@ class HomeView extends WatchUi.View {
             line += " · " + Store.pending.size().toString() + " " + WatchUi.loadResource(Rez.Strings.ToSync);
         }
         dc.setColor(Theme.green, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, h * 0.65, Graphics.FONT_XTINY, line,
+        dc.drawText(w / 2, h * ys[3], Graphics.FONT_XTINY, line,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         dc.setColor(Theme.dim, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, h * 0.82, Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.StartHint),
+        dc.drawText(w / 2, h * ys[4], Graphics.FONT_XTINY, WatchUi.loadResource(Rez.Strings.StartHint),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 }

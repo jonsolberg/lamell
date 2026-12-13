@@ -17,6 +17,18 @@ module Theme {
     var accent = 0xFFAA55;   // mushroom cap
     var green = 0x55AA55;    // forest
 
+    // Top of the free screen area as a fraction of the height: below the
+    // round sub-screen on Instinct watches, 0 elsewhere.
+    function top(h) {
+        if (WatchUi has :getSubscreen) {
+            var r = WatchUi.getSubscreen();
+            if (r != null) {
+                return (r.y + r.height).toFloat() / h + 0.03;
+            }
+        }
+        return 0.0;
+    }
+
     function apply() {
         mono = WatchUi.loadResource(Rez.JsonData.MonoDisplay).equals("mono");
         if (mono) {
