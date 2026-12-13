@@ -56,7 +56,7 @@ class LamellApp extends Application.AppBase {
         return [new HomeView(), new HomeDelegate()];
     }
 
-    function onPosition(info) {
+    function onPosition(info as Position.Info) as Void {
         if (info == null || info.position == null || info.accuracy == null) {
             return;
         }
@@ -78,7 +78,7 @@ class LamellApp extends Application.AppBase {
         WatchUi.requestUpdate();
     }
 
-    function onPhone(msg) {
+    function onPhone(msg as Communications.PhoneAppMessage) as Void {
         if (msg != null) {
             Sync.receive(msg.data);
         }

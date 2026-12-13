@@ -18,7 +18,7 @@ module Species {
 
     // Rows in season this month, sorted by name.
     function inSeason() {
-        var rows = WatchUi.loadResource(Rez.JsonData.Species);
+        var rows = WatchUi.loadResource(Rez.JsonData.Species) as Lang.Array;
         var m = month();
         var out = [];
         for (var i = 0; i < rows.size(); i++) {

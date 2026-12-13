@@ -114,7 +114,7 @@ class WaitGpsView extends WatchUi.View {
         }
     }
 
-    function tick() {
+    function tick() as Void {
         var f = app().goodFix();
         if (f != null) {
             onHide();
