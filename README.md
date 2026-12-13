@@ -38,6 +38,11 @@ A companion watch app for Garmin watches (fenix, epix, Forerunner, Venu, Instinc
   <img src="docs/garmin-home.png" width="160" alt="Lamell for Garmin start screen">
   <img src="docs/garmin-arrow.png" width="160" alt="Arrow and distance to a spot">
   <img src="docs/garmin-map.png" width="160" alt="Spots on the watch map">
+  <br>
+  <img src="docs/garmin-spots.png" width="160" alt="My spots, nearest first">
+  <img src="docs/garmin-species.png" width="160" alt="Picking the species after marking a find">
+  <img src="docs/garmin-season.png" width="160" alt="Species in season now">
+  <img src="docs/garmin-start.png" width="160" alt="Arrow back to the start point">
 </p>
 
 - **Mark find:** one press saves the position; pick the species afterwards (no edibility on the watch).
