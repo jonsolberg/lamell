@@ -58,7 +58,7 @@ A companion watch app for Garmin watches (fenix, epix, Forerunner, Venu, Instinc
 
 Finds from the watch show up in Lamell when the app is open on the phone; the phone sends your spots and most found species back. Everything goes directly between phone and watch through Garmin Connect.
 
-Coming to the Connect IQ Store (in review). Until then: download [Lamell-fenix7.prg](https://github.com/jonsolberg/lamell/releases/latest/download/Lamell-fenix7.prg) and copy it to the watch's `GARMIN/APPS` folder over USB.
+Get it from the [Connect IQ Store](https://apps.garmin.com/apps/a2a65977-61ce-4b84-b74c-97d8dbea0b26).
 
 ## How it works
 
