@@ -11,10 +11,11 @@ A field guide to Swedish mushrooms that works offline: 250 species with edibilit
   <br>
   <img src="docs/screenshot-identify.png" width="200" alt="Lamell image recognition suggestions">
   <img src="docs/screenshot-finds.png" width="200" alt="Your finds on an OpenStreetMap map">
-  <img src="docs/screenshot-dark.png" width="200" alt="Lamell in dark mode, death cap page">
+  <img src="docs/screenshot-home.png" width="200" alt="Hitta hem: arrow and distance back to the start, on an aerial photo">
   <br>
   <img src="docs/screenshot-key.png" width="200" alt="Describing a mushroom in the key">
   <img src="docs/screenshot-key-results.png" width="200" alt="Suggestions from the key">
+  <img src="docs/screenshot-dark.png" width="200" alt="Lamell in dark mode, death cap page">
 </p>
 
 - **Species (Arter):** 250 Swedish mushrooms with photos, edibility, look-alikes, season, red-list status and a GBIF distribution map. Search, filter and sort; every species links to Artfakta and GBIF.

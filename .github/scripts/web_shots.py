@@ -75,6 +75,13 @@ async def main():
             await page.screenshot(path=f"{OUT}/screenshot-identify.png")
             await page.evaluate("showView('finds')"); await page.wait_for_timeout(5000)
             await page.screenshot(path=f"{OUT}/screenshot-finds.png")
+            # Hitta hem on the aerial map: start by the lake, you a bit into the forest.
+            await page.evaluate("""localStorage.setItem('startPos', JSON.stringify({lat:57.6905, lon:12.0330, t:Date.now()-3*3600e3}));
+                localStorage.setItem('homeTarget','start'); localStorage.setItem('mapBase','flyg'); showView('home');
+                onTrack({lat:57.6978, lon:12.0461, acc:6}); onHeading(20)""")
+            await page.wait_for_timeout(5000)
+            await page.screenshot(path=f"{OUT}/screenshot-home.png")
+            await page.evaluate("localStorage.setItem('mapBase','karta')")
             # The key: a red cap with white flakes, a ring and white gills, under birch.
             await page.evaluate("session = null; showView('identify')"); await page.wait_for_timeout(300)
             await page.evaluate("openKey()"); await page.wait_for_timeout(1200)
