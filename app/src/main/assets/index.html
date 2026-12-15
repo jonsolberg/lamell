@@ -185,12 +185,16 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
 .leaflet-bar a.locbtn{display:flex;align-items:center;justify-content:center;width:34px;height:34px}
 .leaflet-bar a.locbtn svg{width:20px;height:20px}
 .leaflet-container{font:inherit;background:var(--card2)}
-.leaflet-control-layers-toggle{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 8l10 5 10-5z'/%3E%3Cpath d='m2 13 10 5 10-5'/%3E%3C/svg%3E");background-size:22px;width:40px;height:40px}
-.leaflet-control-layers{color:#222}
-.leaflet-control-layers-expanded{padding:4px 12px 4px 8px;font-size:15px;line-height:1.2}
-.leaflet-control-layers-base label{display:block;margin:0;padding:6px 0;font-weight:500}
-.leaflet-control-layers-base label>span{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.leaflet-control-layers-selector{width:18px;height:18px;margin:0;padding:0;border:0;flex:none;accent-color:var(--accent)}
+.basectl{position:relative;font-size:14px;z-index:1000}
+.leaflet-top.leaflet-right{z-index:1001}
+.basebtn{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:2px solid rgba(0,0,0,.2);background-clip:padding-box;border-radius:6px;background-color:#fff;color:#222;font-weight:600}
+.basebtn svg{width:18px;height:18px}
+.basemenu{display:none;position:absolute;right:0;top:40px;max-height:190px;overflow-y:auto;background:#fff;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);min-width:170px}
+.basectl.open .basemenu{display:block}
+.basemenu button{display:block;width:100%;text-align:left;border:0;background:#fff;color:#222;padding:7px 14px;font-size:14px}
+.basemenu button+button{border-top:1px solid #eee}
+.basemenu button.on{font-weight:700;color:#3f6b4a}
+.basemenu button.on::before{content:"✓ "}
 .leaflet-popup-content{margin:10px 12px;font-size:14px;line-height:1.4}
 .leaflet-popup-content button{margin-top:6px;border:0;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:5px 10px;font-weight:600}
 .dark .leaflet-tile-pane{filter:brightness(.75) contrast(1.1)}
@@ -297,7 +301,7 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
     <p style="margin:0 0 8px"><b>Foton:</b> Fotona kommer från Wikimedia Commons och har öppna licenser (CC0, CC BY eller CC BY-SA). Fotograf och licens står under varje bild.</p>
     <p style="margin:0 0 8px"><b>Bildigenkänning:</b> <span id="model-info">Danish Fungi 2020-modellen (Picek m.fl., WACV 2022), EfficientNet-B3 tränad på 1 604 arter från Danmark. Licens CC BY-NC 4.0 – modellen får inte användas kommersiellt.</span></p>
     <p style="margin:0 0 8px"><b>Beskriv svampen:</b> Beskrivningarna i nyckeln kommer från Daniel Perssons öppna svampdatabas <a href="https://github.com/bolddp/fungi-machinelearning-dataset">fungi-machinelearning-dataset</a> (MIT-licens), som bygger på fälthandböckerna Svampar i skog och mark (Bo Nylén) och Svampar – en fälthandbok (Ryman och Holmåsen). För de arter i Lamell som databasen saknar finns enklare, egna beskrivningar.</p>
-    <p style="margin:0 0 8px"><b>Kartor:</b> Kartbilderna kommer från <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, en fri världskarta som görs av frivilliga (© OpenStreetMap-bidragsgivare, licens ODbL). Med lagerknappen uppe till höger kan du byta till flygbild (Esri), terräng (OpenTopoMap), stigar och cykel (CyclOSM) eller humanitär stil. Valet gäller alla kartor. Kartorna används för dina fynd och för artens utbredning.</p>
+    <p style="margin:0 0 8px"><b>Kartor:</b> Kartbilderna kommer från <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, en fri världskarta som görs av frivilliga (© OpenStreetMap-bidragsgivare, licens ODbL). Med knappen uppe till höger på kartan kan du byta till flygbild (Esri), terräng (OpenTopoMap), stigar och cykel (CyclOSM) eller humanitär stil. Valet gäller alla kartor. Kartorna används för dina fynd och för artens utbredning.</p>
     <p style="margin:0 0 8px"><b>Utbredning:</b> Utbredningskartan på varje artsida visar fynd som rapporterats till <a href="https://www.gbif.org/">GBIF</a> (Global Biodiversity Information Facility), ett internationellt nätverk som samlar artfynd från museer, forskare och rapportsystem som Artportalen. Kartan centreras där telefonen senast visste att du var. Knappen GBIF på artsidan leder till artens sida där.</p>
     <p style="margin:0 0 8px"><b>Integritet:</b> Kartorna kräver internet. När du tittar på en karta hämtas kartbitar för det område kartan visar från den valda kartkällan och GBIF, så de ser vilket område det är. Dina fynd, foton och anteckningar skickas aldrig någonstans (utom till din egen Garmin-klocka om du använder Lamell för Garmin). Kartvisningen använder Leaflet (BSD-licens).</p>
     <p style="margin:0 0 8px"><b>Garmin:</b> Med klockappen Lamell för Garmin markerar du fynd på klockan, hittar tillbaka till dina platser och till startpunkten, och ser vilka arter som är i säsong. Fynden kommer hit när Lamell är öppen i telefonen, och klockan får dina platser och vanligaste arter. Allt går direkt mellan telefonen och klockan via Garmin Connect. <a href="https://github.com/jonsolberg/lamell#lamell-for-garmin">Läs mer</a></p>
@@ -1539,13 +1543,8 @@ function makeMap(el, opts){
   if (maps[el]) { maps[el].remove(); delete maps[el]; }
   const m = L.map(el, Object.assign({zoomControl:true, attributionControl:true}, opts||{}));
   m.attributionControl.setPrefix("");
-  const layers = {}, keys = {};
-  for (const [k, b] of Object.entries(BASES)) { const l = b.make(); layers[b.name] = l; keys[L.stamp(l)] = k; }
-  let cur = localStorage.getItem("mapBase"); if (!BASES[cur]) cur = "karta";
-  layers[BASES[cur].name].addTo(m);
-  L.control.layers(layers, null, {position:"topright"}).addTo(m);
+  baseControl(m);
   locateControl(m);
-  m.on("baselayerchange", e => { try { localStorage.setItem("mapBase", keys[L.stamp(e.layer)]); } catch(x){} });
   maps[el] = m; return m;
 }
 function marker(f){
@@ -1594,6 +1593,37 @@ function speciesMap(key){
   gbif("bin=hex&hexPerTile=24&style=classic.poly", {minZoom:10, maxZoom:12});
   gbif("bin=hex&hexPerTile=10&style=classic.poly", {minZoom:13, maxZoom:17, maxNativeZoom:16});
   gbif("style=orange.marker", {minZoom:10, maxZoom:17, maxNativeZoom:16, opacity:1});
+}
+
+// The map type button: shows the current map type, opens a short list, closes when you pick one.
+const LAYER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg>';
+function baseControl(m){
+  let cur = localStorage.getItem("mapBase"); if (!BASES[cur]) cur = "karta";
+  let layer = BASES[cur].make().addTo(m);
+  const C = L.Control.extend({options:{position:"topright"}, onAdd(){
+    const d = L.DomUtil.create("div", "basectl");
+    const btn = L.DomUtil.create("button", "basebtn", d);
+    btn.setAttribute("aria-label", "Byt karttyp");
+    const menu = L.DomUtil.create("div", "basemenu", d);
+    const paint = () => {
+      btn.innerHTML = LAYER_ICON + `<span>${BASES[cur].name}</span>`;
+      menu.innerHTML = Object.entries(BASES).map(([k, b]) => `<button data-k="${k}" class="${k===cur?"on":""}">${b.name}</button>`).join("");
+    };
+    paint();
+    L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+    btn.onclick = () => d.classList.toggle("open");
+    menu.onclick = e => {
+      const b = e.target.closest("button"); if (!b) return;
+      const k = b.dataset.k; d.classList.remove("open");
+      if (k === cur) return;
+      m.removeLayer(layer); cur = k; layer = BASES[k].make().addTo(m);
+      try { localStorage.setItem("mapBase", k); } catch(x){}
+      paint();
+    };
+    m.on("click movestart", () => d.classList.remove("open"));
+    return d;
+  }});
+  new C().addTo(m);
 }
 
 // ---------------------------------------------------------------------------
