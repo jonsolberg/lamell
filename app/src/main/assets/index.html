@@ -178,7 +178,19 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
 .map.small{height:200px}
 .map.tall{height:340px}
 .maphint{font-size:13px;color:var(--muted);margin-top:4px}
+.hnav{display:flex;align-items:center;gap:18px;margin:12px 0 8px;padding:14px 18px}
+.harrow{width:84px;height:84px;flex:none;fill:var(--accent);transition:transform .25s ease-out}
+.harrow.off{fill:var(--line)}
+.hdist{font-size:34px;font-weight:700;line-height:1.1}
+.leaflet-bar a.locbtn{display:flex;align-items:center;justify-content:center;width:34px;height:34px}
+.leaflet-bar a.locbtn svg{width:20px;height:20px}
 .leaflet-container{font:inherit;background:var(--card2)}
+.leaflet-control-layers-toggle{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 8l10 5 10-5z'/%3E%3Cpath d='m2 13 10 5 10-5'/%3E%3C/svg%3E");background-size:22px;width:40px;height:40px}
+.leaflet-control-layers{color:#222}
+.leaflet-control-layers-expanded{padding:4px 12px 4px 8px;font-size:15px;line-height:1.2}
+.leaflet-control-layers-base label{display:block;margin:0;padding:6px 0;font-weight:500}
+.leaflet-control-layers-base label>span{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.leaflet-control-layers-selector{width:18px;height:18px;margin:0;padding:0;border:0;flex:none;accent-color:var(--accent)}
 .leaflet-popup-content{margin:10px 12px;font-size:14px;line-height:1.4}
 .leaflet-popup-content button{margin-top:6px;border:0;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:5px 10px;font-weight:600}
 .dark .leaflet-tile-pane{filter:brightness(.75) contrast(1.1)}
@@ -233,7 +245,7 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
     </div>
     <div class="search"><input id="fq" type="search" placeholder="Sök bland fynd" autocomplete="off"></div>
   </div>
-  <div class="btns wide" style="margin-top:12px"><button class="btn primary" onclick="newFind()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nytt fynd</button></div>
+  <div class="btns wide" style="margin-top:12px"><button class="btn primary" onclick="newFind()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nytt fynd</button><button class="btn" onclick="openHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Hitta hem</button></div>
   <div id="f-mapcard" class="card" style="display:none;padding:10px 10px 8px">
     <div class="map" id="f-map"></div>
     <div class="maphint" id="f-hint"></div>
@@ -285,9 +297,9 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
     <p style="margin:0 0 8px"><b>Foton:</b> Fotona kommer från Wikimedia Commons och har öppna licenser (CC0, CC BY eller CC BY-SA). Fotograf och licens står under varje bild.</p>
     <p style="margin:0 0 8px"><b>Bildigenkänning:</b> <span id="model-info">Danish Fungi 2020-modellen (Picek m.fl., WACV 2022), EfficientNet-B3 tränad på 1 604 arter från Danmark. Licens CC BY-NC 4.0 – modellen får inte användas kommersiellt.</span></p>
     <p style="margin:0 0 8px"><b>Beskriv svampen:</b> Beskrivningarna i nyckeln kommer från Daniel Perssons öppna svampdatabas <a href="https://github.com/bolddp/fungi-machinelearning-dataset">fungi-machinelearning-dataset</a> (MIT-licens), som bygger på fälthandböckerna Svampar i skog och mark (Bo Nylén) och Svampar – en fälthandbok (Ryman och Holmåsen). För de arter i Lamell som databasen saknar finns enklare, egna beskrivningar.</p>
-    <p style="margin:0 0 8px"><b>Kartor:</b> Kartbilderna kommer från <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, en fri världskarta som görs av frivilliga (© OpenStreetMap-bidragsgivare, licens ODbL). Kartorna används för dina fynd och för artens utbredning.</p>
+    <p style="margin:0 0 8px"><b>Kartor:</b> Kartbilderna kommer från <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, en fri världskarta som görs av frivilliga (© OpenStreetMap-bidragsgivare, licens ODbL). Med lagerknappen uppe till höger kan du byta till flygbild (Esri), terräng (OpenTopoMap), stigar och cykel (CyclOSM) eller humanitär stil. Valet gäller alla kartor. Kartorna används för dina fynd och för artens utbredning.</p>
     <p style="margin:0 0 8px"><b>Utbredning:</b> Utbredningskartan på varje artsida visar fynd som rapporterats till <a href="https://www.gbif.org/">GBIF</a> (Global Biodiversity Information Facility), ett internationellt nätverk som samlar artfynd från museer, forskare och rapportsystem som Artportalen. Kartan centreras där telefonen senast visste att du var. Knappen GBIF på artsidan leder till artens sida där.</p>
-    <p style="margin:0 0 8px"><b>Integritet:</b> Kartorna kräver internet. När du tittar på en karta hämtas kartbitar för det område kartan visar från OpenStreetMap och GBIF, så de ser vilket område det är. Dina fynd, foton och anteckningar skickas aldrig någonstans (utom till din egen Garmin-klocka om du använder Lamell för Garmin). Kartvisningen använder Leaflet (BSD-licens).</p>
+    <p style="margin:0 0 8px"><b>Integritet:</b> Kartorna kräver internet. När du tittar på en karta hämtas kartbitar för det område kartan visar från den valda kartkällan och GBIF, så de ser vilket område det är. Dina fynd, foton och anteckningar skickas aldrig någonstans (utom till din egen Garmin-klocka om du använder Lamell för Garmin). Kartvisningen använder Leaflet (BSD-licens).</p>
     <p style="margin:0 0 8px"><b>Garmin:</b> Med klockappen Lamell för Garmin markerar du fynd på klockan, hittar tillbaka till dina platser och till startpunkten, och ser vilka arter som är i säsong. Fynden kommer hit när Lamell är öppen i telefonen, och klockan får dina platser och vanligaste arter. Allt går direkt mellan telefonen och klockan via Garmin Connect. <a href="https://github.com/jonsolberg/lamell#lamell-for-garmin">Läs mer</a></p>
     <p style="margin:0 0 8px"><b>Licens:</b> Källkoden är fri programvara under GNU General Public License v3. <a href="https://github.com/jonsolberg/lamell">Källkod på GitHub</a></p>
     <div class="btns"><a class="btn primary" href="https://ko-fi.com/jonsolberg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>Support me</a><a class="btn" href="https://jonsolberg.se:8080/">jonsolberg.se</a></div>
@@ -306,6 +318,22 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
 <div class="sheet" id="s-find">
   <div class="top"><button class="icon" aria-label="Tillbaka" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h2 style="flex:1" id="fe-title">Fynd</h2></div>
   <div style="padding:8px 16px" id="fe-body"></div>
+</div>
+
+<!-- ======================= Hitta hem ======================= -->
+<div class="sheet" id="s-home">
+  <div class="top"><button class="icon" aria-label="Tillbaka" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h2 style="flex:1">Hitta hem</h2></div>
+  <div style="padding:8px 16px 24px">
+    <div class="seg" id="h-seg"><button data-t="start">Tillbaka till start</button><button data-t="home">Hem</button></div>
+    <div class="card hnav">
+      <svg class="harrow" id="h-arrow" viewBox="0 0 100 100"><path d="M50 6 82 88 50 70 18 88z"/></svg>
+      <div><div class="hdist" id="h-dist">–</div><div class="muted" id="h-dir"></div></div>
+    </div>
+    <div class="muted small" id="h-info"></div>
+    <div class="map" id="h-map" style="height:300px"></div>
+    <div class="btns wide"><button class="btn" onclick="setHomePoint('start')">Ny start här</button><button class="btn" onclick="setHomePoint('home')">Spara som hem</button></div>
+    <p class="muted small" style="margin-top:12px">Start sparas automatiskt där du öppnar Hitta hem första gången under dagen, till exempel vid bilen. Hem är en plats du sparar själv och som finns kvar. Pilen följer telefonens kompass; håll telefonen plant. Avståndet är fågelvägen.</p>
+  </div>
 </div>
 
 <!-- ======================= Beskriv svampen ======================= -->
@@ -491,7 +519,7 @@ function showView(v){
   if (v === "finds") renderFinds();
 }
 function openSheet(id){ const el=$(id); if (stack[stack.length-1]!==id){ const i = stack.indexOf(id); if (i >= 0) stack.splice(i, 1); stack.push(id); } el.style.zIndex = 30 + stack.length; el.classList.add("on"); el.scrollTop=0; }
-function closeTop(){ const id=stack.pop(); if (id) $(id).classList.remove("on"); if (id==="s-pick" && pickCb) pickCb=null; }
+function closeTop(){ const id=stack.pop(); if (id) $(id).classList.remove("on"); if (id==="s-home") Android.track(false); if (id==="s-pick" && pickCb) pickCb=null; }
 function back(){ closeTop(); }
 window.onBack = function(){
   if ($("m-disclaimer").classList.contains("on")) return true;
@@ -804,6 +832,7 @@ function getPosition(){
   Android.locate();
 }
 window.onLocation = o => {
+  if (locCb){ const cb = locCb; locCb = null; cb(o); return; }
   if (!wantPos || !editing) return; wantPos = false;
   if (o.error){ const el=$("fe-pos"); if (el) el.innerHTML = `<span class="muted">${esc(o.error)}</span>`; return; }
   readEditor();
@@ -1477,6 +1506,21 @@ function renderKey(){
 // ---------------------------------------------------------------------------
 // Maps (OpenStreetMap tiles via Leaflet; GBIF occurrence tiles on species pages)
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+// Base maps you can switch between with the layer button; the choice is remembered for all maps.
+// OpenStreetMap has no aerial photos of its own, so the aerial view comes from Esri.
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+const BASES = {
+  karta: {name:"Karta", make:() => L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:OSM_ATTR})},
+  flyg: {name:"Flygbild", make:() => L.layerGroup([
+    L.tileLayer(ESRI + "World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom:19, maxNativeZoom:18, attribution:"Flygbild: Esri, Maxar, Earthstar Geographics"}),
+    L.tileLayer(ESRI + "Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {maxZoom:19, maxNativeZoom:18})])},
+  terrang: {name:"Terräng", make:() => L.tileLayer("https://tile.opentopomap.org/{z}/{x}/{y}.png", {maxZoom:19, maxNativeZoom:17,
+    attribution:OSM_ATTR + ', SRTM | Stil: © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'})},
+  stigar: {name:"Stigar och cykel", make:() => L.tileLayer("https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png", {maxZoom:19,
+    attribution:OSM_ATTR + ' | Stil: <a href="https://www.cyclosm.org">CyclOSM</a>'})},
+  hot: {name:"Humanitär", make:() => L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {maxZoom:19,
+    attribution:OSM_ATTR + ' | Stil: <a href="https://www.hotosm.org/">HOT</a>'})},
+};
 const E_COLOR = {M:"#2f7a3e", O:"#7a7a72", G:"#c26a12", D:"#c0201c", x:"#3f6b4a"};
 const maps = {};
 const MAP_HINT = "Nyp för att zooma. Dra med två fingrar för att flytta kartan.";
@@ -1494,7 +1538,13 @@ function makeMap(el, opts){
   if (maps[el]) { maps[el].remove(); delete maps[el]; }
   const m = L.map(el, Object.assign({zoomControl:true, attributionControl:true}, opts||{}));
   m.attributionControl.setPrefix("");
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:OSM_ATTR}).addTo(m);
+  const layers = {}, keys = {};
+  for (const [k, b] of Object.entries(BASES)) { const l = b.make(); layers[b.name] = l; keys[L.stamp(l)] = k; }
+  let cur = localStorage.getItem("mapBase"); if (!BASES[cur]) cur = "karta";
+  layers[BASES[cur].name].addTo(m);
+  L.control.layers(layers, null, {position:"topright"}).addTo(m);
+  locateControl(m);
+  m.on("baselayerchange", e => { try { localStorage.setItem("mapBase", keys[L.stamp(e.layer)]); } catch(x){} });
   maps[el] = m; return m;
 }
 function marker(f){
@@ -1538,11 +1588,122 @@ function speciesMap(key){
   // Hexagons that grow as you zoom in, plus a marker for each find from zoom 10, so finds
   // stay visible all the way in (there are few finds per square kilometre).
   const gbif = (q, o) => L.tileLayer(`https://api.gbif.org/v2/map/occurrence/density/{z}/{x}/{y}@1x.png?taxonKey=${key}&${q}`,
-    Object.assign({tileSize:512, zoomOffset:-1, attribution:'Fynd: <a href="https://www.gbif.org/">GBIF</a>', opacity:.9}, o)).addTo(m);
+    Object.assign({tileSize:512, zoomOffset:-1, zIndex:10, attribution:'Fynd: <a href="https://www.gbif.org/">GBIF</a>', opacity:.9}, o)).addTo(m);
   gbif("bin=hex&hexPerTile=60&style=classic.poly", {maxZoom:9});
   gbif("bin=hex&hexPerTile=24&style=classic.poly", {minZoom:10, maxZoom:12});
   gbif("bin=hex&hexPerTile=10&style=classic.poly", {minZoom:13, maxZoom:17, maxNativeZoom:16});
   gbif("style=orange.marker", {minZoom:10, maxZoom:17, maxNativeZoom:16, opacity:1});
+}
+
+// ---------------------------------------------------------------------------
+// "Visa var jag är" on every map
+let locCb = null;
+const LOC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+function locateControl(m){
+  const C = L.Control.extend({options:{position:"topleft"}, onAdd(){
+    const d = L.DomUtil.create("div", "leaflet-bar");
+    const a = L.DomUtil.create("a", "locbtn", d);
+    a.href = "#"; a.title = "Visa var jag är"; a.setAttribute("role", "button"); a.innerHTML = LOC_ICON;
+    L.DomEvent.disableClickPropagation(d);
+    L.DomEvent.on(a, "click", e => { L.DomEvent.preventDefault(e); showMe(m); });
+    return d;
+  }});
+  new C().addTo(m);
+}
+function showMe(m){
+  if (homeHere && $("s-home").classList.contains("on")) return placeMe(m, homeHere);
+  toast("Hämtar din position…");
+  locCb = o => {
+    if (o.error) return toast(o.error);
+    try { localStorage.setItem("lastPos", JSON.stringify({lat:o.lat, lon:o.lon})); } catch(e){}
+    placeMe(m, o);
+  };
+  Android.locate();
+}
+function placeMe(m, o){
+  if (!m._me) m._me = L.layerGroup().addTo(m);
+  m._me.clearLayers();
+  if (o.acc) L.circle([o.lat, o.lon], {radius:o.acc, weight:1, color:"#2a6fdb", fillOpacity:.1, interactive:false}).addTo(m._me);
+  L.circleMarker([o.lat, o.lon], {radius:7, weight:3, color:"#fff", fillColor:"#2a6fdb", fillOpacity:1}).bindTooltip("Du är här").addTo(m._me);
+  m.setView([o.lat, o.lon], Math.max(m.getZoom(), 15));
+}
+
+// ---------------------------------------------------------------------------
+// Hitta hem: an arrow and distance back to the start of the trip, or to a saved home
+let homeHere = null, homeHeading = null, homeTarget = localStorage.getItem("homeTarget") || "start", homeMap = null, homeLayers = null, homeFitted = false;
+const DAY_MS = 12 * 3600 * 1000;
+function homePoint(k){ try { return JSON.parse(localStorage.getItem(k === "home" ? "homePos" : "startPos") || "null"); } catch(e){ return null; } }
+function openHome(){
+  homeHere = null; homeHeading = null; homeFitted = false;
+  openSheet("s-home");
+  homeMap = makeMap("h-map", TWO_FINGER);
+  if (homeMap){ homeMap.setView([62.5, 16], 4); homeLayers = L.layerGroup().addTo(homeMap); }
+  const here = hereGuess(); if (here && homeMap) homeMap.setView([here.lat, here.lon], 14);
+  renderHome();
+  Android.track(true);
+}
+function setHomePoint(k, auto){
+  if (!homeHere){ toast("Väntar på din position…"); return; }
+  const save = () => {
+    localStorage.setItem(k === "home" ? "homePos" : "startPos", JSON.stringify({lat:homeHere.lat, lon:homeHere.lon, t:Date.now()}));
+    if (!auto){ homeTarget = k; localStorage.setItem("homeTarget", k); }
+    homeFitted = false;
+    if (!auto) toast(k === "home" ? "Hem sparat här" : "Ny start sparad här");
+    renderHome();
+  };
+  if (k === "home" && homePoint("home") && !auto) ask("Spara som hem?", "Den sparade hempositionen ersätts med platsen där du står nu.", [["Spara", save, "primary"]]);
+  else save();
+}
+window.onTrack = o => {
+  if (!$("s-home").classList.contains("on")) return;
+  homeHere = o;
+  const st = homePoint("start");
+  if ((!st || Date.now() - st.t > DAY_MS) && o.acc <= 50){ setHomePoint("start", true); toast("Start sparad här"); }
+  renderHome();
+};
+window.onHeading = d => { homeHeading = d; if ($("s-home").classList.contains("on")) renderHome(true); };
+function distBearing(a, b){
+  const R = 6371000, r = Math.PI/180, f1 = a.lat*r, f2 = b.lat*r, dl = (b.lon-a.lon)*r;
+  const h = Math.sin((f2-f1)/2)**2 + Math.cos(f1)*Math.cos(f2)*Math.sin(dl/2)**2;
+  const d = 2*R*Math.asin(Math.sqrt(h));
+  const y = Math.sin(dl)*Math.cos(f2), x = Math.cos(f1)*Math.sin(f2) - Math.sin(f1)*Math.cos(f2)*Math.cos(dl);
+  return {d, b:(Math.atan2(y, x)/r + 360) % 360};
+}
+const DIRS = ["norr","nordost","öster","sydost","söder","sydväst","väster","nordväst"];
+function fmtDist(m){ return m < 1000 ? Math.round(m/5)*5 + " m" : (m/1000).toFixed(m < 10000 ? 1 : 0).replace(".", ",") + " km"; }
+function renderHome(arrowOnly){
+  const t = homePoint(homeTarget), here = homeHere, ar = $("h-arrow");
+  if (!arrowOnly){
+    document.querySelectorAll("#h-seg button").forEach(b=>b.classList.toggle("on", b.dataset.t === homeTarget));
+    const tm = x => new Date(x.t).toLocaleString("sv-SE", {weekday:"short", hour:"2-digit", minute:"2-digit"});
+    $("h-info").textContent = !t ? (homeTarget === "home" ? "Ingen hemposition sparad ännu. Stå där du vill ha den, till exempel vid bilen eller huset, och tryck Spara som hem." : "Start sparas så fort telefonen har en säker position.")
+      : (homeTarget === "home" ? "Hem sparades " : "Start sparades ") + tm(t) + (here ? ` · din position ±${here.acc} m` : "");
+  }
+  if (!t || !here){
+    ar.classList.add("off"); ar.style.transform = "";
+    $("h-dist").textContent = "–"; $("h-dir").textContent = here ? "" : "Söker din position…";
+  } else {
+    const {d, b} = distBearing(here, t);
+    ar.classList.remove("off");
+    ar.style.transform = `rotate(${Math.round(b - (homeHeading ?? 0))}deg)`;
+    if (d < Math.max(20, here.acc)){ $("h-dist").textContent = "Framme"; $("h-dir").textContent = "Du är vid " + (homeTarget === "home" ? "hem" : "start") + "."; }
+    else { $("h-dist").textContent = fmtDist(d); $("h-dir").textContent = "åt " + DIRS[Math.round(b/45) % 8] + (homeHeading == null ? " (pilen: norr är uppåt)" : ""); }
+  }
+  if (arrowOnly || !homeMap) return;
+  homeLayers.clearLayers();
+  const pts = [];
+  if (t){ pts.push([t.lat, t.lon]); L.circleMarker([t.lat, t.lon], {radius:9, weight:3, color:"#fff", fillColor:"#c26a12", fillOpacity:1}).bindTooltip(homeTarget === "home" ? "Hem" : "Start", {permanent:true, direction:"top", offset:[0,-8]}).addTo(homeLayers); }
+  if (here){
+    pts.push([here.lat, here.lon]);
+    if (here.acc) L.circle([here.lat, here.lon], {radius:here.acc, weight:1, color:"#2a6fdb", fillOpacity:.1, interactive:false}).addTo(homeLayers);
+    L.circleMarker([here.lat, here.lon], {radius:7, weight:3, color:"#fff", fillColor:"#2a6fdb", fillOpacity:1}).addTo(homeLayers);
+  }
+  if (pts.length === 2) L.polyline(pts, {color:"#2a6fdb", weight:3, dashArray:"6 8", interactive:false}).addTo(homeLayers);
+  if (!homeFitted && pts.length){
+    const far = pts.length === 2 && distBearing(here, t).d > 30;
+    if (far) homeMap.fitBounds(pts, {padding:[40,40], maxZoom:17}); else homeMap.setView(pts[pts.length-1], 16);
+    homeFitted = far;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1605,6 +1766,7 @@ async function init(){
   $("sp-sort").addEventListener("change", e=>{ state.sort=e.target.value; localStorage.setItem("spSort", state.sort); renderSpecies(); });
   $("f-sort").addEventListener("change", e=>{ findSort=e.target.value; localStorage.setItem("fSort", findSort); renderFinds(); });
   $("tabs").addEventListener("click", e=>{ const b=e.target.closest("button"); if(b) showView(b.dataset.v); });
+  $("h-seg").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; homeTarget=b.dataset.t; localStorage.setItem("homeTarget", homeTarget); homeFitted=false; renderHome(); });
   $("theme-seg").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; localStorage.setItem("theme", b.dataset.t); applyTheme(); });
 
   // test hook: index.html#species=3213 opens a species page

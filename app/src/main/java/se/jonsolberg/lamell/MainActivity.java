@@ -8,6 +8,10 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.location.Location;
 import android.location.LocationManager;
 import android.net.Uri;
@@ -50,7 +54,9 @@ import java.util.concurrent.Executors;
  */
 public class MainActivity extends Activity {
     private static final java.util.Set<String> MAP_HOSTS = new java.util.HashSet<>(java.util.Arrays.asList(
-            "tile.openstreetmap.org", "api.gbif.org"));
+            "tile.openstreetmap.org", "api.gbif.org", "server.arcgisonline.com", "tile.opentopomap.org",
+            "a.tile-cyclosm.openstreetmap.fr", "b.tile-cyclosm.openstreetmap.fr", "c.tile-cyclosm.openstreetmap.fr",
+            "a.tile.openstreetmap.fr", "b.tile.openstreetmap.fr", "c.tile.openstreetmap.fr"));
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/assets/index.html";
     private static final int REQ_CAMERA = 11, REQ_GALLERY = 12, REQ_LOCATION = 13;
@@ -60,6 +66,11 @@ public class MainActivity extends Activity {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
     private boolean locating;
+    /** "Hitta hem" is open: follow the position and the compass until it closes or the app pauses. */
+    private boolean tracking, wantTrack;
+    private android.location.LocationListener trackListener;
+    private SensorEventListener headingListener;
+    private long lastHeadingAt; private float lastHeading = -999;
     private Watch watch;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -89,8 +100,8 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if (HOST.equals(u.getHost())) return loader.shouldInterceptRequest(u);
-                // Map images are the only things fetched from the internet: OpenStreetMap
-                // tiles and GBIF occurrence tiles. Nothing about the user is sent.
+                // Map images are the only things fetched from the internet: base map tiles
+                // (OpenStreetMap and the other map styles) and GBIF occurrence tiles. Nothing about the user is sent.
                 if ("https".equals(u.getScheme()) && MAP_HOSTS.contains(u.getHost())) return null;
                 // Nothing else is ever loaded into the page.
                 return new WebResourceResponse("text/plain", "utf-8", 403, "Offline", null, null);
@@ -357,9 +368,93 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
         if (requestCode == REQ_LOCATION) {
-            if (hasLocationPermission()) locate();
-            else locationError("Utan platsbehörighet kan fyndet sparas utan position.");
+            if (hasLocationPermission()) { if (wantTrack) startTrack(); else locate(); }
+            else locationError(wantTrack ? "Utan platsbehörighet kan appen inte visa vägen tillbaka."
+                    : "Utan platsbehörighet kan fyndet sparas utan position.");
         }
+    }
+
+    // ---- following the position and compass (Hitta hem) ---------------------------------
+
+    private void startTrack() {
+        wantTrack = true;
+        if (tracking) return;
+        if (!hasLocationPermission()) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
+            return;
+        }
+        LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+        trackListener = new android.location.LocationListener() {
+            @Override public void onLocationChanged(Location l) { sendTrack(l); }
+            @Override public void onProviderEnabled(String p) { }
+            @Override public void onProviderDisabled(String p) { }
+            @Override public void onStatusChanged(String p, int status, Bundle extras) { }
+        };
+        try {
+            boolean any = false;
+            for (String p : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
+                if (!lm.isProviderEnabled(p)) continue;
+                //noinspection MissingPermission
+                lm.requestLocationUpdates(p, 1000, 0, trackListener, Looper.getMainLooper());
+                @SuppressLint("MissingPermission") Location l = lm.getLastKnownLocation(p);
+                if (l != null && System.currentTimeMillis() - l.getTime() < 2 * 60 * 1000) sendTrack(l);
+                any = true;
+            }
+            if (!any) { locationError("Platstjänster är avstängda. Slå på plats i telefonens inställningar."); return; }
+        } catch (SecurityException e) { locationError("Appen får inte använda platsen."); return; }
+        tracking = true;
+
+        SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE);
+        Sensor rv = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        if (rv != null) {
+            headingListener = new SensorEventListener() {
+                final float[] r = new float[9], o = new float[3];
+                @Override public void onSensorChanged(SensorEvent e) {
+                    SensorManager.getRotationMatrixFromVector(r, e.values);
+                    SensorManager.getOrientation(r, o);
+                    float deg = (float) ((Math.toDegrees(o[0]) + 360) % 360);
+                    long now = System.currentTimeMillis();
+                    float d = Math.abs(deg - lastHeading); if (d > 180) d = 360 - d;
+                    if (now - lastHeadingAt < 100 || d < 2) return;
+                    lastHeadingAt = now; lastHeading = deg;
+                    js("onHeading", String.valueOf(Math.round(deg)));
+                }
+                @Override public void onAccuracyChanged(Sensor s, int a) { }
+            };
+            sm.registerListener(headingListener, rv, SensorManager.SENSOR_DELAY_UI);
+        }
+    }
+
+    private void stopTrack(boolean forGood) {
+        if (forGood) wantTrack = false;
+        if (!tracking) return;
+        tracking = false;
+        LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+        if (trackListener != null) lm.removeUpdates(trackListener);
+        trackListener = null;
+        SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE);
+        if (sm != null && headingListener != null) sm.unregisterListener(headingListener);
+        headingListener = null; lastHeading = -999;
+    }
+
+    private void sendTrack(Location l) {
+        try {
+            js("onTrack", new JSONObject().put("lat", l.getLatitude()).put("lon", l.getLongitude())
+                    .put("acc", Math.round(l.getAccuracy())).put("time", l.getTime()).toString());
+        } catch (Exception ignored) { }
+    }
+
+    @Override
+    protected void onPause() {
+        stopTrack(false);
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (wantTrack) startTrack();
     }
 
     // ---- plumbing ------------------------------------------------------------------------
@@ -447,6 +542,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void locate() {
             runOnUiThread(MainActivity.this::locate);
+        }
+
+        /** Follows the position (onTrack) and the compass (onHeading) while on is true. */
+        @JavascriptInterface
+        public void track(boolean on) {
+            runOnUiThread(() -> { if (on) startTrack(); else stopTrack(true); });
         }
 
         /** The phone's last known position, of any age ("" without permission). Never asks for permission. */

@@ -20,7 +20,7 @@ A field guide to Swedish mushrooms that works offline: 250 species with edibilit
 - **Species (Arter):** 250 Swedish mushrooms with photos, edibility, look-alikes, season, red-list status and a GBIF distribution map. Search, filter and sort; every species links to Artfakta and GBIF.
 - **Identify (Identifiera):** photo recognition on the phone – add several photos and Lamell combines them.
 - **Describe the mushroom (Beskriv svampen):** a step-by-step key (shape, habitat, cap, underside, stem …) with a picture of the mushroom drawn from your answers. Works on its own or together with the photos, and covers about 860 species.
-- **Finds (Fynd):** save your finds with GPS, photos and notes, see them on a map, share a place as a map link or export everything as GPX or CSV.
+- **Finds (Fynd):** save your finds with GPS, photos and notes, see them on a map (map, aerial photo or terrain), find your way back to the start or home, share a place as a map link or export everything as GPX or CSV.
 - **Books (Böcker):** Swedish field guides, official sources and emergency numbers.
 - No account, no ads, no tracking. Everything stays on your phone (and your own Garmin watch); only maps and the optional update check go online.
 
@@ -87,7 +87,7 @@ Release builds are signed with the key in the repository secrets `SIGNING_KEYSTO
 - Photos: [Wikimedia Commons](https://commons.wikimedia.org/) photographers, under CC0, public domain, CC BY or CC BY-SA. The photographer and licence are shown under every photo in the app and listed in `app/src/main/assets/data/photos.json`; `scripts/fetch_photos.py` picks them (the species' image on Wikidata, otherwise its Commons category).
 - Descriptions for the key: [fungi-machinelearning-dataset](https://github.com/bolddp/fungi-machinelearning-dataset) by Daniel Persson (MIT licence, copy in `app/src/main/assets/data/traits-LICENSE.txt`), compiled from *Svampar i skog och mark* (Bo Nylén) and *Svampar – en fälthandbok* (Svengunnar Ryman and Ingmar Holmåsen). Thank you!
 - Taxon ids and red-list categories: [Artfakta](https://artfakta.se/), SLU Artdatabanken.
-- Maps: map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), occurrence maps from [GBIF](https://www.gbif.org/), shown with [Leaflet](https://leafletjs.com/) (BSD 2-Clause). When you look at a map, the tiles for that area are fetched from OpenStreetMap and GBIF; your finds, photos and notes never leave your phone and watch.
+- Maps: map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL); aerial photos from Esri, terrain from [OpenTopoMap](https://opentopomap.org) (CC-BY-SA), trail and cycle map from [CyclOSM](https://www.cyclosm.org), humanitarian style from [HOT](https://www.hotosm.org/); occurrence maps from [GBIF](https://www.gbif.org/), shown with [Leaflet](https://leafletjs.com/) (BSD 2-Clause). When you look at a map, the tiles for that area are fetched from the chosen map source and GBIF; your finds, photos and notes never leave your phone and watch.
 - [ONNX Runtime](https://onnxruntime.ai/) (MIT), [AndroidX](https://developer.android.com/jetpack/androidx) (Apache 2.0) and the [Connect IQ Mobile SDK](https://github.com/garmin/connectiq-android-sdk) (Garmin SDK licence).
 
 ## Support
