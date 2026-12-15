@@ -245,7 +245,7 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
     </div>
     <div class="search"><input id="fq" type="search" placeholder="Sök bland fynd" autocomplete="off"></div>
   </div>
-  <div class="btns wide" style="margin-top:12px"><button class="btn primary" onclick="newFind()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nytt fynd</button><button class="btn" onclick="openHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Hitta hem</button></div>
+  <div class="btns wide" style="margin-top:12px"><button class="btn primary" onclick="newFind()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nytt fynd</button></div>
   <div id="f-mapcard" class="card" style="display:none;padding:10px 10px 8px">
     <div class="map" id="f-map"></div>
     <div class="maphint" id="f-hint"></div>
@@ -308,22 +308,9 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
 
 </section>
 
-<!-- ======================= ART (detalj) ======================= -->
-<div class="sheet" id="s-species">
-  <div class="top"><button class="icon" aria-label="Tillbaka" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="muted small" id="sd-group" style="flex:1"></span></div>
-  <div style="padding:8px 16px" id="sd-body"></div>
-</div>
-
-<!-- ======================= FYND (redigera) ======================= -->
-<div class="sheet" id="s-find">
-  <div class="top"><button class="icon" aria-label="Tillbaka" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h2 style="flex:1" id="fe-title">Fynd</h2></div>
-  <div style="padding:8px 16px" id="fe-body"></div>
-</div>
-
-<!-- ======================= Hitta hem ======================= -->
-<div class="sheet" id="s-home">
-  <div class="top"><button class="icon" aria-label="Tillbaka" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h2 style="flex:1">Hitta hem</h2></div>
-  <div style="padding:8px 16px 24px">
+<section class="view" id="v-home">
+  <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Hitta hem</h1></div></div>
+  <div style="padding-top:12px">
     <div class="seg" id="h-seg"><button data-t="start">Tillbaka till start</button><button data-t="home">Hem</button></div>
     <div class="card hnav">
       <svg class="harrow" id="h-arrow" viewBox="0 0 100 100"><path d="M50 6 82 88 50 70 18 88z"/></svg>
@@ -334,6 +321,18 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
     <div class="btns wide"><button class="btn" onclick="setHomePoint('start')">Ny start här</button><button class="btn" onclick="setHomePoint('home')">Spara som hem</button></div>
     <p class="muted small" style="margin-top:12px">Start sparas automatiskt där du öppnar Hitta hem första gången under dagen, till exempel vid bilen. Hem är en plats du sparar själv och som finns kvar. Pilen följer telefonens kompass; håll telefonen plant. Avståndet är fågelvägen.</p>
   </div>
+</section>
+
+<!-- ======================= ART (detalj) ======================= -->
+<div class="sheet" id="s-species">
+  <div class="top"><button class="icon" aria-label="Tillbaka" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="muted small" id="sd-group" style="flex:1"></span></div>
+  <div style="padding:8px 16px" id="sd-body"></div>
+</div>
+
+<!-- ======================= FYND (redigera) ======================= -->
+<div class="sheet" id="s-find">
+  <div class="top"><button class="icon" aria-label="Tillbaka" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h2 style="flex:1" id="fe-title">Fynd</h2></div>
+  <div style="padding:8px 16px" id="fe-body"></div>
 </div>
 
 <!-- ======================= Beskriv svampen ======================= -->
@@ -385,6 +384,7 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
   <button data-v="species" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 7 0 0 1 18 0z"/><path d="M10 12v6a2 2 0 0 0 4 0v-6"/></svg>Arter</button>
   <button data-v="identify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Identifiera</button>
   <button data-v="finds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Fynd</button>
+  <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Hitta hem</button>
   <button data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H5zM19 4h-4a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h5z"/></svg>Böcker</button>
   <button data-v="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Om</button>
 </nav>
@@ -399,7 +399,7 @@ if (!window.Android) {
     canClassify(){ return false; }, classify(){}, locate(){ setTimeout(()=>onLocation({lat:57.7089,lon:11.9746,acc:12,time:Date.now()}),500); },
     readFinds(){ return localStorage.getItem("finds")||"[]"; }, writeFinds(s){ localStorage.setItem("finds",s); return true; },
     cleanPhotos(){}, share(t){ console.log(t); }, shareFile(n,m,c){ console.log(n,c); }, shareFind(t){ console.log(t); },
-    openUrl(u){ window.open(u); }, watchSync(){}, hasGarmin(){ return false; }, lastLocation(){ return localStorage.getItem("lastPos")||""; }, version(){ return "dev"; }, isSystemDark(){ return matchMedia("(prefers-color-scheme: dark)").matches; }, setDark(){}
+    openUrl(u){ window.open(u); }, watchSync(){}, hasGarmin(){ return false; }, lastLocation(){ return localStorage.getItem("lastPos")||""; }, version(){ return "dev"; }, isSystemDark(){ return matchMedia("(prefers-color-scheme: dark)").matches; }, setDark(){}, track(){}
   };
 }
 
@@ -517,9 +517,10 @@ function showView(v){
   window.scrollTo(0,0);
   localStorage.setItem("view", v);
   if (v === "finds") renderFinds();
+  if (v === "home") openHome(); else Android.track && Android.track(false);
 }
 function openSheet(id){ const el=$(id); if (stack[stack.length-1]!==id){ const i = stack.indexOf(id); if (i >= 0) stack.splice(i, 1); stack.push(id); } el.style.zIndex = 30 + stack.length; el.classList.add("on"); el.scrollTop=0; }
-function closeTop(){ const id=stack.pop(); if (id) $(id).classList.remove("on"); if (id==="s-home") Android.track(false); if (id==="s-pick" && pickCb) pickCb=null; }
+function closeTop(){ const id=stack.pop(); if (id) $(id).classList.remove("on"); if (id==="s-pick" && pickCb) pickCb=null; }
 function back(){ closeTop(); }
 window.onBack = function(){
   if ($("m-disclaimer").classList.contains("on")) return true;
@@ -1611,7 +1612,7 @@ function locateControl(m){
   new C().addTo(m);
 }
 function showMe(m){
-  if (homeHere && $("s-home").classList.contains("on")) return placeMe(m, homeHere);
+  if (homeHere && $("v-home").classList.contains("on")) return placeMe(m, homeHere);
   toast("Hämtar din position…");
   locCb = o => {
     if (o.error) return toast(o.error);
@@ -1635,12 +1636,11 @@ const DAY_MS = 12 * 3600 * 1000;
 function homePoint(k){ try { return JSON.parse(localStorage.getItem(k === "home" ? "homePos" : "startPos") || "null"); } catch(e){ return null; } }
 function openHome(){
   homeHere = null; homeHeading = null; homeFitted = false;
-  openSheet("s-home");
   homeMap = makeMap("h-map", TWO_FINGER);
   if (homeMap){ homeMap.setView([62.5, 16], 4); homeLayers = L.layerGroup().addTo(homeMap); }
   const here = hereGuess(); if (here && homeMap) homeMap.setView([here.lat, here.lon], 14);
   renderHome();
-  Android.track(true);
+  if (Android.track) Android.track(true);
 }
 function setHomePoint(k, auto){
   if (!homeHere){ toast("Väntar på din position…"); return; }
@@ -1655,13 +1655,13 @@ function setHomePoint(k, auto){
   else save();
 }
 window.onTrack = o => {
-  if (!$("s-home").classList.contains("on")) return;
+  if (!$("v-home").classList.contains("on")) return;
   homeHere = o;
   const st = homePoint("start");
   if ((!st || Date.now() - st.t > DAY_MS) && o.acc <= 50){ setHomePoint("start", true); toast("Start sparad här"); }
   renderHome();
 };
-window.onHeading = d => { homeHeading = d; if ($("s-home").classList.contains("on")) renderHome(true); };
+window.onHeading = d => { homeHeading = d; if ($("v-home").classList.contains("on")) renderHome(true); };
 function distBearing(a, b){
   const R = 6371000, r = Math.PI/180, f1 = a.lat*r, f2 = b.lat*r, dl = (b.lon-a.lon)*r;
   const h = Math.sin((f2-f1)/2)**2 + Math.cos(f1)*Math.cos(f2)*Math.sin(dl/2)**2;
