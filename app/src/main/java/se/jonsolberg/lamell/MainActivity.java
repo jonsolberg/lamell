@@ -21,6 +21,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsAnimation;
+import android.widget.FrameLayout;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -37,6 +40,7 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -79,7 +83,17 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.bg));
-        setContentView(web);
+        // Behave like an app rather than a page: the content scrolls inside the page, so the
+        // tab bar never moves, and there are no scrollbars or overscroll stretch.
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        root = new FrameLayout(this);
+        barsBg.set(getColor(systemDark() ? R.color.bg_dark : R.color.bg_light), getColor(systemDark() ? R.color.card_dark : R.color.card_light));
+        root.setBackground(barsBg);
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        fitSystemBars();
         if (savedInstanceState == null) UpdateChecker.start(this);
 
         WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
@@ -476,8 +490,66 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.onSystemTheme&&onSystemTheme(" + dark + ")", null);
     }
 
+    // ---- system bars: the page sits between them, like a native app ----------------------
+    private FrameLayout root;
+    private int barsBottom, imeBottom;
+    private boolean imeAnimating;
+    /** Page colour behind the status bar, tab-bar colour behind the gesture bar. */
+    private final BarsBackground barsBg = new BarsBackground();
+
+    private static class BarsBackground extends android.graphics.drawable.Drawable {
+        final android.graphics.Paint top = new android.graphics.Paint(), bottom = new android.graphics.Paint();
+        int bottomHeight;
+        void set(int topColor, int bottomColor){ top.setColor(topColor); bottom.setColor(bottomColor); invalidateSelf(); }
+        @Override public void draw(android.graphics.Canvas c){
+            android.graphics.Rect b = getBounds();
+            c.drawRect(b, top);
+            if (bottomHeight > 0) c.drawRect(b.left, b.bottom - bottomHeight, b.right, b.bottom, bottom);
+        }
+        @Override public void setAlpha(int a){}
+        @Override public void setColorFilter(android.graphics.ColorFilter f){}
+        @Override public int getOpacity(){ return android.graphics.PixelFormat.OPAQUE; }
+    }
+
+    private void padBottom(int px){
+        root.setPadding(root.getPaddingLeft(), root.getPaddingTop(), root.getPaddingRight(), px);
+        barsBg.bottomHeight = px; barsBg.invalidateSelf();
+    }
+
+    private void fitSystemBars() {
+        if (Build.VERSION.SDK_INT < 30) { root.setFitsSystemWindows(true); return; }
+        fitInsets();
+    }
+
+    @android.annotation.TargetApi(30)
+    private void fitInsets() {
+        getWindow().setDecorFitsSystemWindows(false);
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            barsBottom = bars.bottom;
+            if (!imeAnimating) imeBottom = insets.getInsets(WindowInsets.Type.ime()).bottom;
+            v.setPadding(bars.left, bars.top, bars.right, v.getPaddingBottom());
+            padBottom(Math.max(barsBottom, imeBottom));
+            return WindowInsets.CONSUMED;
+        });
+        root.setWindowInsetsAnimationCallback(new WindowInsetsAnimation.Callback(WindowInsetsAnimation.Callback.DISPATCH_MODE_STOP) {
+            @Override public void onPrepare(WindowInsetsAnimation a) {
+                if ((a.getTypeMask() & WindowInsets.Type.ime()) != 0) imeAnimating = true;
+            }
+            @Override public WindowInsets onProgress(WindowInsets insets, List<WindowInsetsAnimation> running) {
+                imeBottom = insets.getInsets(WindowInsets.Type.ime()).bottom;
+                padBottom(Math.max(barsBottom, imeBottom));
+                return insets;
+            }
+            @Override public void onEnd(WindowInsetsAnimation a) {
+                if ((a.getTypeMask() & WindowInsets.Type.ime()) != 0) { imeAnimating = false; root.requestApplyInsets(); }
+            }
+        });
+    }
+
     private void applyBars(boolean dark) {
         int color = getColor(dark ? R.color.bg_dark : R.color.bg_light);
+        if (root != null) barsBg.set(color, getColor(dark ? R.color.card_dark : R.color.card_light));
         getWindow().setStatusBarColor(color);
         getWindow().setNavigationBarColor(color);
         web.setBackgroundColor(color);
