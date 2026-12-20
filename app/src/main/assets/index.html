@@ -758,8 +758,8 @@ function renderIdentify(loading){
       const pct = Math.round(x.p*100);
       const name = x.sp ? esc(x.sp.sv) : `<i>${esc(x.name)}</i>`;
       const sub = x.sp ? `<i>${esc(x.sp.la)}</i>` : "Finns inte i Lamells artlista";
-      const click = x.sp ? `onclick="openSpecies(${x.sp.id})"` : "";
-      return `<button class="pred ${x.sp?"":"nolink"}" ${click}>${x.sp?pic(x.sp):`<span class="dot" style="background:var(--card2)"></span>`}
+      const click = x.sp ? `onclick="openSpecies(${x.sp.id})"` : `onclick="openName('${esc(x.name).replace(/'/g,"\\'")}')"`;
+      return `<button class="pred" ${click}>${x.sp?pic(x.sp):`<span class="dot" style="background:var(--card2)"></span>`}
         <span style="flex:1;min-width:0"><div class="n" style="font-weight:600">${name}</div><div class="small muted">${sub}</div><div class="bar"><i style="width:${Math.max(2,pct)}%"></i></div></span>
         <span class="pct">${pct < 1 ? "<1" : pct} %</span></button>`;
     }).join("")}</div><p class="small muted" style="margin:8px 2px 0">Procenten visar hur säker bildmodellen är, inte att arten är rätt. Arter utanför säsong väger lite lägre.</p></div>`;
@@ -1515,7 +1515,6 @@ function openTrait(i){
   if (e.cl >= 2) rows.push(["Växtsätt", "ofta i tuvor"]);
   const warn = e.ed==="D" ? `<div class="warnbox dead"><b>☠ Dödligt giftig</b>Redan en liten bit kan ge livshotande förgiftning. Plocka den inte i samma korg som svamp du tänker äta.</div>`
     : e.ed==="G" ? `<div class="warnbox warn"><b>Giftig</b>Svampen ger förgiftning om den äts.</div>` : "";
-  const q = encodeURIComponent(e.n);
   $("tr-body").innerHTML = `
     <h1 style="margin:4px 0 0">${esc(e.sv || e.n)}</h1>
     <div class="muted" style="margin-bottom:8px"><i>${esc(e.n)}</i></div>
@@ -1523,7 +1522,25 @@ function openTrait(i){
     <div class="warnbox info"><b>Finns inte i Lamells artlista</b>Arten finns med i nyckelns beskrivningar men har ingen egen sida i Lamell. Läs mer på Artfakta eller GBIF innan du bestämmer dig – och ät den aldrig utan säker artbestämning.</div>
     <div class="card"><h3>Kännetecken</h3><dl class="tdl">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
       <p class="small muted" style="margin:10px 0 0">Från Daniel Perssons svampdatabas (fungi-machinelearning-dataset).</p></div>
-    <div class="extlinks"><a href="https://artfakta.se/sok?q=${q}">Artfakta ↗</a><a href="https://www.gbif.org/species/search?q=${q}">GBIF ↗</a></div>`;
+    ${extLinks(e.n)}`;
+  openSheet("s-trait");
+}
+/** Artfakta and GBIF links for a species without a page in Lamell: straight to the species where the id is known. */
+let EXT = {};
+function extLinks(name){
+  const n = String(name).replace(/\s+(s\.\s?lat\.?|s\.\s?str\.?|agg\.?)$/,"").split("/")[0].trim();
+  const [aid, gk] = EXT[n] || [0, 0], q = encodeURIComponent(n);
+  return `<div class="extlinks"><a href="${aid ? `https://artfakta.se/taxa/${aid}` : `https://artfakta.se/sok?q=${q}`}">Artfakta ↗</a><a href="${gk ? `https://www.gbif.org/species/${gk}` : `https://www.gbif.org/species/search?q=${q}`}">GBIF ↗</a></div>`;
+}
+/** A photo suggestion outside Lamell's list: the key's description if there is one, else just the name and links. */
+async function openName(name){
+  if (!TRAITS){ try { TRAITS = await (await fetch("data/traits.json")).json(); } catch(e){} }
+  const c = canon(name), i = TRAITS ? TRAITS.findIndex(t=>canon(t.n)===c) : -1;
+  if (i >= 0) return openTrait(i);
+  $("tr-body").innerHTML = `
+    <h1 style="margin:4px 0 0"><i>${esc(name)}</i></h1>
+    <div class="warnbox info"><b>Finns inte i Lamells artlista</b>Bildmodellen känner till arten från Danmark, men Lamell har ingen sida om den. Läs mer på Artfakta eller GBIF – och ät den aldrig utan säker artbestämning.</div>
+    ${extLinks(name)}`;
   openSheet("s-trait");
 }
 
@@ -1916,6 +1933,7 @@ async function init(){
   BY_LATIN = new Map(SPECIES.map(s=>[canon(s.la), s]));
   try { PHOTOS = await (await fetch("data/photos.json")).json(); } catch(e){ PHOTOS = {}; }
   try { GBIF = await (await fetch("data/gbif.json")).json(); } catch(e){ GBIF = {}; }
+  try { EXT = await (await fetch("data/extlinks.json")).json(); } catch(e){ EXT = {}; }
   try { const syn = await (await fetch("data/synonyms.json")).json(); for (const [k,v] of Object.entries(syn)) SYN[canon(k)] = canon(v); } catch(e){}
   if (Android.canClassify()){
     try { LABELS = await (await fetch("model/labels.json")).json(); } catch(e){ LABELS = null; }

@@ -6,6 +6,8 @@ on:
   push:
     paths:
       - scripts/fetch_gbif.py
+      - scripts/fetch_extlinks.py
+      - app/src/main/assets/data/traits.json
       - app/src/main/assets/data/species.json
 
 permissions:
@@ -20,9 +22,10 @@ jobs:
         with:
           python-version: "3.11"
       - run: python scripts/fetch_gbif.py
+      - run: python scripts/fetch_extlinks.py
       - name: Commit GBIF keys
         run: |
           git config user.name "Jon Solberg"
           git config user.email "jonsolberg@users.noreply.github.com"
-          git add app/src/main/assets/data/gbif.json
-          git diff --cached --quiet || { git commit -qm "GBIF taxon keys"; git push origin HEAD:main; }
+          git add app/src/main/assets/data/gbif.json app/src/main/assets/data/extlinks.json
+          git diff --cached --quiet || { git commit -qm "GBIF keys and Artfakta links"; git push origin HEAD:main; }
