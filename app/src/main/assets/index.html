@@ -150,8 +150,9 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 .facts .months{margin-top:0}
 .extlinks{display:flex;gap:20px;margin:14px 2px 4px;font-weight:600}
 .extlinks a{text-decoration:none}
-.about{margin:0;font-size:14.5px}
-.about dt{font-weight:700;margin-top:12px}.about dd{margin:2px 0 0;color:var(--text)}
+.aboutlead{margin:0 0 14px}
+.about{margin:0;font-size:14.5px;display:grid;grid-template-columns:auto 1fr;gap:10px 14px;border-top:1px solid var(--line);padding-top:14px}
+.about dt{font-weight:700}.about dd{margin:0;color:var(--muted)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
 .kv dt{color:var(--muted)}.kv dd{margin:0}
 .toast{position:fixed;left:50%;bottom:calc(var(--tabh,64px) + 16px);transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;display:none;max-width:90%}
@@ -371,23 +372,18 @@ body.mapfull{overflow:hidden}
 <div class="sheet" id="s-about">
   <div class="top"><button class="icon" aria-label="Tillbaka" onclick="back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h2 style="flex:1">Om Lamell och licenser</h2></div>
   <div style="padding:14px 16px 24px">
-  <div>
-    <p style="margin:0 0 12px">Version <span id="ver"></span>. Lamell är gratis, utan reklam och fungerar offline – bara kartorna behöver internet. Inget du fotar eller sparar lämnar telefonen.</p>
+    <p class="aboutlead">Lamell <span id="ver"></span> är gratis, utan reklam och fungerar offline. Det du fotar och sparar stannar i telefonen.</p>
     <dl class="about">
-      <dt>Arterna</dt><dd><span class="nsp">267</span> svenska svampar. Varje art länkar till Artfakta (SLU Artdatabanken) och GBIF för fler foton, fyndkartor och längre beskrivningar. Rödlistekategorierna följer Rödlistan 2025 från SLU Artdatabanken, och arterna är grupperade efter familj.</dd>
-      <dt>Foton</dt><dd>Fotona kommer från Wikimedia Commons och har öppna licenser (CC0, CC BY eller CC BY-SA). Fotograf och licens står under varje bild.</dd>
-      <dt>Bildigenkänning</dt><dd><span id="model-info">FungiTastic-modellen (Picek m.fl., 2024), EfficientNetV2-B3 tränad på 2 829 arter från Svampeatlas i Danmark. Licens CC BY-NC 4.0 – modellen får inte användas kommersiellt.</span></dd>
-      <dt>Beskriv svampen</dt><dd>Beskrivningarna i nyckeln kommer från Daniel Perssons öppna svampdatabas <a href="https://github.com/bolddp/fungi-machinelearning-dataset">fungi-machinelearning-dataset</a> (MIT-licens), som bygger på fälthandböckerna Svampar i skog och mark (Bo Nylén) och Svampar – en fälthandbok (Ryman och Holmåsen). För de arter i Lamell som databasen saknar finns enklare, egna beskrivningar.</dd>
-      <dt>Kartor</dt><dd>Kartbilderna kommer från <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, en fri världskarta som görs av frivilliga (© OpenStreetMap-bidragsgivare, licens ODbL). Med knappen uppe till höger på kartan kan du byta till flygbild (Esri), terräng (OpenTopoMap), stigar och cykel (CyclOSM) eller humanitär stil. Valet gäller alla kartor. Kartorna används för dina fynd och för artens utbredning.</dd>
-      <dt>Utbredning</dt><dd>Utbredningskartan på varje artsida visar fynd som rapporterats till <a href="https://www.gbif.org/">GBIF</a> (Global Biodiversity Information Facility), ett internationellt nätverk som samlar artfynd från museer, forskare och rapportsystem som Artportalen. Kartan centreras där telefonen senast visste att du var. Knappen GBIF på artsidan leder till artens sida där.</dd>
-      <dt>Integritet</dt><dd>Kartorna kräver internet. När du tittar på en karta hämtas kartbitar för det område kartan visar från den valda kartkällan och GBIF, så de ser vilket område det är. Dina fynd, foton och anteckningar skickas aldrig någonstans (utom till din egen Garmin-klocka om du använder Lamell för Garmin). Kartvisningen använder Leaflet (BSD-licens).</dd>
-      <dt>Garmin</dt><dd>Med klockappen Lamell för Garmin markerar du fynd på klockan, hittar tillbaka till dina platser och till startpunkten, och ser vilka arter som är i säsong. Fynden kommer hit när Lamell är öppen i telefonen, och klockan får dina platser och vanligaste arter. Allt går direkt mellan telefonen och klockan via Garmin Connect. <a href="https://github.com/jonsolberg/lamell#lamell-for-garmin">Läs mer</a></dd>
-      <dt>Licens</dt><dd>Källkoden är fri programvara under GNU General Public License v3. <a href="https://github.com/jonsolberg/lamell">Källkod på GitHub</a></dd>
+      <dt>Arter</dt><dd><span class="nsp">264</span> svenska svampar. Namn och rödlistning från SLU Artdatabanken (Rödlistan 2025).</dd>
+      <dt>Foton</dt><dd>Wikimedia Commons, öppna licenser. Fotograf och licens står under varje bild.</dd>
+      <dt>Bildigenkänning</dt><dd><span id="model-info">FungiTastic (Picek m.fl., 2024), 2 829 arter från Svampeatlas i Danmark.</span> CC BY-NC 4.0.</dd>
+      <dt>Beskriv svampen</dt><dd><a href="https://github.com/bolddp/fungi-machinelearning-dataset">fungi-machinelearning-dataset</a> av Daniel Persson, MIT-licens.</dd>
+      <dt>Kartor</dt><dd>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bidragsgivare (ODbL), Esri, OpenTopoMap och CyclOSM. Utbredning från <a href="https://www.gbif.org/">GBIF</a>. Kartvisning med Leaflet.</dd>
+      <dt>Integritet</dt><dd>Bara kartorna använder internet: kartkällan och GBIF ser vilket område du tittar på. Dina fynd skickas aldrig någonstans, utom till din egen Garmin-klocka om du använder den.</dd>
+      <dt>Källkod</dt><dd>Fri programvara under GPL v3. <a href="https://github.com/jonsolberg/lamell">GitHub</a></dd>
     </dl>
-    <div class="btns"><a class="btn primary" href="https://ko-fi.com/jonsolberg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>Support me</a><a class="btn" href="https://jonsolberg.se:8080/">jonsolberg.se</a></div>
-    <div class="btns"><button class="btn" onclick="showDisclaimer(true)">Visa ansvarsfriskrivningen</button></div>
-  
-  </div>
+    <div class="btns grid" style="margin-top:18px"><a class="btn primary" href="https://ko-fi.com/jonsolberg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>Support me</a><a class="btn" href="https://jonsolberg.se:8080/">jonsolberg.se</a></div>
+    <button class="linkbtn" style="color:var(--accent);margin-top:6px" onclick="showDisclaimer(true)">Visa ansvarsfriskrivningen</button>
   </div>
 </div>
 
@@ -1906,9 +1902,8 @@ async function init(){
     try { LABELS = await (await fetch("model/labels.json")).json(); } catch(e){ LABELS = null; }
     if (LABELS){ RECOG = new Set(); LABELS.forEach((l,i)=>{ const r = speciesForLabel(i); if (r.sp) RECOG.add(r.sp.id); }); }
     try { const meta = await (await fetch("model/meta.json")).json();
-      $("model-info").textContent = (/FungiTastic/.test(meta.dataset||"") ? `FungiTastic-modellen (Picek m.fl., 2024), ${meta.arch||"EfficientNetV2-B3"} tränad på ${meta.classes.toLocaleString("sv")} arter från Svampeatlas i Danmark, med fynd fram till 2023`
-        : `Danish Fungi 2020-modellen (Picek m.fl., WACV 2022), EfficientNet-B3 tränad på ${meta.classes.toLocaleString("sv")} arter från Danmark`) +
-        (meta.check?`, kontrollerad mot ${meta.check.photos} foton (rätt art bland de fem första förslagen i ${meta.check.top5} fall)`:"") + ". Licens CC BY-NC 4.0 – modellen får inte användas kommersiellt."; } catch(e){}
+      $("model-info").textContent = (/FungiTastic/.test(meta.dataset||"") ? `FungiTastic (Picek m.fl., 2024), ${meta.classes.toLocaleString("sv")} arter från Svampeatlas i Danmark.`
+        : `Danish Fungi 2020 (Picek m.fl., 2022), ${meta.classes.toLocaleString("sv")} arter från Danmark.`); } catch(e){}
   }
   $("sp-total").textContent = "";
   document.querySelectorAll(".nsp").forEach(e=>e.textContent = SPECIES.length);
