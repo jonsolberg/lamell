@@ -133,6 +133,13 @@ button.item::after,.item.find::after,.list2 a::after{content:"";flex:none;width:
 label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:18px}
 .modal.on{display:flex}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.calhead h2{margin:0}
+.calhead button{border:0;background:none;color:var(--text);width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .wd{font-size:13px;color:var(--muted);padding:4px 0}
+.cal button{aspect-ratio:1;border:0;border-radius:50%;background:none;color:var(--text);font:inherit;padding:0;max-height:44px}
+.cal button.today{color:var(--accent);font-weight:700}
+.cal button.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .sheetmodal{align-items:flex-end;padding:0}.sheetmodal .box{border-radius:18px 18px 0 0;max-width:none;padding-bottom:calc(20px + var(--tabh,0px))}
 .modal .box{background:var(--card);border-radius:18px;padding:20px;max-width:460px;width:100%;max-height:90vh;overflow:auto}
 .list2 a{display:flex;align-items:center;gap:8px;padding:10px 0;text-decoration:none;color:var(--text);font-weight:400}
@@ -444,6 +451,7 @@ body.mapfull{overflow:hidden}
 
 <div class="modal sheetmodal" id="m-pick" onclick="if(event.target===this)this.classList.remove('on')"><div class="box"><h2 id="pick-title"></h2><div class="picklist" id="pick-list"></div></div></div>
 
+<div class="modal sheetmodal" id="m-date" onclick="if(event.target===this)this.classList.remove('on')"><div class="box"><div class="calhead"><button type="button" onclick="calMove(-1)" aria-label="Föregående månad"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg></button><h2 id="cal-title"></h2><button type="button" onclick="calMove(1)" aria-label="Nästa månad"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="cal" id="cal-grid"></div><div class="btns grid" style="margin-top:14px"><button class="btn" onclick="calPick(today())">Idag</button><button class="btn" onclick="$('m-date').classList.remove('on')">Avbryt</button></div></div></div>
 <div class="modal" id="m-disclaimer"><div class="box">
   <h2 style="margin-bottom:10px">Innan du börjar</h2>
   <p style="margin:0 0 10px">Lamell är ett <b>hjälpmedel</b> för att lära känna svampar – <b>ingen garanti</b> för att en svamp är ätlig.</p>
@@ -594,6 +602,22 @@ function openPick(sel){
   };
   $("m-pick").classList.add("on");
 }
+// Date picker in the app's own theme (the phone's date dialog ignores it).
+let calY, calM;
+function fmtDate(d){ const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d||""); return m ? `${+m[3]} ${MONTH_NAMES[m[2]-1]} ${m[1]}` : "Välj datum"; }
+function openDate(){
+  const d = $("fe-date").value || today(); calY = +d.slice(0,4); calM = +d.slice(5,7)-1;
+  renderCal(); $("m-date").classList.add("on");
+}
+function calMove(n){ calM += n; if (calM < 0){ calM = 11; calY--; } if (calM > 11){ calM = 0; calY++; } renderCal(); }
+function renderCal(){
+  const sel = $("fe-date").value, t = today(), first = (new Date(calY, calM, 1).getDay() + 6) % 7, days = new Date(calY, calM+1, 0).getDate();
+  const iso = d => `${calY}-${String(calM+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+  $("cal-title").textContent = `${MONTH_NAMES[calM][0].toUpperCase()+MONTH_NAMES[calM].slice(1)} ${calY}`;
+  $("cal-grid").innerHTML = ["må","ti","on","to","fr","lö","sö"].map(w=>`<span class="wd">${w}</span>`).join("") + "<span></span>".repeat(first) +
+    Array.from({length:days}, (_,i)=>{ const d = iso(i+1); return `<button type="button" class="${d===sel?"on":""} ${d===t?"today":""}" onclick="calPick('${d}')">${i+1}</button>`; }).join("");
+}
+function calPick(d){ $("fe-date").value = d; $("fe-datebtn").innerHTML = `<span>${esc(fmtDate(d))}</span>`; $("m-date").classList.remove("on"); }
 function renderSpecies(){
   const q = fold(state.q.trim()), m = new Date().getMonth()+1;
   const out = SPECIES.filter(s => {
@@ -634,6 +658,7 @@ function back(){ closeTop(); }
 window.onBack = function(){
   if (fullMap){ setFull(null); return true; }
   if ($("m-pick").classList.contains("on")){ $("m-pick").classList.remove("on"); return true; }
+  if ($("m-date").classList.contains("on")){ $("m-date").classList.remove("on"); return true; }
   if ($("m-disclaimer").classList.contains("on")) return true;
   if ($("m-ask").classList.contains("on")){ $("m-ask").classList.remove("on"); return true; }
   if (stack.length){ closeTop(); return true; }
@@ -891,7 +916,7 @@ function renderFindEditor(){
       :`<span class="t"><div class="n">${esc(f.name||"Välj art")}</div><div class="l">Tryck för att välja ur artlistan</div></span>`}</button>
     ${s?"":`<input id="fe-name" placeholder="…eller skriv ett eget namn" value="${esc(f.name)}" style="margin-top:8px">`}
 
-    <label class="f">Datum</label><input id="fe-date" type="date" value="${esc(f.date)}">
+    <label class="f">Datum</label><input id="fe-date" type="hidden" value="${esc(f.date)}"><button type="button" class="pickbtn" id="fe-datebtn" onclick="openDate()"><span>${esc(fmtDate(f.date))}</span></button>
 
     <label class="f">Position</label>
     <div class="card" style="margin:0">
