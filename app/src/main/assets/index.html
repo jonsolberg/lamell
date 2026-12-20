@@ -166,7 +166,7 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 .kv dt{color:var(--muted)}.kv dd{margin:0}
 .toast{position:fixed;left:50%;bottom:calc(var(--tabh,64px) + 16px);transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;display:none;max-width:90%}
 .toast.on{display:block}
-.themebtn{margin-left:auto;color:var(--muted)}.themebtn svg,.infobtn svg{width:22px;height:22px}.infobtn{color:var(--muted)}
+.themebtn{margin-left:auto;color:var(--muted)}.expbtn{margin-left:auto;color:var(--muted)}.expbtn+.themebtn{margin-left:0}.themebtn svg,.infobtn svg{width:22px;height:22px}.infobtn{color:var(--muted)}
 .dark .ksw span{border-color:rgba(255,255,255,.35)}.dark .chip .cd{border-color:rgba(255,255,255,.35)}
 .item.find{cursor:pointer}.item.find .fshare{flex:none;align-self:center;color:var(--muted)}
 .choice{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:10px 0;box-shadow:var(--shadow)}
@@ -296,7 +296,7 @@ body.mapfull{overflow:hidden}
 <section class="view" id="v-finds">
   <div class="top" style="margin:-12px -16px 0;">
     <div class="row"><h1>Mina fynd</h1>
-      <button class="icon themebtn" aria-label="Byt tema" onclick="cycleTheme()"></button><button class="icon infobtn" aria-label="Om Lamell och licenser" onclick="openSheet('s-about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button><button class="icon" aria-label="Exportera" onclick="exportFinds()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0-12-4 4m4-4 4 4M5 15v4h14v-4"/></svg></button>
+      <button class="icon expbtn" aria-label="Exportera" onclick="exportFinds()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0-12-4 4m4-4 4 4M5 15v4h14v-4"/></svg></button><button class="icon themebtn" aria-label="Byt tema" onclick="cycleTheme()"></button><button class="icon infobtn" aria-label="Om Lamell och licenser" onclick="openSheet('s-about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
     </div>
     <div class="search"><input id="fq" type="search" placeholder="Sök bland fynd" autocomplete="off"></div>
   </div>
