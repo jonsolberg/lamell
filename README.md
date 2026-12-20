@@ -1,6 +1,6 @@
 # Lamell
 
-A field guide to Swedish mushrooms that works offline: 250 species with edibility, look-alikes, season and GBIF distribution maps, on-device image recognition, and a private log of your finds with GPS positions on an OpenStreetMap map. Only the maps need internet. The app is in Swedish, with a companion app for Garmin watches.
+A field guide to Swedish mushrooms that works offline: 267 species with edibility, look-alikes, season and GBIF distribution maps, on-device image recognition, and a private log of your finds with GPS positions on an OpenStreetMap map. Only the maps need internet. The app is in Swedish, with a companion app for Garmin watches.
 
 > **Lamell is an aid, not a guarantee.** Image recognition and descriptions can be wrong, and several deadly mushrooms look like edible ones. Never eat a mushroom you have not identified with certainty yourself. Suspected poisoning in Sweden: call 112 and ask for Giftinformation (non-urgent: 010-456 67 00).
 
@@ -18,11 +18,11 @@ A field guide to Swedish mushrooms that works offline: 250 species with edibilit
   <img src="docs/screenshot-dark.png" width="200" alt="Lamell in dark mode, death cap page">
 </p>
 
-- **Species (Arter):** 250 Swedish mushrooms with photos, edibility, look-alikes, season, red-list status and a GBIF distribution map. Search, filter and sort; every species links to Artfakta and GBIF.
-- **Identify (Identifiera):** photo recognition on the phone – add several photos and Lamell combines them.
+- **Species (Arter):** 267 Swedish mushrooms, 139 of them edible, with photos, edibility, look-alikes, season, red-list status and a GBIF distribution map. Search, filter and sort; every species links to Artfakta and GBIF.
+- **Identify (Identifiera):** photo recognition on the phone (2,829 species) – add several photos and Lamell combines them; species out of season weigh a little less.
 - **Describe the mushroom (Beskriv svampen):** a step-by-step key (shape, habitat, cap, underside, stem …) with a picture of the mushroom drawn from your answers. Works on its own or together with the photos, and covers about 860 species.
-- **Finds (Fynd):** save your finds with GPS, photos and notes, see them on a map (map, aerial photo or terrain), find your way back to the start or home, share a place as a map link or export everything as GPX or CSV.
-- **Books (Böcker):** Swedish field guides, official sources and emergency numbers.
+- **Finds (Fynd):** save your finds with GPS, photos and notes, see them on a map (map, aerial photo or terrain, full screen), find your way back to the start or home, share a place as a map link or export everything as GPX or CSV.
+- **More (Mer):** Swedish field guides, official sources, emergency numbers and settings.
 - No account, no ads, no tracking. Everything stays on your phone (and your own Garmin watch); only maps and the optional update check go online.
 
 ## Download
@@ -70,7 +70,7 @@ The species facts are in `app/src/main/assets/data/species.json`. The numeric sp
 
 The descriptions for the key are in `app/src/main/assets/data/traits.json`, built by `scripts/build_traits.py` from Daniel Persson's [fungi machine learning dataset](https://github.com/bolddp/fungi-machinelearning-dataset) (about 800 Swedish species with up to 35 attributes each). The script links the dataset to Lamell's list by scientific name and older synonyms; the 63 Lamell species the dataset lacks get hand-written basics (shape, colours, size, ring, milk, smell and taste). The key scores every species with a simple naive Bayes model: each answer gives a likelihood (colours are compared in CIELAB space along the species' colour range), and the image recognition, if there is any, adds its probability.
 
-The image model is the [Danish Fungi 2020](https://github.com/BohemianVRA/DanishFungiDataset) EfficientNet-B3 classifier ([`BVRA/tf_efficientnet_b3.in1k_ft_df20_384`](https://huggingface.co/BVRA/tf_efficientnet_b3.in1k_ft_df20_384)). It recognises 1,604 species found in Denmark, most of which also grow in Sweden. The model is not kept in this repository. `scripts/build_model.py` downloads it, converts it to ONNX, writes the class labels from the dataset metadata and tests it on photos from Wikimedia Commons, so a wrong label order fails the build. `scripts/check_labels.py` reports which of Lamell's 250 species the model can recognise; older scientific names are matched through `data/synonyms.json`.
+The image model is the [FungiTastic](https://github.com/BohemianVRA/FungiTastic) EfficientNetV2-B3 classifier ([`BVRA/tf_efficientnetv2_b3.in1k_ft_fungitastic_384`](https://huggingface.co/BVRA/tf_efficientnetv2_b3.in1k_ft_fungitastic_384)), trained on the Atlas of Danish Fungi up to 2023. It recognises 2,829 species, most of which also grow in Sweden. The model is not kept in this repository. `scripts/build_model.py` downloads it, converts it to ONNX, writes the class labels from the dataset metadata and tests it on photos from Wikimedia Commons, so a wrong label order fails the build. `scripts/check_labels.py` reports which of Lamell's species the model can recognise; older scientific names are matched through `data/synonyms.json`.
 
 ## Building
 
@@ -84,7 +84,7 @@ Release builds are signed with the key in the repository secrets `SIGNING_KEYSTO
 
 ## Credits
 
-- Image recognition: Danish Fungi 2020 by Lukáš Picek, Milan Šulc, Jiří Matas et al. (*Danish Fungi 2020 – Not Just Another Image Recognition Dataset*, WACV 2022). The model weights are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) and may not be used commercially. They are not covered by the GPL licence below.
+- Image recognition: FungiTastic by Lukáš Picek, Klára Janoušková, Milan Šulc and Jiří Matas (*FungiTastic: A multi-modal dataset and benchmark for image categorization*, 2024), built on the Atlas of Danish Fungi. The model weights are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) and may not be used commercially. They are not covered by the GPL licence below.
 - Photos: [Wikimedia Commons](https://commons.wikimedia.org/) photographers, under CC0, public domain, CC BY or CC BY-SA. The photographer and licence are shown under every photo in the app and listed in `app/src/main/assets/data/photos.json`; `scripts/fetch_photos.py` picks them (the species' image on Wikidata, otherwise its Commons category).
 - Descriptions for the key: [fungi-machinelearning-dataset](https://github.com/bolddp/fungi-machinelearning-dataset) by Daniel Persson (MIT licence, copy in `app/src/main/assets/data/traits-LICENSE.txt`), compiled from *Svampar i skog och mark* (Bo Nylén) and *Svampar – en fälthandbok* (Svengunnar Ryman and Ingmar Holmåsen). Thank you!
 - Taxon ids and red-list categories: [Artfakta](https://artfakta.se/), SLU Artdatabanken.

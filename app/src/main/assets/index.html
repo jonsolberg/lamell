@@ -51,15 +51,18 @@ textarea{min-height:80px;resize:vertical}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
 .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .count{color:var(--muted);font-size:13px;margin:8px 0 4px}
-.list{display:flex;flex-direction:column;gap:8px}
-.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;box-shadow:var(--shadow);text-align:left;width:100%}
+.list{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.list:empty{display:none}
+.item{display:flex;align-items:center;gap:12px;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 14px;text-align:left;width:100%;font:inherit;color:inherit}
+.item:first-child{border-top:0}
+.item:active{background:var(--card2)}
 .item .t{flex:1;min-width:0}
 .item .n{font-weight:600}
 .item .l{font-style:italic;color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dot{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
 .dot svg{width:26px;height:26px}
-.thumb{flex:none;width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--card2);border:3px solid transparent}
-.thumb.e-M{border-color:var(--ok-bg)}.thumb.e-O{border-color:var(--no-bg)}.thumb.e-G{border-color:var(--warn-bg)}.thumb.e-D{border-color:var(--dead-bg)}
+.thumb{flex:none;width:48px;height:48px;border-radius:10px;object-fit:cover;background:var(--card2);border:0}
+
 .hero{margin:0 -16px 10px;position:relative}
 .hero img{width:100%;max-height:360px;object-fit:cover;display:block;background:var(--card2)}
 .credit{font-size:12px;color:var(--muted);padding:4px 16px 0;line-height:1.35}
@@ -68,8 +71,8 @@ textarea{min-height:80px;resize:vertical}
 .e-G{background:var(--warn-bg);color:var(--warn)}.e-D{background:var(--dead-bg);color:var(--dead)}
 .badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
 .stars{color:var(--star);letter-spacing:1px;font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);margin:12px 0}
-.card h3{margin-bottom:6px}
+.card{padding:18px 0 4px;margin:0;border-top:1px solid var(--line)}
+.card h3,.sec{font:700 12.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 8px}
 .muted{color:var(--muted)}
 .small{font-size:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 16px;font-weight:600;text-decoration:none;color:var(--text)}
@@ -78,7 +81,7 @@ textarea{min-height:80px;resize:vertical}
 .btn svg{width:20px;height:20px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .btns.wide .btn{flex:1}
-.warnbox{border-radius:var(--r);padding:12px 14px;margin:12px 0;font-size:15px}
+.warnbox{border-radius:12px;padding:12px 14px;margin:12px 0;font-size:15px;line-height:1.45}
 .warnbox.dead{background:var(--dead-bg);color:var(--dead)}
 .warnbox.warn{background:var(--warn-bg);color:var(--warn)}
 .warnbox.info{background:var(--accent-soft);color:var(--text)}
@@ -102,7 +105,7 @@ textarea{min-height:80px;resize:vertical}
 .bar{height:5px;border-radius:3px;background:var(--card2);margin-top:4px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent)}
 .find{display:flex;gap:12px;align-items:center}
-.find img,.find .ph{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:var(--card2)}
+.find img,.find .ph{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;background:var(--card2)}
 label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:18px}
 .modal.on{display:flex}
@@ -116,6 +119,14 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 .spinner{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;display:inline-block;vertical-align:middle}
 @keyframes spin{to{transform:rotate(360deg)}}
 .empty{text-align:center;color:var(--muted);padding:30px 10px}
+.headrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 4px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:16px 0 18px;font-size:15px;align-items:center}
+.facts dt{color:var(--muted)}.facts dd{margin:0;min-width:0}
+.facts .months{margin-top:0}
+.extlinks{display:flex;gap:20px;margin:14px 2px 4px;font-weight:600}
+.extlinks a{text-decoration:none}
+.about{margin:0;font-size:14.5px}
+.about dt{font-weight:700;margin-top:12px}.about dd{margin:2px 0 0;color:var(--text)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
 .kv dt{color:var(--muted)}.kv dd{margin:0}
 .toast{position:fixed;left:50%;bottom:calc(var(--tabh,64px) + 16px);transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;display:none;max-width:90%}
@@ -177,11 +188,13 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
 .cdots{display:inline-flex;gap:3px;vertical-align:-2px;margin-right:6px}.cdots i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
 .countrow{display:flex;align-items:center;gap:8px;margin:8px 0 4px}.countrow .count{flex:1;margin:0}
 .countrow select{width:auto;padding:5px 8px;font-size:14px;border-radius:8px}
-.map{height:240px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--card2);margin-top:8px;z-index:0;position:relative}
-.map.small{height:200px}
-.map.tall{height:340px}
+.map{height:min(52vh,460px);min-height:280px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--card2);margin-top:8px;z-index:0;position:relative}
+.map.small{height:min(36vh,300px);min-height:220px}
+.map.tall{height:min(58vh,520px)}
 .maphint{font-size:13px;color:var(--muted);margin-top:4px}
-.hnav{display:flex;align-items:center;gap:18px;margin:12px 0 8px;padding:14px 18px}
+.map.full{position:fixed;left:0;right:0;top:0;bottom:var(--tabh,64px);height:auto;min-height:0;max-height:none;border:0;border-radius:0;margin:0;z-index:45}
+body.mapfull{overflow:hidden}
+.hnav{display:flex;align-items:center;gap:18px;margin:12px 0 8px;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
 .harrow{width:84px;height:84px;flex:none;fill:var(--accent);transition:transform .25s ease-out}
 .harrow.off{fill:var(--line)}
 .hdist{font-size:34px;font-weight:700;line-height:1.1}
@@ -254,7 +267,7 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
     <div class="search"><input id="fq" type="search" placeholder="Sök bland fynd" autocomplete="off"></div>
   </div>
   <div class="btns wide" style="margin-top:12px"><button class="btn primary" onclick="newFind()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nytt fynd</button></div>
-  <div id="f-mapcard" class="card" style="display:none;padding:10px 10px 8px">
+  <div id="f-mapcard" style="display:none;margin:14px 0 4px">
     <div class="map" id="f-map"></div>
     <div class="maphint" id="f-hint"></div>
     <div class="legend" id="f-legend"></div>
@@ -265,13 +278,21 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
 
 <!-- ======================= MER ======================= -->
 <section class="view" id="v-more">
-  <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Böcker och hjälp</h1></div></div>
+  <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Mer</h1></div></div>
 
   <div class="warnbox dead">
     <b>Vid misstänkt svampförgiftning</b>
     Ring <a href="tel:112" style="color:inherit;font-weight:700">112</a> och begär Giftinformation om det är akut.
     Icke-akuta frågor: Giftinformationscentralen <a href="tel:+46104566700" style="color:inherit;font-weight:700">010-456 67 00</a> (dygnet runt).
     Spara gärna en bit av svampen – den kan behövas för att artbestämma.
+  </div>
+
+  <div class="card">
+    <h3>Utseende</h3>
+    <div class="seg" id="theme-seg">
+      <button data-t="auto">Auto</button><button data-t="light">Ljust</button><button data-t="dark">Mörkt</button>
+    </div>
+    <p class="small muted" style="margin:6px 0 0">Auto följer telefonens inställning för mörkt läge.</p>
   </div>
 
   <div class="card">
@@ -286,35 +307,28 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
   </div>
 
 
+  <div class="card">
+    <h3>Om Lamell</h3>
+    <p style="margin:0 0 12px">Version <span id="ver"></span>. Lamell är gratis, utan reklam och fungerar offline – bara kartorna behöver internet. Inget du fotar eller sparar lämnar telefonen.</p>
+    <dl class="about">
+      <dt>Arterna</dt><dd><span class="nsp">267</span> svenska svampar. Varje art länkar till Artfakta (SLU Artdatabanken) och GBIF för fler foton, fyndkartor och längre beskrivningar. Rödlistekategorierna följer Rödlistan 2025 från SLU Artdatabanken, och arterna är grupperade efter familj.</dd>
+      <dt>Foton</dt><dd>Fotona kommer från Wikimedia Commons och har öppna licenser (CC0, CC BY eller CC BY-SA). Fotograf och licens står under varje bild.</dd>
+      <dt>Bildigenkänning</dt><dd><span id="model-info">FungiTastic-modellen (Picek m.fl., 2024), EfficientNetV2-B3 tränad på 2 829 arter från Svampeatlas i Danmark. Licens CC BY-NC 4.0 – modellen får inte användas kommersiellt.</span></dd>
+      <dt>Beskriv svampen</dt><dd>Beskrivningarna i nyckeln kommer från Daniel Perssons öppna svampdatabas <a href="https://github.com/bolddp/fungi-machinelearning-dataset">fungi-machinelearning-dataset</a> (MIT-licens), som bygger på fälthandböckerna Svampar i skog och mark (Bo Nylén) och Svampar – en fälthandbok (Ryman och Holmåsen). För de arter i Lamell som databasen saknar finns enklare, egna beskrivningar.</dd>
+      <dt>Kartor</dt><dd>Kartbilderna kommer från <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, en fri världskarta som görs av frivilliga (© OpenStreetMap-bidragsgivare, licens ODbL). Med knappen uppe till höger på kartan kan du byta till flygbild (Esri), terräng (OpenTopoMap), stigar och cykel (CyclOSM) eller humanitär stil. Valet gäller alla kartor. Kartorna används för dina fynd och för artens utbredning.</dd>
+      <dt>Utbredning</dt><dd>Utbredningskartan på varje artsida visar fynd som rapporterats till <a href="https://www.gbif.org/">GBIF</a> (Global Biodiversity Information Facility), ett internationellt nätverk som samlar artfynd från museer, forskare och rapportsystem som Artportalen. Kartan centreras där telefonen senast visste att du var. Knappen GBIF på artsidan leder till artens sida där.</dd>
+      <dt>Integritet</dt><dd>Kartorna kräver internet. När du tittar på en karta hämtas kartbitar för det område kartan visar från den valda kartkällan och GBIF, så de ser vilket område det är. Dina fynd, foton och anteckningar skickas aldrig någonstans (utom till din egen Garmin-klocka om du använder Lamell för Garmin). Kartvisningen använder Leaflet (BSD-licens).</dd>
+      <dt>Garmin</dt><dd>Med klockappen Lamell för Garmin markerar du fynd på klockan, hittar tillbaka till dina platser och till startpunkten, och ser vilka arter som är i säsong. Fynden kommer hit när Lamell är öppen i telefonen, och klockan får dina platser och vanligaste arter. Allt går direkt mellan telefonen och klockan via Garmin Connect. <a href="https://github.com/jonsolberg/lamell#lamell-for-garmin">Läs mer</a></dd>
+      <dt>Licens</dt><dd>Källkoden är fri programvara under GNU General Public License v3. <a href="https://github.com/jonsolberg/lamell">Källkod på GitHub</a></dd>
+    </dl>
+    <div class="btns"><a class="btn primary" href="https://ko-fi.com/jonsolberg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>Support me</a><a class="btn" href="https://jonsolberg.se:8080/">jonsolberg.se</a></div>
+    <div class="btns"><button class="btn" onclick="showDisclaimer(true)">Visa ansvarsfriskrivningen</button></div>
+  
+  </div>
 </section>
 
 <!-- ======================= OM ======================= -->
-<section class="view" id="v-about">
-  <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Om Lamell</h1></div></div>
-  <div class="card">
-    <h3>Utseende</h3>
-    <div class="seg" id="theme-seg">
-      <button data-t="auto">Auto</button><button data-t="light">Ljust</button><button data-t="dark">Mörkt</button>
-    </div>
-    <p class="small muted" style="margin:6px 0 0">Auto följer telefonens inställning för mörkt läge.</p>
-  </div>
 
-  <div class="card small">
-        <p style="margin:0 0 8px">Version <span id="ver"></span>. Lamell är gratis, utan reklam och fungerar offline – bara kartorna behöver internet. Inget du fotar eller sparar lämnar telefonen.</p>
-    <p style="margin:0 0 8px"><b>Arterna:</b> 250 svenska svampar. Varje art länkar till Artfakta (SLU Artdatabanken) och GBIF för fler foton, fyndkartor och längre beskrivningar. Rödlistekategorierna följer Rödlistan 2025 från SLU Artdatabanken, och arterna är grupperade efter familj.</p>
-    <p style="margin:0 0 8px"><b>Foton:</b> Fotona kommer från Wikimedia Commons och har öppna licenser (CC0, CC BY eller CC BY-SA). Fotograf och licens står under varje bild.</p>
-    <p style="margin:0 0 8px"><b>Bildigenkänning:</b> <span id="model-info">Danish Fungi 2020-modellen (Picek m.fl., WACV 2022), EfficientNet-B3 tränad på 1 604 arter från Danmark. Licens CC BY-NC 4.0 – modellen får inte användas kommersiellt.</span></p>
-    <p style="margin:0 0 8px"><b>Beskriv svampen:</b> Beskrivningarna i nyckeln kommer från Daniel Perssons öppna svampdatabas <a href="https://github.com/bolddp/fungi-machinelearning-dataset">fungi-machinelearning-dataset</a> (MIT-licens), som bygger på fälthandböckerna Svampar i skog och mark (Bo Nylén) och Svampar – en fälthandbok (Ryman och Holmåsen). För de arter i Lamell som databasen saknar finns enklare, egna beskrivningar.</p>
-    <p style="margin:0 0 8px"><b>Kartor:</b> Kartbilderna kommer från <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, en fri världskarta som görs av frivilliga (© OpenStreetMap-bidragsgivare, licens ODbL). Med knappen uppe till höger på kartan kan du byta till flygbild (Esri), terräng (OpenTopoMap), stigar och cykel (CyclOSM) eller humanitär stil. Valet gäller alla kartor. Kartorna används för dina fynd och för artens utbredning.</p>
-    <p style="margin:0 0 8px"><b>Utbredning:</b> Utbredningskartan på varje artsida visar fynd som rapporterats till <a href="https://www.gbif.org/">GBIF</a> (Global Biodiversity Information Facility), ett internationellt nätverk som samlar artfynd från museer, forskare och rapportsystem som Artportalen. Kartan centreras där telefonen senast visste att du var. Knappen GBIF på artsidan leder till artens sida där.</p>
-    <p style="margin:0 0 8px"><b>Integritet:</b> Kartorna kräver internet. När du tittar på en karta hämtas kartbitar för det område kartan visar från den valda kartkällan och GBIF, så de ser vilket område det är. Dina fynd, foton och anteckningar skickas aldrig någonstans (utom till din egen Garmin-klocka om du använder Lamell för Garmin). Kartvisningen använder Leaflet (BSD-licens).</p>
-    <p style="margin:0 0 8px"><b>Garmin:</b> Med klockappen Lamell för Garmin markerar du fynd på klockan, hittar tillbaka till dina platser och till startpunkten, och ser vilka arter som är i säsong. Fynden kommer hit när Lamell är öppen i telefonen, och klockan får dina platser och vanligaste arter. Allt går direkt mellan telefonen och klockan via Garmin Connect. <a href="https://github.com/jonsolberg/lamell#lamell-for-garmin">Läs mer</a></p>
-    <p style="margin:0 0 8px"><b>Licens:</b> Källkoden är fri programvara under GNU General Public License v3. <a href="https://github.com/jonsolberg/lamell">Källkod på GitHub</a></p>
-    <div class="btns"><a class="btn primary" href="https://ko-fi.com/jonsolberg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>Support me</a><a class="btn" href="https://jonsolberg.se:8080/">jonsolberg.se</a></div>
-    <div class="btns"><button class="btn" onclick="showDisclaimer(true)">Visa ansvarsfriskrivningen</button></div>
-  </div>
-
-</section>
 
 <section class="view" id="v-home">
   <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Hitta hem</h1></div></div>
@@ -325,7 +339,7 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
       <div><div class="hdist" id="h-dist">–</div><div class="muted" id="h-dir"></div></div>
     </div>
     <div class="muted small" id="h-info"></div>
-    <div class="map" id="h-map" style="height:300px"></div>
+    <div class="map" id="h-map"></div>
     <div class="btns wide"><button class="btn" style="padding:11px 8px;white-space:nowrap" onclick="setHomePoint('start')">Ny start här</button><button class="btn" style="padding:11px 8px;white-space:nowrap" onclick="setHomePoint('home')">Spara som hem</button></div>
     <p class="muted small" style="margin-top:12px">Start sparas automatiskt där du öppnar Hitta hem första gången under dagen, till exempel vid bilen. Hem är en plats du sparar själv och som finns kvar. Pilen följer telefonens kompass; håll telefonen plant. Avståndet är fågelvägen.</p>
   </div>
@@ -395,8 +409,8 @@ details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14
   <button data-v="identify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Identifiera</button>
   <button data-v="finds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Fynd</button>
   <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Hitta hem</button>
-  <button data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H5zM19 4h-4a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h5z"/></svg>Böcker</button>
-  <button data-v="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Om</button>
+  <button data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mer</button>
+
 </nav>
 
 <script>
@@ -521,6 +535,7 @@ function renderSpecies(){
 // Navigation (tabs + sheets, with Android back button support)
 const stack = [];
 function showView(v){
+  if (fullMap) setFull(null);
   document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on", e.id==="v-"+v));
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.v===v));
   while (stack.length) closeTop();
@@ -530,9 +545,10 @@ function showView(v){
   if (v === "home") openHome(); else Android.track && Android.track(false);
 }
 function openSheet(id){ const el=$(id); if (stack[stack.length-1]!==id){ const i = stack.indexOf(id); if (i >= 0) stack.splice(i, 1); stack.push(id); } el.style.zIndex = 30 + stack.length; el.classList.add("on"); el.scrollTop=0; }
-function closeTop(){ const id=stack.pop(); if (id) $(id).classList.remove("on"); if (id==="s-pick" && pickCb) pickCb=null; }
+function closeTop(){ if (fullMap) setFull(null); const id=stack.pop(); if (id) $(id).classList.remove("on"); if (id==="s-pick" && pickCb) pickCb=null; }
 function back(){ closeTop(); }
 window.onBack = function(){
+  if (fullMap){ setFull(null); return true; }
   if ($("m-disclaimer").classList.contains("on")) return true;
   if ($("m-ask").classList.contains("on")){ $("m-ask").classList.remove("on"); return true; }
   if (stack.length){ closeTop(); return true; }
@@ -557,24 +573,26 @@ function openSpecies(id){
   if (RED_LISTED.has(s.r)) warn += `<div class="warnbox info"><b>Rödlistad: ${RED[s.r]} (${s.r})</b>Arten är hotad eller missgynnad i Sverige. Låt den stå och rapportera gärna fyndet till Artportalen.</div>`;
   $("sd-body").innerHTML = `
     ${PHOTOS[s.id] ? `<div class="hero"><img src="photos/${s.id}.webp" alt="${esc(s.sv)}"><div class="credit">${credit(s.id)}</div></div>` : ""}
-    <h1>${esc(s.sv)}</h1>
-    <div class="l muted" style="font-style:italic;margin-bottom:8px">${esc(s.la)}</div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${badge(s.e)} ${stars(s.s)} <span class="badge" style="background:var(--card2);color:var(--muted)">Rödlistan 2025: ${RED[s.r]||s.r}</span> <span class="badge" style="background:var(--card2);color:var(--muted)">Familj: ${s.f}</span></div>
+    <h1 style="margin-top:6px">${esc(s.sv)}</h1>
+    <div class="l muted" style="font-style:italic">${esc(s.la)}</div>
+    <div class="headrow">${badge(s.e)} ${stars(s.s)}</div>
     ${warn}
-    ${RECOG && !RECOG.has(s.id) ? `<div class="warnbox info"><b>Okänd för bildigenkänningen</b>Bildmodellen är tränad på danska fynd och känner inte till den här arten, så den föreslås aldrig när du fotar. Bestäm den med beskrivningen och förväxlingsarterna.</div>` : ""}
+    ${RECOG && !RECOG.has(s.id) ? `<div class="warnbox info"><b>Okänd för bildigenkänningen</b>Bildmodellen känner inte till den här arten, så den föreslås aldrig när du fotar. Bestäm den med beskrivningen och förväxlingsarterna.</div>` : ""}
+    <dl class="facts">
+      <dt>Säsong</dt><dd><div class="months">${months}</div></dd>
+      <dt>Familj</dt><dd>${esc(s.f)}${s.g && s.g !== s.f ? ` <span class="muted">· ${esc(s.g)}</span>` : ""}</dd>
+      <dt>Rödlistan</dt><dd>${RED[s.r]||s.r}</dd>
+    </dl>
     <div class="card"><h3>Kännetecken</h3><div>${esc(s.k)}</div></div>
-    <div class="card"><h3>Växtplats och säsong</h3><div>${esc(s.h)}</div><div class="months">${months}</div></div>
-    ${GBIF[s.id] ? `<div class="card"><h3>Utbredning</h3><div class="small muted">Fynd som rapporterats till GBIF, med kartan centrerad där du är. Kräver internet.</div><div class="map tall" id="sd-map"></div><div class="maphint">${MAP_HINT}</div></div>` : ""}
-    <div class="card"><h3>Att tänka på</h3><div>${esc(s.n)}</div></div>
-    ${looks.length ? `<div class="card"><h3>Förväxlingsrisk</h3><div class="list" style="margin-top:6px">${looks.map(x=>`
+    ${looks.length ? `<div class="card"><h3>Förväxlingsrisk</h3><div class="list">${looks.map(x=>`
       <button class="item" onclick="openSpecies(${x.id})">${pic(x)}<span class="t"><div class="n">${esc(x.sv)}</div><div class="l">${esc(x.la)}</div></span>${badge(x.e)}</button>`).join("")}</div></div>` : ""}
+    <div class="card"><h3>Att tänka på</h3><div>${esc(s.n)}</div></div>
+    <div class="card"><h3>Växtplats</h3><div>${esc(s.h)}</div></div>
+    ${GBIF[s.id] ? `<div class="card"><h3>Utbredning</h3><div class="small muted">Fynd som rapporterats till GBIF. Kräver internet.</div><div class="map tall" id="sd-map"></div><div class="maphint">${MAP_HINT}</div></div>` : ""}
     ${myFinds.length ? `<div class="card"><h3>Dina fynd (${myFinds.length})</h3><div class="thumbs">${myFinds.filter(f=>f.photos&&f.photos.length).map(f=>`<img src="/photos/${f.photos[0]}_t.jpg" onclick="editFind('${f.id}')" alt="">`).join("")}</div>
       <div class="small muted" style="margin-top:6px">${myFinds.map(f=>esc(fmtDate(f.date))+(f.place?" – "+esc(f.place):"")).slice(0,5).join("<br>")}</div></div>` : ""}
     <div class="btns wide"><button class="btn primary" onclick="newFind(${s.id})">Spara fynd av ${esc(s.sv.toLowerCase())}</button></div>
-    <div class="btns wide">
-      <a class="btn" href="https://artfakta.se/taxa/${s.id}">Artfakta ↗</a>
-      ${GBIF[s.id] ? `<a class="btn" href="https://www.gbif.org/species/${GBIF[s.id]}">GBIF ↗</a>` : ""}
-    </div>
+    <div class="extlinks"><a href="https://artfakta.se/taxa/${s.id}">Artfakta ↗</a>${GBIF[s.id] ? `<a href="https://www.gbif.org/species/${GBIF[s.id]}">GBIF ↗</a>` : ""}</div>
     <p class="small muted">Fler foton, fyndkartor och längre beskrivningar finns på Artfakta${GBIF[s.id]?" och GBIF":""}.${PHOTOS[s.id]?"":" Det finns inget öppet licensierat foto av arten än."}</p>`;
   openSheet("s-species");
   if (GBIF[s.id]) speciesMap(GBIF[s.id]);
@@ -622,7 +640,14 @@ function combined(){
     const cur = acc.get(key) || {p:0, sp:r.sp, name:r.name};
     cur.p += p / n; acc.set(key, cur);
   }
-  return [...acc.values()].sort((a,b)=>b.p-a.p).slice(0,6);
+  // Season as a mild prior (the FungiVision paper gains about 3 points from date and place):
+  // species out of season now count less, then the total is scaled back to what the model gave.
+  const vals = [...acc.values()], before = vals.reduce((t,x)=>t+x.p, 0);
+  const m = new Date().getMonth()+1;
+  for (const x of vals) if (x.sp && x.sp.m) x.p *= inSeason(x.sp, m) ? 1 : (inSeason(x.sp, m%12+1) || inSeason(x.sp, (m+10)%12+1)) ? 0.7 : 0.4;
+  const after = vals.reduce((t,x)=>t+x.p, 0);
+  if (after > 0) for (const x of vals) x.p *= before / after;
+  return vals.sort((a,b)=>b.p-a.p).slice(0,6);
 }
 
 function renderIdentify(loading){
@@ -653,7 +678,7 @@ function renderIdentify(loading){
       return `<button class="pred" ${click}>${x.sp?pic(x.sp):`<span class="dot" style="background:var(--card2)"></span>`}
         <span style="flex:1;min-width:0"><div class="n" style="font-weight:600">${name}</div><div class="small muted">${sub}</div><div class="bar"><i style="width:${Math.max(2,pct)}%"></i></div></span>
         <span class="pct">${pct < 1 ? "<1" : pct} %</span></button>`;
-    }).join("")}<p class="small muted" style="margin:8px 0 0">Procenten visar hur säker modellen är – inte hur säker artbestämningen är. Modellen känner bara till arter som finns i Danmark och kan aldrig svara ”ingen svamp”.</p></div>`;
+    }).join("")}<p class="small muted" style="margin:8px 0 0">Procenten visar hur säker modellen är – inte hur säker artbestämningen är. Arter som inte är i säsong nu väger lite lägre. Modellen känner bara till arter som finns i Danmark och kan aldrig svara ”ingen svamp”.</p></div>`;
   }
   area.innerHTML = `
     <div class="card" style="padding:10px"><div class="thumbs" style="margin:0">${imgs}</div>
@@ -746,7 +771,7 @@ function renderFinds(){
   $("f-list").innerHTML = list.map(f=>{
     const s = BY_ID.get(f.sp);
     return `<div class="item find" role="button" tabindex="0" onclick="editFind('${f.id}')">
-      ${f.photos&&f.photos.length?`<img src="/photos/${f.photos[0]}_t.jpg" alt="">`:`<span class="ph dot ${s?"e-"+s.e:""}" style="width:64px;height:64px">${s?ICON[s.e]:""}</span>`}
+      ${f.photos&&f.photos.length?`<img src="/photos/${f.photos[0]}_t.jpg" alt="">`:`<span class="ph dot ${s?"e-"+s.e:""}">${s?ICON[s.e]:""}</span>`}
       <span class="t"><div class="n">${esc(findName(f))}</div>
         <div class="small muted">${esc(fmtDate(f.date))}${f.place?" · "+esc(f.place):""}</div>
         <div class="small muted">${f.lat!=null?"📍 "+esc(fmtPos(f)):"Ingen position"}${f.count?` · ${esc(f.count)}`:""}</div></span>
@@ -1551,6 +1576,7 @@ function makeMap(el, opts){
   m.attributionControl.setPrefix("");
   baseControl(m);
   locateControl(m);
+  fullControl(m, el);
   maps[el] = m; return m;
 }
 function marker(f){
@@ -1630,6 +1656,37 @@ function baseControl(m){
     return d;
   }});
   new C().addTo(m);
+}
+
+// Full screen on every map: the map fills the screen and pans with one finger; back or the button closes it.
+const FULL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const SHRINK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+let fullMap = null;
+function fullControl(m, el){
+  const C = L.Control.extend({options:{position:"topleft"}, onAdd(){
+    const d = L.DomUtil.create("div", "leaflet-bar");
+    const a = L.DomUtil.create("a", "locbtn fullbtn", d);
+    a.href = "#"; a.title = "Helskärm"; a.setAttribute("role", "button"); a.innerHTML = FULL_ICON;
+    L.DomEvent.disableClickPropagation(d);
+    L.DomEvent.on(a, "click", e => { L.DomEvent.preventDefault(e); setFull(fullMap === m ? null : m); });
+    m._fullBtn = a; m._dragDefault = m.dragging.enabled();
+    return d;
+  }});
+  new C().addTo(m);
+}
+function setFull(m){
+  if (fullMap && fullMap !== m){
+    const o = fullMap; fullMap = null;
+    o.getContainer().classList.remove("full"); o._fullBtn.innerHTML = FULL_ICON; o._fullBtn.title = "Helskärm";
+    if (!o._dragDefault) o.dragging.disable();
+    setTimeout(() => o.invalidateSize(), 50);
+  }
+  document.body.classList.toggle("mapfull", !!m);
+  if (!m) return;
+  fullMap = m;
+  m.getContainer().classList.add("full"); m._fullBtn.innerHTML = SHRINK_ICON; m._fullBtn.title = "Stäng helskärm";
+  m.dragging.enable();
+  setTimeout(() => m.invalidateSize(), 50);
 }
 
 // ---------------------------------------------------------------------------
@@ -1787,10 +1844,12 @@ async function init(){
     try { LABELS = await (await fetch("model/labels.json")).json(); } catch(e){ LABELS = null; }
     if (LABELS){ RECOG = new Set(); LABELS.forEach((l,i)=>{ const r = speciesForLabel(i); if (r.sp) RECOG.add(r.sp.id); }); }
     try { const meta = await (await fetch("model/meta.json")).json();
-      $("model-info").textContent = `Danish Fungi 2020-modellen (Picek m.fl., WACV 2022), EfficientNet-B3 tränad på ${meta.classes.toLocaleString("sv")} arter från Danmark` +
+      $("model-info").textContent = (/FungiTastic/.test(meta.dataset||"") ? `FungiTastic-modellen (Picek m.fl., 2024), ${meta.arch||"EfficientNetV2-B3"} tränad på ${meta.classes.toLocaleString("sv")} arter från Svampeatlas i Danmark, med fynd fram till 2023`
+        : `Danish Fungi 2020-modellen (Picek m.fl., WACV 2022), EfficientNet-B3 tränad på ${meta.classes.toLocaleString("sv")} arter från Danmark`) +
         (meta.check?`, kontrollerad mot ${meta.check.photos} foton (rätt art bland de fem första förslagen i ${meta.check.top5} fall)`:"") + ". Licens CC BY-NC 4.0 – modellen får inte användas kommersiellt."; } catch(e){}
   }
   $("sp-total").textContent = "";
+  document.querySelectorAll(".nsp").forEach(e=>e.textContent = SPECIES.length);
   renderFilters(); renderSpecies();
   loadFinds(); renderFinds(); cleanPhotos(); watchSync([]);
 

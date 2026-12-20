@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # Builds the offline image recognition model for Lamell.
 #
-# Downloads the Danish Fungi 2020 classifier (EfficientNet-B3, 1604 species,
-# BVRA/tf_efficientnet_b3.in1k_ft_df20_384 on Hugging Face, CC BY-NC 4.0),
+# Downloads the FungiTastic classifier (EfficientNetV2-B3, 2829 species from the
+# Atlas of Danish Fungi up to 2023, BVRA/tf_efficientnetv2_b3.in1k_ft_fungitastic_384
+# on Hugging Face, CC BY-NC 4.0; Picek et al. 2024),
 # exports it to ONNX for ONNX Runtime on Android, writes the class labels and
 # checks the result on a handful of photos from Wikimedia Commons, so a wrong
 # label order or wrong preprocessing fails the build instead of shipping.
@@ -33,8 +34,8 @@ import timm
 import torch
 from PIL import Image
 
-HF_MODEL = "BVRA/tf_efficientnet_b3.in1k_ft_df20_384"
-METADATA = "http://ptak.felk.cvut.cz/plants/DanishFungiDataset/DF20-metadata.zip"
+HF_MODEL = "BVRA/tf_efficientnetv2_b3.in1k_ft_fungitastic_384"
+METADATA = "https://cmp.felk.cvut.cz/datagrid/FungiTastic/shared/download/metadata.zip"
 OUT = os.path.join(os.path.dirname(__file__), "..", "app", "src", "main", "assets", "model")
 UA = {"User-Agent": "Lamell-build/1.0 (https://github.com/jonsolberg/lamell)"}
 
@@ -51,30 +52,51 @@ def get(url, timeout=120):
         return r.read()
 
 
-def labels_from_metadata():
-    data = get(METADATA, timeout=600)
-    frames = []
+SKIP = ("mini", "few", "openset", "open-set", "open_set", "__macosx")
+
+
+def labels_from_metadata(n_out):
+    """Class id -> species, from the closed-set metadata CSVs (not Mini, Few-shot or Open-set)."""
+    data = get(METADATA, timeout=900)
+    files = {}
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         print("metadata files:", z.namelist())
         for name in z.namelist():
             base = name.rsplit("/", 1)[-1]
-            if name.lower().endswith(".csv") and not base.startswith("._") and "__MACOSX" not in name:
-                frames.append(pd.read_csv(z.open(name), low_memory=False))
-                print("metadata:", name, len(frames[-1]), "rows")
-    df = pd.concat(frames, ignore_index=True)
-    print("columns:", list(df.columns))
-    col = "species" if "species" in df.columns else "scientificName"
-    pairs = df[["class_id", col]].dropna().drop_duplicates()
-    pairs = pairs[pairs["class_id"] >= 0]
-    mapping = {}
-    for cid, sp in pairs.itertuples(index=False):
-        mapping.setdefault(int(cid), str(sp).strip())
-    n = max(mapping) + 1
-    missing = [i for i in range(n) if i not in mapping]
-    print(f"class ids: {len(mapping)} named, max {n - 1}, missing {missing[:20]}")
-    dup = pairs.groupby("class_id")[col].nunique()
-    print("ids with several names:", int((dup > 1).sum()))
-    return [mapping.get(i, f"class {i}") for i in range(n)]
+            if not name.lower().endswith(".csv") or base.startswith("._"):
+                continue
+            try:
+                df = pd.read_csv(z.open(name), low_memory=False)
+            except Exception as e:
+                print("  skip", name, e); continue
+            idc = "class_id" if "class_id" in df.columns else "category_id" if "category_id" in df.columns else None
+            if idc is None:
+                print("  no class id column in", name, list(df.columns)[:30]); continue
+            df = df.rename(columns={idc: "class_id"})
+            files[name] = df
+            print(f"  {name}: {len(df)} rows, max class_id {df['class_id'].max()}")
+
+    def mapping_of(frames):
+        df = pd.concat(frames, ignore_index=True)
+        col = "species" if "species" in df.columns else "scientificName"
+        pairs = df[["class_id", col]].dropna().drop_duplicates()
+        pairs = pairs[pairs["class_id"] >= 0]
+        m = {}
+        for cid, sp in pairs.itertuples(index=False):
+            m.setdefault(int(cid), str(sp).strip())
+        return m
+
+    closed = [n for n in files if not any(k in n.lower() for k in SKIP)]
+    candidates = [("closed set", [files[n] for n in closed])] + [(n, [files[n]]) for n in closed] + [(n, [files[n]]) for n in files]
+    for what, frames in candidates:
+        if not frames:
+            continue
+        m = mapping_of(frames)
+        if m and max(m) + 1 == n_out:
+            missing = [i for i in range(n_out) if i not in m]
+            print(f"labels from {what}: {len(m)} named of {n_out}, missing {missing[:20]}")
+            return [m.get(i, f"class {i}") for i in range(n_out)]
+    sys.exit(f"No metadata file has {n_out} classes")
 
 
 def commons_images(species, n=3):
@@ -121,12 +143,10 @@ def preprocess(img, meta):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    labels = labels_from_metadata()
-    print("labels:", len(labels))
-
     model = timm.create_model("hf-hub:" + HF_MODEL, pretrained=True).eval()
     n_out = model.get_classifier().out_features
-    assert n_out == len(labels), f"model has {n_out} classes, metadata {len(labels)}"
+    labels = labels_from_metadata(n_out)
+    print("labels:", len(labels))
 
     cfg = timm.data.resolve_data_config({}, model=model)
     size = int(cfg["input_size"][-1])
@@ -179,7 +199,7 @@ def main():
         sys.exit("Photo check failed: label order or preprocessing is probably wrong")
 
     best.update({"model": HF_MODEL, "classes": len(labels), "input": "image",
-                 "license": "CC BY-NC 4.0", "dataset": "Danish Fungi 2020 (Picek et al., WACV 2022)"})
+                 "license": "CC BY-NC 4.0", "dataset": "FungiTastic (Picek et al., 2024)", "arch": "EfficientNetV2-B3"})
     with open(os.path.join(OUT, "labels.json"), "w") as f:
         json.dump(labels, f, ensure_ascii=False)
     with open(os.path.join(OUT, "meta.json"), "w") as f:
