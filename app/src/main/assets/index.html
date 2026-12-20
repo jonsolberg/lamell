@@ -197,10 +197,10 @@ button.choice{align-items:center}
 #k-next{flex:none;padding:10px 16px}
 #k-nav:empty{display:none}
 .miss{font-size:12px;color:var(--muted);margin-top:1px}
-.kstick{position:sticky;top:57px;z-index:4;background:var(--bg);padding:6px 16px 6px;border-bottom:1px solid var(--line)}
+.kstick{position:sticky;top:57px;z-index:4;background:var(--bg);padding:6px 16px 4px}
 .kfig{display:flex;justify-content:center;background:linear-gradient(#eef1e6,#f8f4ea);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .dark .kfig{background:linear-gradient(#2a3a2e,#232a24)}
-.kfig svg{width:100%;max-width:200px;height:104px;display:block}
+.kfig svg{width:100%;max-width:240px;height:150px;display:block}
 .kcap{font-size:12.5px;color:var(--muted);text-align:center;margin:3px 0 0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kcap:empty{display:none}
 .ksteps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ksteps::-webkit-scrollbar{display:none}
@@ -257,7 +257,7 @@ body.mapfull{overflow:hidden}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 @media (max-height:800px){
-  .kfig svg{height:78px}
+  .kfig svg{height:122px}
   .ksec .kchips{gap:4px}.ksec .kchips .chip{padding:5px 10px;font-size:13.5px}
   .kq{margin-top:6px}
   .ksec .sfig{display:none}
@@ -1587,7 +1587,7 @@ function renderKey(){
   const thumb = x => x.sp ? pic(x.sp) : `<span class="dot e-${x.e.ed||"O"}">${ICON[x.e.ed||"O"]}</span>`;
   const open = x => x.sp ? `openSpecies(${x.sp.id})` : `openTrait(${TRAITS.indexOf(x.e)})`;
   $("k-foot").style.display = isRes ? "none" : "";
-  if (!r || isRes) { $("k-top").innerHTML = ""; $("k-top").disabled = true; }
+  if (!r || isRes || r.rows[0].p < 0.01) { $("k-top").innerHTML = isRes ? "" : `<span class="kbt"><small>Förslag</small><span class="small muted">visas när du har svarat</span></span>`; $("k-top").disabled = true; }
   else {
     const t0 = r.rows[0];
     $("k-top").disabled = false;
