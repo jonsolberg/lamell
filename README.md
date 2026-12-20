@@ -21,7 +21,7 @@ A field guide to Swedish mushrooms that works offline: 264 species with edibilit
 - **Species (Arter):** 264 Swedish mushrooms, 136 of them edible, with photos, edibility, look-alikes, season, red-list status and a GBIF distribution map. Search, filter and sort; every species links to Artfakta and GBIF.
 - **Identify (Identifiera):** photo recognition on the phone (2,829 species) – add several photos and Lamell combines them; species out of season weigh a little less.
 - **Describe the mushroom (Beskriv svampen):** a step-by-step key (shape, habitat, cap, underside, stem …) with a picture of the mushroom drawn from your answers. Works on its own or together with the photos, and covers about 860 species.
-- **Finds (Fynd):** save your finds with GPS, photos and notes, see them on a map (map, aerial photo or terrain, full screen), find your way back to the start or home, share a place as a map link or export everything as GPX or CSV.
+- **Finds (Fynd):** save your finds with GPS, photos and notes, see them on a map (map, aerial photo or terrain, full screen), find your way back to the start or home, share a find with photo and map link, or export everything as GPX or CSV.
 - **Help (Hjälp):** what to do on suspected poisoning, with 112, the Poisons Information Centre and 1177.
 - **Books (Böcker):** Swedish field guides, sources and societies.
 - No account, no ads, no tracking. Everything stays on your phone (and your own Garmin watch); only maps and the optional update check go online.
