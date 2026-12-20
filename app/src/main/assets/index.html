@@ -91,6 +91,10 @@ button.item::after,.item.find::after,.list2 a::after{content:"";flex:none;width:
 .btn svg{width:20px;height:20px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .btns.wide .btn{flex:1}
+.btns.grid{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.btns.grid .btn{padding:10px 8px;white-space:nowrap;min-width:0}
+.btn.danger{border-color:var(--red)}
+.linkbtn{display:block;background:none;border:0;padding:8px 0 0;font-size:14px;font-weight:600;color:var(--red)}
 .warnbox{border-radius:12px;padding:12px 14px;margin:12px 0;font-size:15px;line-height:1.45}
 .warnbox.dead{background:var(--dead-bg);color:var(--dead)}
 .warnbox.warn{background:var(--warn-bg);color:var(--warn)}
@@ -852,7 +856,7 @@ function renderFindEditor(){
   $("fe-body").innerHTML = `
     ${f.photos.length?`<img class="photo" src="/photos/${f.photos[0]}.jpg" alt="">`:""}
     <div class="thumbs">${f.photos.map((p,i)=>`<img src="/photos/${p}_t.jpg" onclick="photoMenu(${i})" alt="">`).join("")}</div>
-    <div class="btns"><button class="btn" onclick="addFindPhoto(true)">+ Foto</button><button class="btn" onclick="addFindPhoto(false)">+ Bild</button></div>
+    <div class="btns grid"><button class="btn" onclick="addFindPhoto(true)">Ta foto</button><button class="btn" onclick="addFindPhoto(false)">Välj bild</button></div>
 
     <label class="f">Art</label>
     <button class="item" onclick="pickSpecies()">${s?`<span class="dot e-${s.e}">${ICON[s.e]}</span><span class="t"><div class="n">${esc(s.sv)}</div><div class="l">${esc(s.la)}</div></span>${badge(s.e)}`
@@ -864,7 +868,7 @@ function renderFindEditor(){
     <label class="f">Position</label>
     <div class="card" style="margin:0">
       <div id="fe-pos">${f.lat!=null?`<b>${esc(fmtPos(f))}</b><div class="map small" id="fe-map"></div><div class="maphint">${MAP_HINT}</div>`:'<span class="muted">Ingen position sparad</span>'}</div>
-      <div class="btns"><button class="btn" onclick="getPosition()">📍 Hämta position</button>${f.lat!=null?`<button class="btn" onclick="openMap()">Visa på karta</button><button class="btn" onclick="sharePlace()">Dela plats</button><button class="btn danger" onclick="clearPos()">Ta bort</button>`:""}</div>
+      <div class="btns grid"><button class="btn" onclick="getPosition()">${f.lat!=null?"Uppdatera position":"Hämta position"}</button>${f.lat!=null?`<button class="btn" onclick="openMap()">Öppna i kartapp</button>`:""}</div>${f.lat!=null?`<button class="linkbtn" onclick="clearPos()">Ta bort positionen</button>`:""}
     </div>
 
     <label class="f">Platsnamn</label><input id="fe-place" placeholder="Till exempel Delsjöområdet, vid bäcken" value="${esc(f.place)}">
@@ -872,7 +876,7 @@ function renderFindEditor(){
     <label class="f">Anteckningar</label><textarea id="fe-note" placeholder="Träd i närheten, lukt, smak, sporfärg …">${esc(f.note)}</textarea>
 
     <div class="btns wide" style="margin-top:16px"><button class="btn primary" onclick="saveFind()">Spara</button></div>
-    ${f.isNew?"":`<div class="btns wide">${f.lat!=null?`<button class="btn" onclick="sharePlace()">Dela plats</button>`:""}<button class="btn" onclick="shareFind()">Dela fynd</button><button class="btn danger" onclick="deleteFind()">Ta bort</button></div>`}`;
+    ${f.isNew?"":`<div class="btns grid">${f.lat!=null?`<button class="btn" onclick="sharePlace()">Dela plats</button>`:""}<button class="btn" onclick="shareFind()">Dela fynd</button><button class="btn danger" onclick="deleteFind()">Ta bort</button></div>`}`;
   if (f.lat!=null) findMap(f);
 }
 function readEditor(){
@@ -1631,6 +1635,10 @@ function makeMap(el, opts){
   baseControl(m);
   locateControl(m);
   fullControl(m, el);
+  // Leaflet only measures the map when it is created; if the box gets its size later (the page
+  // is still laying out, the map is taller now, full screen), parts of the map stay grey.
+  if (window.ResizeObserver){ m._ro = new ResizeObserver(() => m.invalidateSize()); m._ro.observe($(el)); }
+  m.on("unload", () => m._ro && m._ro.disconnect());
   maps[el] = m; return m;
 }
 function marker(f){
@@ -1648,8 +1656,10 @@ function overviewMap(list){
   $("f-hint").textContent = MAP_HINT;
   const group = L.featureGroup(pts.map(f => marker(f).bindPopup(
     `<b>${esc(findName(f))}</b><br>${esc(fmtDate(f.date))}${f.place?"<br>"+esc(f.place):""}<br><button onclick="editFind('${f.id}')">Öppna fyndet</button> <button onclick="sharePlace('${f.id}')">Dela plats</button>`))).addTo(m);
-  if (pts.length === 1) m.setView([pts[0].lat, pts[0].lon], 14);
-  else m.fitBounds(group.getBounds(), {padding:[24,24], maxZoom:15});
+  const fit = () => { if (pts.length === 1) m.setView([pts[0].lat, pts[0].lon], 14);
+    else m.fitBounds(group.getBounds(), {padding:[24,24], maxZoom:15}); };
+  fit();
+  setTimeout(() => { m.invalidateSize(); fit(); }, 150);
   const used = new Set(pts.map(f=>{ const s=BY_ID.get(f.sp); return s?s.e:"x"; }));
   $("f-legend").innerHTML = [["M","Matsvamp"],["O","Oätlig"],["G","Giftig"],["D","Dödligt giftig"],["x","Okänd art"]]
     .filter(([k])=>used.has(k)).map(([k,v])=>`<span><i style="background:${E_COLOR[k]}"></i>${v}</span>`).join("") +
