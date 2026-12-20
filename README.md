@@ -1,6 +1,6 @@
 # Lamell
 
-A field guide to Swedish mushrooms that works offline: 267 species with edibility, look-alikes, season and GBIF distribution maps, on-device image recognition, and a private log of your finds with GPS positions on an OpenStreetMap map. Only the maps need internet. The app is in Swedish, with a companion app for Garmin watches.
+A field guide to Swedish mushrooms that works offline: 264 species with edibility, look-alikes, season and GBIF distribution maps, on-device image recognition, and a private log of your finds with GPS positions on an OpenStreetMap map. Only the maps need internet. The app is in Swedish, with a companion app for Garmin watches.
 
 > **Lamell is an aid, not a guarantee.** Image recognition and descriptions can be wrong, and several deadly mushrooms look like edible ones. Never eat a mushroom you have not identified with certainty yourself. Suspected poisoning in Sweden: call 112 and ask for Giftinformation (non-urgent: 010-456 67 00).
 
@@ -18,7 +18,7 @@ A field guide to Swedish mushrooms that works offline: 267 species with edibilit
   <img src="docs/screenshot-dark.png" width="200" alt="Lamell in dark mode, death cap page">
 </p>
 
-- **Species (Arter):** 267 Swedish mushrooms, 139 of them edible, with photos, edibility, look-alikes, season, red-list status and a GBIF distribution map. Search, filter and sort; every species links to Artfakta and GBIF.
+- **Species (Arter):** 264 Swedish mushrooms, 136 of them edible, with photos, edibility, look-alikes, season, red-list status and a GBIF distribution map. Search, filter and sort; every species links to Artfakta and GBIF.
 - **Identify (Identifiera):** photo recognition on the phone (2,829 species) – add several photos and Lamell combines them; species out of season weigh a little less.
 - **Describe the mushroom (Beskriv svampen):** a step-by-step key (shape, habitat, cap, underside, stem …) with a picture of the mushroom drawn from your answers. Works on its own or together with the photos, and covers about 860 species.
 - **Finds (Fynd):** save your finds with GPS, photos and notes, see them on a map (map, aerial photo or terrain, full screen), find your way back to the start or home, share a place as a map link or export everything as GPX or CSV.
