@@ -115,6 +115,7 @@ button.item::after,.item.find::after,.list2 a::after{content:"";flex:none;width:
 .thumbs img{width:76px;height:76px;object-fit:cover;border-radius:10px;flex:none}
 .pred{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}
 .pred:first-of-type{border-top:0}
+.pctl{font-size:13px;font-weight:700;color:var(--muted);margin-top:3px}
 .list .pred{padding:10px 14px;color:inherit;font:inherit}
 .list .pred:not(.nolink)::after{content:"";flex:none;width:8px;height:8px;margin:0 2px 0 2px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg);opacity:.7}
 .list .pred .pct{width:auto;min-width:44px}
@@ -756,12 +757,7 @@ function renderIdentify(loading){
     if (top && top.p < 0.5) notes += `<div class="warnbox info"><b>Osäker bedömning</b>Ingen art sticker ut. Prova fler bilder av hatten, undersidan och foten, eller bestäm arten med artlistan.</div>`;
     res = notes + `<div class="card"><h3>Förslag</h3><div class="list">${c.map(x=>{
       const pct = Math.round(x.p*100);
-      const name = x.sp ? esc(x.sp.sv) : `<i>${esc(x.name)}</i>`;
-      const sub = x.sp ? `<i>${esc(x.sp.la)}</i>` : "Finns inte i Lamells artlista";
-      const click = x.sp ? `onclick="openSpecies(${x.sp.id})"` : `onclick="openName('${esc(x.name).replace(/'/g,"\\'")}')"`;
-      return `<button class="pred" ${click}>${x.sp?pic(x.sp):`<span class="dot" style="background:var(--card2)"></span>`}
-        <span style="flex:1;min-width:0"><div class="n" style="font-weight:600">${name}</div><div class="small muted">${sub}</div><div class="bar"><i style="width:${Math.max(2,pct)}%"></i></div></span>
-        <span class="pct">${pct < 1 ? "<1" : pct} %</span></button>`;
+      return suggRow({sp:x.sp, name:x.name, la:x.name, pct, click: x.sp ? `openSpecies(${x.sp.id})` : `openName('${esc(x.name).replace(/'/g,"\\'")}')`});
     }).join("")}</div><p class="small muted" style="margin:8px 2px 0">Procenten visar hur säker bildmodellen är, inte att arten är rätt. Arter utanför säsong väger lite lägre.</p></div>`;
   }
   area.innerHTML = `
@@ -771,15 +767,21 @@ function renderIdentify(loading){
     ${combinedCard()}
     <div class="btns grid" style="margin-top:18px"><button class="btn" onclick="openKey()">${Object.values(keyAns).some(isSet) ? "Ändra beskrivning" : "Beskriv också"}</button><button class="btn primary" onclick="findFromSession()">Spara som fynd</button></div>`;
 }
+/** A suggestion row, laid out like a row in the species list, with the percentage under the label. */
+function suggRow({sp, name, la, ed, pct, click, extra}){
+  const p = `${pct < 1 ? "<1" : pct} %`;
+  const img = sp ? pic(sp) : `<span class="dot e-${ed||"O"}">${ICON[ed||"O"]}</span>`;
+  return `<button class="item" onclick="${click}">${img}
+      <span class="t"><div class="n">${esc(sp ? sp.sv : name)}</div><div class="l">${esc(sp ? sp.la : [la && la !== name ? la : "", "utanför artlistan"].filter(Boolean).join(" · "))}</div>${extra||""}</span>
+      <span style="text-align:right">${sp ? badge(sp.e) : ed ? badge(ed) : ""}<div class="pctl">${p}</div></span>
+    </button>`;
+}
 /** On the photo results: the ranking from photos and description together, once there is a description. */
 function combinedCard(){
   if (!TRAITS || !Object.values(keyAns).some(isSet)) return "";
   const r = rankKey(); if (!r || !r.photo) return "";
-  return `<div class="card"><h3>Bild och beskrivning tillsammans</h3><div class="list">${r.rows.slice(0,3).map(x=>{
-    const pct = Math.round(x.p*100), nm = x.sp ? x.sp.sv : (x.e.sv || x.e.n);
-    return `<button class="pred" onclick="${x.sp ? `openSpecies(${x.sp.id})` : `openTrait(${TRAITS.indexOf(x.e)})`}">${x.sp ? pic(x.sp) : `<span class="dot e-${x.e.ed||"O"}">${ICON[x.e.ed||"O"]}</span>`}
-      <span style="flex:1;min-width:0"><div class="n" style="font-weight:600">${esc(nm)}</div><div class="small muted"><i>${esc(x.sp ? x.sp.la : x.e.n)}</i></div><div class="bar"><i style="width:${Math.max(2,pct)}%"></i></div></span>
-      <span class="pct">${pct < 1 ? "<1" : pct} %</span></button>`; }).join("")}</div>
+  return `<div class="card"><h3>Bild och beskrivning tillsammans</h3><div class="list">${r.rows.slice(0,3).map(x=>
+    suggRow({sp:x.sp, name:x.e && (x.e.sv || x.e.n), la:x.e && x.e.n, ed:x.e && x.e.ed, pct:Math.round(x.p*100), click: x.sp ? `openSpecies(${x.sp.id})` : `openTrait(${TRAITS.indexOf(x.e)})`})).join("")}</div>
     <p class="small muted" style="margin:8px 2px 0">Vägt ihop av bildigenkänningen och de ${r.answered} egenskaper du har beskrivit.</p></div>`;
 }
 function clearSession(){ session = null; keyAns = {}; renderIdentify(); cleanPhotos(); }
@@ -1616,15 +1618,11 @@ function renderKey(){
   if (dead.length) notes = `<div class="warnbox dead"><b>☠ Kan vara dödligt giftig</b>Bland förslagen finns ${dead.map(x=>esc(nm(x))).join(", ")}. Ät inte svampen om du inte själv säkert har artbestämt den.</div>`;
   else if (danger.length) notes = `<div class="warnbox warn"><b>Kan vara giftig</b>Bland förslagen finns ${danger.map(x=>esc(nm(x))).join(", ")}. Jämför noga med förväxlingsarterna.</div>`;
   if (r.answered < 4 && !r.photo) notes += `<div class="warnbox info"><b>För få svar än</b>Svara på fler frågor – särskilt form, färg och växtplats – innan du läser för mycket i förslagen.</div>`;
-  $("k-q").innerHTML = notes + `<div class="card"><h3>Förslag${r.photo?" – bild och beskrivning":""}</h3>${r.rows.map(x=>{
-    const pct = Math.round(x.p*100);
-    const sub = x.sp ? `<i>${esc(x.sp.la)}</i>` : `<i>${esc(x.e.n)}</i> · utanför artlistan`;
+  $("k-q").innerHTML = notes + `<div class="card"><h3>Förslag${r.photo?" – bild och beskrivning":""}</h3><div class="list">${r.rows.map(x=>{
     const miss = [...new Set(x.fs.filter(([,v])=>v<0.3).map(([k])=>KEY_LABEL[k]))];
-    return `<button class="pred" onclick="${open(x)}">${thumb(x)}
-      <span style="flex:1;min-width:0"><div class="n" style="font-weight:600">${esc(nm(x))}</div><div class="small muted">${sub}</div>
-      ${miss.length?`<div class="miss">Stämmer inte: ${esc(miss.join(", "))}</div>`:""}<div class="bar"><i style="width:${Math.max(2,pct)}%"></i></div></span>
-      <span class="pct">${pct < 1 ? "<1" : pct} %</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted);flex:none"><path d="m9 6 6 6-6 6"/></svg></button>`;
-  }).join("")}<p class="small muted" style="margin:8px 0 0">Tryck på en art för att läsa mer och jämföra. Procenten jämför arterna med varandra utifrån dina svar${r.photo?" och bilderna":""} – de säger inte hur säker artbestämningen är.</p></div>`;
+    return suggRow({sp:x.sp, name:x.e && (x.e.sv || x.e.n), la:x.e && x.e.n, ed:x.e && x.e.ed, pct:Math.round(x.p*100), click:open(x),
+      extra: miss.length ? `<div class="miss">Stämmer inte: ${esc(miss.join(", "))}</div>` : ""});
+  }).join("")}</div><p class="small muted" style="margin:8px 2px 0">Tryck på en art för att läsa mer och jämföra. Procenten jämför arterna med varandra utifrån dina svar${r.photo?" och bilderna":""} – de säger inte hur säker artbestämningen är.</p></div>`;
 }
 
 // ---------------------------------------------------------------------------
