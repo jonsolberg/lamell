@@ -1523,10 +1523,7 @@ function openTrait(i){
     <div class="warnbox info"><b>Finns inte i Lamells artlista</b>Arten finns med i nyckelns beskrivningar men har ingen egen sida i Lamell. Läs mer på Artfakta eller GBIF innan du bestämmer dig – och ät den aldrig utan säker artbestämning.</div>
     <div class="card"><h3>Kännetecken</h3><dl class="tdl">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
       <p class="small muted" style="margin:10px 0 0">Från Daniel Perssons svampdatabas (fungi-machinelearning-dataset).</p></div>
-    <div class="btns wide">
-      <a class="btn" href="https://artfakta.se/sok?q=${q}">Artfakta ↗</a>
-      <a class="btn" href="https://www.gbif.org/species/search?q=${q}">GBIF ↗</a>
-    </div>`;
+    <div class="extlinks"><a href="https://artfakta.se/sok?q=${q}">Artfakta ↗</a><a href="https://www.gbif.org/species/search?q=${q}">GBIF ↗</a></div>`;
   openSheet("s-trait");
 }
 
