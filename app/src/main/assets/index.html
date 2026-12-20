@@ -180,7 +180,7 @@ button.choice{align-items:center}
 .chip .cd{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18);flex:none}
 .chip .mk{font-weight:700}
 .chip.no{background:var(--card2);color:var(--muted);border-style:dashed}
-.kres{position:fixed;left:12px;right:12px;bottom:calc(var(--tabh,64px) + 6px);z-index:35;display:flex;align-items:center;gap:10px;padding:8px 12px;margin:0;text-align:left;font:inherit;color:var(--text)}
+.kres{position:fixed;left:12px;right:12px;bottom:calc(var(--tabh,64px) + 6px);z-index:35;display:flex;align-items:center;gap:10px;padding:8px 12px;margin:0;text-align:left;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 4px 16px rgba(0,0,0,.16)}
 .kres img,.kres .dot{width:40px;height:40px}
 #k-nav{margin-bottom:92px}
 .miss{font-size:12px;color:var(--muted);margin-top:1px}
@@ -399,7 +399,7 @@ body.mapfull{overflow:hidden}
     <div class="knav" id="k-nav"></div>
     <div id="k-res"></div>
   </div>
-  <button class="kres card" id="k-top" onclick="goStep(keySteps().length-1)" style="display:none;text-align:left"></button>
+  <button class="kres" id="k-top" onclick="goStep(keySteps().length-1)" style="display:none;text-align:left"></button>
 </div>
 
 <!-- ======================= Art utanför listan (från nyckeln) ======================= -->
