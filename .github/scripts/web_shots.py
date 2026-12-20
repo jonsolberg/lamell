@@ -24,7 +24,7 @@ FINDS = [
 ]
 for f in FINDS: f.update(name="", note="", count="", photos=[])
 MOCK = """
-localStorage.setItem('disclaimer','1'); localStorage.removeItem('spSort'); localStorage.removeItem('fSort');
+localStorage.setItem('disclaimer','1'); localStorage.setItem('disclaimer2','1'); localStorage.removeItem('spSort'); localStorage.removeItem('fSort');
 window.Android = {
   takePhoto(){ setTimeout(()=>onPhoto({id:'p1',shared:false}),50); }, pickPhoto(){ this.takePhoto(); },
   canClassify(){ return true; },
