@@ -106,7 +106,7 @@ button.item::after,.item.find::after,.list2 a::after{content:"";flex:none;width:
 .months span.now{outline:2px solid var(--star)}
 .sheet{position:fixed;left:0;right:0;top:0;bottom:var(--tabh,64px);z-index:30;background:var(--bg);overflow-y:auto;overscroll-behavior:none;display:none;padding-bottom:24px}
 .sheet.on{display:block}
-#s-key{padding-bottom:90px}
+#s-key{padding-bottom:72px}
 .sheet .top{display:flex;align-items:center;gap:8px}
 .icon{border:0;background:none;padding:6px;border-radius:10px;display:grid;place-items:center;color:var(--text)}
 .icon svg{width:24px;height:24px}
@@ -178,7 +178,7 @@ button.choice{align-items:center}
 .choice .chev{flex:none;color:var(--muted)}
 .tips{margin:18px 2px 6px}.tips h3{font-size:15px;margin:0 0 4px}.tips ul{margin:0;padding-left:20px;color:var(--muted)}.tips li{margin:2px 0}
 .idnote{margin:16px 2px 8px;line-height:1.4}
-.ksec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 14px;margin:12px 0;box-shadow:var(--shadow)}
+.ksec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px 12px;margin:8px 0;box-shadow:var(--shadow)}
 .ksec>h3{display:flex;align-items:center;gap:8px;margin:0 0 2px}
 .ksec>h3 .n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 8px;border-radius:11px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
 .ksec>h3 .n.done{background:var(--accent);color:var(--accent-ink)}
@@ -189,22 +189,27 @@ button.choice{align-items:center}
 .chip .cd{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18);flex:none}
 .chip .mk{font-weight:700}
 .chip.no{background:var(--card2);color:var(--muted);border-style:dashed}
-.kres{position:fixed;left:12px;right:12px;bottom:calc(var(--tabh,64px) + 6px);z-index:35;display:flex;align-items:center;gap:10px;padding:8px 12px;margin:0;text-align:left;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 4px 16px rgba(0,0,0,.16)}
-.kres img,.kres .dot{width:40px;height:40px}
-#k-nav{margin-bottom:92px}
+.kfoot{position:fixed;left:0;right:0;bottom:var(--tabh,64px);z-index:35;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card);border-top:1px solid var(--line)}
+.kback{flex:none;width:40px;height:40px;border:1.5px solid var(--accent);border-radius:12px;color:var(--accent)}
+.kbest{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;text-align:left;font:inherit;color:var(--text)}
+.kbest img,.kbest .dot{flex:none;width:38px;height:38px;border-radius:9px}
+.kbt{min-width:0;display:flex;flex-direction:column;line-height:1.25}.kbt small{color:var(--muted);font-size:12px}.kbt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#k-next{flex:none;padding:10px 16px}
+#k-nav:empty{display:none}
 .miss{font-size:12px;color:var(--muted);margin-top:1px}
-.kstick{position:sticky;top:57px;z-index:4;background:var(--bg);padding:8px 16px 6px;border-bottom:1px solid var(--line)}
+.kstick{position:sticky;top:57px;z-index:4;background:var(--bg);padding:6px 16px 6px;border-bottom:1px solid var(--line)}
 .kfig{display:flex;justify-content:center;background:linear-gradient(#eef1e6,#f8f4ea);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .dark .kfig{background:linear-gradient(#2a3a2e,#232a24)}
-.kfig svg{width:100%;max-width:260px;height:150px;display:block}
-.kcap{font-size:13px;color:var(--muted);text-align:center;margin:4px 0 6px;line-height:1.3}
+.kfig svg{width:100%;max-width:200px;height:104px;display:block}
+.kcap{font-size:12.5px;color:var(--muted);text-align:center;margin:3px 0 0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kcap:empty{display:none}
 .ksteps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ksteps::-webkit-scrollbar{display:none}
 .kstep{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px}
 .kstep.done{color:var(--accent);border-color:var(--accent-soft)}
 .kstep.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .knav{display:flex;justify-content:space-between;gap:10px;margin:12px 0 0}
 .knav .btn{flex:none}
-.ksec .sfig{display:flex;justify-content:center;margin:6px 0 2px}.ksec .sfig svg{width:100%;max-width:240px;height:auto;color:var(--text)}
+.ksec .sfig{display:flex;justify-content:center;margin:6px 0 2px}.ksec .sfig svg{width:100%;max-width:150px;height:auto;color:var(--text)}
 .ksec .kchips{gap:5px}.ksec .kchips .chip{padding:6px 11px;font-size:14px}
 .ktiles{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}
 .ktile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-size:12px;color:var(--text);line-height:1.15;text-align:center}
@@ -251,6 +256,15 @@ body.mapfull{overflow:hidden}
 .dark .leaflet-tile-pane{filter:brightness(.75) contrast(1.1)}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+@media (max-height:800px){
+  .kfig svg{height:78px}
+  .ksec .kchips{gap:4px}.ksec .kchips .chip{padding:5px 10px;font-size:13.5px}
+  .kq{margin-top:6px}
+  .ksec .sfig{display:none}
+  .ksec{margin:6px 0}
+  .ksw span{width:24px;height:24px}.ksw{font-size:10.5px}.kswatch{gap:4px 0}
+  .ktile .ic{width:34px;height:30px}
+}
 </style>
 </head>
 <body>
@@ -408,7 +422,11 @@ body.mapfull{overflow:hidden}
     <div class="knav" id="k-nav"></div>
     <div id="k-res"></div>
   </div>
-  <button class="kres" id="k-top" onclick="goStep(keySteps().length-1)" style="display:none;text-align:left"></button>
+  <div class="kfoot" id="k-foot" style="display:none">
+    <button class="icon kback" id="k-back" aria-label="Föregående steg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="kbest" id="k-top" onclick="goStep(keySteps().length-1)"></button>
+    <button class="btn primary" id="k-next"></button>
+  </div>
 </div>
 
 <!-- ======================= Art utanför listan (från nyckeln) ======================= -->
@@ -1567,18 +1585,22 @@ function renderKey(){
           <div class="hint">Tryck en gång för ja, en gång till för nej.</div>`;
         return `<div class="kq"><b>${esc(t)}</b>${q.hint?`<div class="hint">${esc(q.hint)}</div>`:""}${body}</div>`;
       }).join("")}</section>`;
-    $("k-nav").innerHTML = `${keyStep ? `<button class="btn" onclick="goStep(${keyStep-1})">← Tillbaka</button>` : `<span></span>`}
-      <button class="btn primary" onclick="goStep(${keyStep+1})">${keyStep === steps.length-2 ? "Visa förslag" : step.qs.some(q=>qKeys(q).some(k=>isSet(a[k]))) ? "Nästa →" : "Hoppa över →"}</button>`;
+    $("k-nav").innerHTML = "";
+    $("k-back").style.visibility = keyStep ? "" : "hidden";
+    $("k-back").onclick = () => goStep(keyStep-1);
+    $("k-next").textContent = keyStep === steps.length-2 ? "Visa förslag" : step.qs.some(q=>qKeys(q).some(k=>isSet(a[k]))) ? "Nästa" : "Hoppa över";
+    $("k-next").onclick = () => goStep(keyStep+1);
   }
   const r = rankKey();
   const nm = x => x.sp ? x.sp.sv : (x.e.sv || x.e.n);
   const thumb = x => x.sp ? pic(x.sp) : `<span class="dot e-${x.e.ed||"O"}">${ICON[x.e.ed||"O"]}</span>`;
   const open = x => x.sp ? `openSpecies(${x.sp.id})` : `openTrait(${TRAITS.indexOf(x.e)})`;
-  if (!r || isRes) $("k-top").style.display = "none";
+  $("k-foot").style.display = isRes ? "none" : "";
+  if (!r || isRes) { $("k-top").innerHTML = ""; $("k-top").disabled = true; }
   else {
     const t0 = r.rows[0];
-    $("k-top").style.display = "";
-    $("k-top").innerHTML = `${thumb(t0)}<span style="flex:1;min-width:0"><span class="small muted">Bästa förslag · ${Math.round(t0.p*100)} %</span><br><b>${esc(nm(t0))}</b></span><span class="small muted">alla förslag →</span>`;
+    $("k-top").disabled = false;
+    $("k-top").innerHTML = `${thumb(t0)}<span class="kbt"><small>Bästa förslag · ${Math.round(t0.p*100)} %</small><b>${esc(nm(t0))}</b></span>`;
   }
   if (!isRes) return;
   $("k-nav").innerHTML = `<button class="btn" onclick="goStep(${keyStep-1})">← Ändra beskrivningen</button><span></span>`;
