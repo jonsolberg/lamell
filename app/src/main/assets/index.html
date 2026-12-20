@@ -162,7 +162,7 @@ button.choice{align-items:center}
 .choice .ctext{flex:1;min-width:0}.choice .ctext b{display:block;font-size:17px;margin-bottom:2px}.choice .ctext>span{font-size:14px;color:var(--muted)}
 .choice .cbtns{display:flex;gap:8px;margin-top:12px}.choice .cbtns .btn{flex:1}
 .choice .chev{flex:none;color:var(--muted)}
-details.tips{margin:6px 2px;color:var(--muted)}details.tips summary{font-size:14px;cursor:pointer;padding:6px 0}details.tips ul{margin:2px 0 0;padding-left:20px}
+.tips{margin:18px 2px 6px}.tips h3{font-size:15px;margin:0 0 4px}.tips ul{margin:0;padding-left:20px;color:var(--muted)}.tips li{margin:2px 0}
 .idnote{margin:16px 2px 8px;line-height:1.4}
 .ksec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 14px;margin:12px 0;box-shadow:var(--shadow)}
 .ksec>h3{display:flex;align-items:center;gap:8px;margin:0 0 2px}
@@ -245,7 +245,7 @@ body.mapfull{overflow:hidden}
 <!-- ======================= ARTER ======================= -->
 <section class="view on" id="v-species">
   <div class="top" style="margin:-12px -16px 0;">
-    <div class="row"><h1>Svampar</h1><span class="muted small" id="sp-total"></span><button class="icon themebtn" id="theme-btn" aria-label="Byt tema" onclick="cycleTheme()"></button><button class="icon infobtn" aria-label="Om Lamell och licenser" onclick="openSheet('s-about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
+    <div class="row"><h1>Svampar</h1><span class="muted small" id="sp-total"></span><button class="icon themebtn" aria-label="Byt tema" onclick="cycleTheme()"></button><button class="icon infobtn" aria-label="Om Lamell och licenser" onclick="openSheet('s-about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
     <div class="search"><input id="q" type="search" placeholder="Sök svenskt eller latinskt namn" autocomplete="off"></div>
     <div class="filters"><select id="f-edib" aria-label="Visa"></select><select id="f-group" aria-label="Familj"></select></div>
   </div>
@@ -255,7 +255,7 @@ body.mapfull{overflow:hidden}
 
 <!-- ======================= IDENTIFIERA ======================= -->
 <section class="view" id="v-identify">
-  <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Identifiera</h1></div></div>
+  <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Identifiera</h1><button class="icon themebtn" aria-label="Byt tema" onclick="cycleTheme()"></button><button class="icon infobtn" aria-label="Om Lamell och licenser" onclick="openSheet('s-about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div></div>
   <div id="id-start">
     <p class="muted" style="margin:14px 2px 4px">Hur vill du ta reda på vilken svamp det är?</p>
     <div class="choice" role="group" aria-label="Fota svampen">
@@ -268,22 +268,21 @@ body.mapfull{overflow:hidden}
       <div class="ctext"><b>Beskriv svampen</b><span>Svara steg för steg på form, färg och växtplats.</span></div>
       <svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
     </button>
-    <details class="tips"><summary>Tips för bra foton</summary>
+    <div class="tips"><h3>Tips för bra foton</h3>
       <ul class="small">
         <li>Fota där svampen växer, i dagsljus och nära.</li>
         <li>Ta flera bilder: hatten ovanifrån, undersidan och hela foten.</li>
         <li>Gräv fram fotbasen – en strumpa eller knöl skiljer flugsvamparna åt.</li>
-      </ul></details>
+      </ul></div>
   </div>
   <div id="id-area"></div>
-  <p class="small muted idnote">⚠ Lamell är ett hjälpmedel, ingen garanti. Ät aldrig en svamp bara för att appen föreslår en matsvamp – jämför alltid med förväxlingsarterna.</p>
 </section>
 
 <!-- ======================= FYND ======================= -->
 <section class="view" id="v-finds">
   <div class="top" style="margin:-12px -16px 0;">
     <div class="row"><h1>Mina fynd</h1>
-      <button class="icon" aria-label="Exportera" onclick="exportFinds()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0-12-4 4m4-4 4 4M5 15v4h14v-4"/></svg></button>
+      <button class="icon themebtn" aria-label="Byt tema" onclick="cycleTheme()"></button><button class="icon infobtn" aria-label="Om Lamell och licenser" onclick="openSheet('s-about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button><button class="icon" aria-label="Exportera" onclick="exportFinds()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0-12-4 4m4-4 4 4M5 15v4h14v-4"/></svg></button>
     </div>
     <div class="search"><input id="fq" type="search" placeholder="Sök bland fynd" autocomplete="off"></div>
   </div>
@@ -299,7 +298,7 @@ body.mapfull{overflow:hidden}
 
 <!-- ======================= MER ======================= -->
 <section class="view" id="v-more">
-  <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Hjälp</h1></div></div>
+  <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Hjälp</h1><button class="icon themebtn" aria-label="Byt tema" onclick="cycleTheme()"></button><button class="icon infobtn" aria-label="Om Lamell och licenser" onclick="openSheet('s-about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div></div>
 
   <div class="poison">
     <h2>Vid misstänkt svampförgiftning</h2>
@@ -333,7 +332,7 @@ body.mapfull{overflow:hidden}
 
 
 <section class="view" id="v-home">
-  <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Hitta hem</h1></div></div>
+  <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Hitta hem</h1><button class="icon themebtn" aria-label="Byt tema" onclick="cycleTheme()"></button><button class="icon infobtn" aria-label="Om Lamell och licenser" onclick="openSheet('s-about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div></div>
   <div style="padding-top:12px">
     <div class="seg" id="h-seg"><button data-t="start">Tillbaka till start</button><button data-t="home">Hem</button></div>
     <div class="card hnav">
@@ -1862,7 +1861,7 @@ function applyTheme(){
   document.documentElement.classList.toggle("dark", dark);
   Android.setDark(dark);
   document.querySelectorAll("#theme-seg button").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
-  const tb = $("theme-btn"); if (tb){ tb.innerHTML = THEME_ICON[t]; tb.setAttribute("aria-label", "Tema: " + THEME_NAME[t] + ". Tryck för att byta."); }
+  document.querySelectorAll(".themebtn").forEach(tb => { tb.innerHTML = THEME_ICON[t]; tb.setAttribute("aria-label", "Tema: " + THEME_NAME[t] + ". Tryck för att byta."); });
 }
 window.onSystemTheme = () => applyTheme();
 const THEME_ICON = {
