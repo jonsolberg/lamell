@@ -135,14 +135,14 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 .spinner{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;display:inline-block;vertical-align:middle}
 @keyframes spin{to{transform:rotate(360deg)}}
 .empty{text-align:center;color:var(--muted);padding:30px 10px}
-.poison{background:var(--dead-bg);color:var(--text);border-radius:var(--r);padding:16px;margin:14px 0 6px}
+.poison{background:var(--dead-bg);color:var(--text);border-radius:var(--r);padding:14px;margin:12px 0 6px;font-size:15px;line-height:1.4}
 .poison h2{color:var(--dead);font-size:19px;margin-bottom:6px}
-.poison p{margin:0 0 10px}.poison ul{margin:10px 0;padding-left:20px}
+.poison p{margin:0 0 10px}.poison ul{margin:10px 0 8px;padding-left:20px}.poison li{margin:1px 0}
 .poison a{color:var(--dead)}
-.callbtns{display:flex;flex-direction:column;gap:8px}
-.call{display:flex;flex-direction:column;background:var(--card);border:1.5px solid var(--dead);border-radius:12px;padding:10px 14px;text-decoration:none;color:var(--text);font-weight:400}
+.callrow{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:8px}
+.call{display:flex;flex-direction:column;justify-content:flex-start;background:var(--card);border:1.5px solid var(--dead);border-radius:12px;padding:10px 14px;text-decoration:none;color:var(--text);font-weight:400}
 .call span{font-size:18px;font-weight:700;color:var(--dead)}
-.call small{color:var(--muted);font-size:13.5px}
+.call small{color:var(--muted);font-size:13px;line-height:1.3}
 .call.red{background:#b3261e;border-color:#b3261e}.call.red span,.call.red small{color:#fff}
 .headrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 4px}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:16px 0 18px;font-size:15px;align-items:center}
@@ -170,7 +170,7 @@ button.choice{align-items:center}
 .idnote{margin:16px 2px 8px;line-height:1.4}
 .ksec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 14px;margin:12px 0;box-shadow:var(--shadow)}
 .ksec>h3{display:flex;align-items:center;gap:8px;margin:0 0 2px}
-.ksec>h3 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
+.ksec>h3 .n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 8px;border-radius:11px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
 .ksec>h3 .n.done{background:var(--accent);color:var(--accent-ink)}
 .ksec>h3 .clr{margin-left:auto;font-size:13px;font-weight:500;color:var(--muted);background:none;border:0;padding:2px 4px}
 .kq{margin:10px 0 0}.kq>b{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:2px}.kq .hint{font-size:12px;color:var(--muted)}
@@ -304,22 +304,25 @@ body.mapfull{overflow:hidden}
 <section class="view" id="v-more">
   <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Hjälp</h1><button class="icon themebtn" aria-label="Byt tema" onclick="cycleTheme()"></button><button class="icon infobtn" aria-label="Om Lamell och licenser" onclick="openSheet('s-about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div></div>
 
+  <div class="seg" id="help-seg" style="margin-top:12px"><button data-t="poison" class="on">Vid förgiftning</button><button data-t="books">Böcker och länkar</button></div>
+  <div id="help-poison">
   <div class="poison">
     <h2>Vid misstänkt svampförgiftning</h2>
-    <p><b>Akut, eller om någon är medvetslös, slö, har svårt att andas eller har kramper:</b> ring 112 och be om Giftinformationscentralen. Vänta inte på symtom – flera av de farligaste svampgifterna ger symtom först efter många timmar.</p>
-    <div class="callbtns">
-      <a class="call red" href="tel:112"><span>Ring 112</span><small>Akut – be om Giftinformation</small></a>
-      <a class="call" href="tel:+46104566700"><span>010-456 67 00</span><small>Giftinformationscentralen, mindre brådskande – dygnet runt</small></a>
-      <a class="call" href="tel:1177"><span>1177</span><small>Sjukvårdsrådgivning</small></a>
+    <p>Ring direkt – vänta inte på symtom. De farligaste svampgifterna ger symtom först efter många timmar.</p>
+    <a class="call red" href="tel:112"><span>Ring 112</span><small>Akut, eller vid medvetslöshet, andningssvårigheter eller kramper. Be om Giftinformation.</small></a>
+    <div class="callrow">
+      <a class="call" href="tel:+46104566700"><span>010-456 67 00</span><small>Giftinformation, mindre brådskande, dygnet runt</small></a>
+      <a class="call" href="tel:1177"><span>1177</span><small>Sjukvårds&shy;rådgivning</small></a>
     </div>
     <ul>
       <li>Framkalla inte kräkning.</li>
-      <li>Spara rester av svampen, rensavfall eller matrester – de kan behövas för att artbestämma.</li>
-      <li>Ta reda på vem mer som har ätit, hur mycket och när.</li>
+      <li>Spara svamprester, rensavfall eller matrester.</li>
+      <li>Notera vem som har ätit, hur mycket och när.</li>
     </ul>
-    <p class="small"><a href="https://giftinformation.se/svampregister/">Giftiga svampar – Giftinformationscentralen</a> · <a href="https://www.1177.se/olyckor--skador/akuta-rad---forsta-hjalpen/svampforgiftning/">Svampförgiftning – 1177</a></p>
+    <p class="small" style="margin:0"><a href="https://giftinformation.se/svampregister/">Giftinformationscentralen</a> · <a href="https://www.1177.se/olyckor--skador/akuta-rad---forsta-hjalpen/svampforgiftning/">1177 om svampförgiftning</a></p>
   </div>
-
+  </div>
+  <div id="help-books" style="display:none">
   <div class="card">
     <h3>Svampböcker</h3>
     <p class="small muted" style="margin:0 0 4px">Svenska fälthandböcker att ha med i skogen. Länkarna går till Libris, där du ser upplagor och vilka bibliotek som har boken.</p>
@@ -329,6 +332,7 @@ body.mapfull{overflow:hidden}
   <div class="card">
     <h3>Källor och föreningar</h3>
     <div class="list2" id="links"></div>
+  </div>
   </div>
 </section>
 
@@ -394,7 +398,6 @@ body.mapfull{overflow:hidden}
   <div class="kstick" id="k-stick">
     <div class="kfig" id="k-fig" aria-label="Bild av svampen du beskriver"></div>
     <div class="kcap" id="k-cap"></div>
-    <div class="ksteps" id="k-steps"></div>
   </div>
   <div style="padding:0 16px 8px">
     <div id="k-q"></div>
@@ -1544,13 +1547,8 @@ function renderKey(){
   figN = 0;
   $("k-fig").innerHTML = mushroomSVG(a, "full", lastKey ? PART[lastKey] : null);
   $("k-cap").textContent = describe(a) || "Bilden ritas om efter varje svar.";
-  $("k-steps").innerHTML = steps.map((s,i)=>{
-    const done = s.qs.some(q=>qKeys(q).some(k=>isSet(a[k])));
-    return `<button class="kstep ${i===keyStep?"on":""} ${done?"done":""}" onclick="goStep(${i})">${done && i!==keyStep ? "✓ " : ""}${esc(s.title)}</button>`;
-  }).join("");
-  const cur = $("k-steps").children[keyStep]; if (cur) cur.scrollIntoView({block:"nearest", inline:"center"});
   if (!isRes){
-    $("k-q").innerHTML = `<section class="ksec"><h3><span class="n">${keyStep+1}</span>${esc(step.title)}${step.qs.some(q=>qKeys(q).some(k=>isSet(a[k])))?`<button class="clr" onclick="clearSection('${step.sid}')">Rensa</button>`:""}</h3>
+    $("k-q").innerHTML = `<section class="ksec"><h3><span class="n">${keyStep+1} (${steps.length-1})</span>${esc(step.title)}${step.qs.some(q=>qKeys(q).some(k=>isSet(a[k])))?`<button class="clr" onclick="clearSection('${step.sid}')">Rensa</button>`:""}</h3>
       ${step.sid==="under" && a.t && "GPTV".includes(a.t) ? `<div class="sfig">${mushroomSVG(a, "under")}</div>` : ""}
       ${step.qs.map(q=>{
         const t = typeof q.q === "function" ? q.q(a) : q.q;
@@ -1920,6 +1918,11 @@ async function init(){
   $("q").addEventListener("input", e=>{ state.q = e.target.value; renderSpecies(); });
   $("fq").addEventListener("input", renderFinds);
   $("pq").addEventListener("input", renderPick);
+  $("help-seg").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#help-seg button").forEach(x=>x.classList.toggle("on", x===b));
+    $("help-poison").style.display = b.dataset.t==="poison" ? "" : "none";
+    $("help-books").style.display = b.dataset.t==="books" ? "" : "none";
+    $("sc").scrollTop = 0; });
   $("f-edib").addEventListener("change", e=>{ state.edib=e.target.value; renderSpecies(); });
   $("f-group").addEventListener("change", e=>{ state.group=e.target.value; renderSpecies(); });
   $("sp-sort").addEventListener("change", e=>{ state.sort=e.target.value; localStorage.setItem("spSort", state.sort); renderSpecies(); });
