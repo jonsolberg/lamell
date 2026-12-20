@@ -304,8 +304,6 @@ body.mapfull{overflow:hidden}
 <section class="view" id="v-more">
   <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Hjälp</h1><button class="icon themebtn" aria-label="Byt tema" onclick="cycleTheme()"></button><button class="icon infobtn" aria-label="Om Lamell och licenser" onclick="openSheet('s-about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div></div>
 
-  <div class="seg" id="help-seg" style="margin-top:12px"><button data-t="poison" class="on">Vid förgiftning</button><button data-t="books">Böcker och länkar</button></div>
-  <div id="help-poison">
   <div class="poison">
     <h2>Vid misstänkt svampförgiftning</h2>
     <p>Ring direkt – vänta inte på symtom. De farligaste svampgifterna ger symtom först efter många timmar.</p>
@@ -321,9 +319,14 @@ body.mapfull{overflow:hidden}
     </ul>
     <p class="small" style="margin:0"><a href="https://giftinformation.se/svampregister/">Giftinformationscentralen</a> · <a href="https://www.1177.se/olyckor--skador/akuta-rad---forsta-hjalpen/svampforgiftning/">1177 om svampförgiftning</a></p>
   </div>
-  </div>
-  <div id="help-books" style="display:none">
-  <div class="card">
+</section>
+
+<!-- ======================= OM ======================= -->
+
+
+<section class="view" id="v-books">
+  <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Böcker och länkar</h1><button class="icon themebtn" aria-label="Byt tema" onclick="cycleTheme()"></button><button class="icon infobtn" aria-label="Om Lamell och licenser" onclick="openSheet('s-about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div></div>
+  <div class="card" style="border-top:0">
     <h3>Svampböcker</h3>
     <p class="small muted" style="margin:0 0 4px">Svenska fälthandböcker att ha med i skogen. Länkarna går till Libris, där du ser upplagor och vilka bibliotek som har boken.</p>
     <div class="list2" id="books"></div>
@@ -333,11 +336,7 @@ body.mapfull{overflow:hidden}
     <h3>Källor och föreningar</h3>
     <div class="list2" id="links"></div>
   </div>
-  </div>
 </section>
-
-<!-- ======================= OM ======================= -->
-
 
 <section class="view" id="v-home">
   <div class="top" style="margin:-12px -16px 0;"><div class="row"><h1>Hitta hem</h1><button class="icon themebtn" aria-label="Byt tema" onclick="cycleTheme()"></button><button class="icon infobtn" aria-label="Om Lamell och licenser" onclick="openSheet('s-about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div></div>
@@ -443,6 +442,7 @@ body.mapfull{overflow:hidden}
   <button data-v="identify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Identifiera</button>
   <button data-v="finds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Fynd</button>
   <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Hitta hem</button>
+  <button data-v="books"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Böcker</button>
   <button data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m5.6 5.6 3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg>Hjälp</button>
 
 </nav>
@@ -1918,11 +1918,6 @@ async function init(){
   $("q").addEventListener("input", e=>{ state.q = e.target.value; renderSpecies(); });
   $("fq").addEventListener("input", renderFinds);
   $("pq").addEventListener("input", renderPick);
-  $("help-seg").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return;
-    document.querySelectorAll("#help-seg button").forEach(x=>x.classList.toggle("on", x===b));
-    $("help-poison").style.display = b.dataset.t==="poison" ? "" : "none";
-    $("help-books").style.display = b.dataset.t==="books" ? "" : "none";
-    $("sc").scrollTop = 0; });
   $("f-edib").addEventListener("change", e=>{ state.edib=e.target.value; renderSpecies(); });
   $("f-group").addEventListener("change", e=>{ state.group=e.target.value; renderSpecies(); });
   $("sp-sort").addEventListener("change", e=>{ state.sort=e.target.value; localStorage.setItem("spSort", state.sort); renderSpecies(); });
