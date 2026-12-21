@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -39,6 +40,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -203,13 +205,18 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** At most this many photos are taken from one pick. */
+    private static final int MAX_PICK = 10;
+
     private void pickPhoto() {
         Intent i;
         if (Build.VERSION.SDK_INT >= 33) {
             i = new Intent(MediaStore.ACTION_PICK_IMAGES);
+            i.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, Math.min(MAX_PICK, MediaStore.getPickImagesMaxLimit()));
         } else {
             i = new Intent(Intent.ACTION_GET_CONTENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         }
         i.setType("image/*");
         try {
@@ -229,35 +236,55 @@ public class MainActivity extends Activity {
                 js("onPhotoCancelled", "");
             }
         } else if (requestCode == REQ_GALLERY) {
-            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
-                importPhoto(data.getData(), false);
+            List<Uri> uris = new ArrayList<>();
+            if (resultCode == RESULT_OK && data != null) {
+                ClipData clip = data.getClipData();
+                if (clip != null) {
+                    for (int k = 0; k < clip.getItemCount() && uris.size() < MAX_PICK; k++) uris.add(clip.getItemAt(k).getUri());
+                } else if (data.getData() != null) {
+                    uris.add(data.getData());
+                }
+            }
+            if (!uris.isEmpty()) {
+                importPhotos(uris, false);
             } else {
                 js("onPhotoCancelled", "");
             }
         }
     }
 
-    /** Stores the photo (max 1600 px) and a thumbnail, then tells the page its id. */
     private void importPhoto(Uri uri, boolean shared) {
+        List<Uri> one = new ArrayList<>();
+        one.add(uri);
+        importPhotos(one, shared);
+    }
+
+    /** Stores each photo (max 1600 px) and a thumbnail, then tells the page its id; "last" marks the final one. */
+    private void importPhotos(List<Uri> uris, boolean shared) {
         js("onPhotoLoading", "");
         worker.execute(() -> {
-            try {
-                Bitmap bmp = Files.loadPhoto(this, uri, 1600);
-                String id = "p" + System.currentTimeMillis();
-                File dir = Files.photoDir(this);
-                Files.saveJpeg(bmp, new File(dir, id + ".jpg"), 88);
-                float k = 360f / Math.max(bmp.getWidth(), bmp.getHeight());
-                Bitmap thumb = Bitmap.createScaledBitmap(bmp, Math.round(bmp.getWidth() * k),
-                        Math.round(bmp.getHeight() * k), true);
-                Files.saveJpeg(thumb, new File(dir, id + "_t.jpg"), 82);
-                thumb.recycle();
-                bmp.recycle();
-                if (cameraFile != null) cameraFile.delete();
-                JSONObject o = new JSONObject().put("id", id).put("shared", shared);
-                js("onPhoto", o.toString());
-            } catch (Exception e) {
-                js("onPhotoError", JSONObject.quote("Bilden kunde inte läsas."));
+            int failed = 0;
+            for (int k = 0; k < uris.size(); k++) {
+                boolean last = k == uris.size() - 1;
+                try {
+                    Bitmap bmp = Files.loadPhoto(this, uris.get(k), 1600);
+                    String id = "p" + System.currentTimeMillis() + (uris.size() > 1 ? "_" + k : "");
+                    File dir = Files.photoDir(this);
+                    Files.saveJpeg(bmp, new File(dir, id + ".jpg"), 88);
+                    float sc = 360f / Math.max(bmp.getWidth(), bmp.getHeight());
+                    Bitmap thumb = Bitmap.createScaledBitmap(bmp, Math.round(bmp.getWidth() * sc),
+                            Math.round(bmp.getHeight() * sc), true);
+                    Files.saveJpeg(thumb, new File(dir, id + "_t.jpg"), 82);
+                    thumb.recycle();
+                    bmp.recycle();
+                    JSONObject o = new JSONObject().put("id", id).put("shared", shared).put("last", last);
+                    js("onPhoto", o.toString());
+                } catch (Exception e) {
+                    failed++;
+                    if (last) js("onPhotoError", JSONObject.quote(failed > 1 ? failed + " bilder kunde inte läsas." : "Bilden kunde inte läsas."));
+                }
             }
+            if (cameraFile != null) cameraFile.delete();
         });
     }
 

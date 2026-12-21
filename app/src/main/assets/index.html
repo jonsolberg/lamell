@@ -297,7 +297,7 @@ body.mapfull{overflow:hidden}
     <div class="choice" role="group" aria-label="Fota svampen">
       <span class="cicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
       <div class="ctext"><b>Fota svampen</b><span>Bildigenkänningen föreslår arter. Flera bilder ger bättre träff.</span>
-        <div class="cbtns"><button class="btn primary" onclick="Android.takePhoto()">Ta foto</button><button class="btn" onclick="Android.pickPhoto()">Välj bild</button></div></div>
+        <div class="cbtns"><button class="btn primary" onclick="Android.takePhoto()">Ta foto</button><button class="btn" onclick="Android.pickPhoto()">Välj bilder</button></div></div>
     </div>
     <button class="choice" onclick="openKey()">
       <span class="cicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 6 0 0 1 16 0z"/><path d="M10 12v6.5a2 2 0 0 0 4 0V12"/></svg></span>
@@ -510,7 +510,6 @@ const BOOKS = [
 const LINKS = [
   {t:"Artfakta – SLU Artdatabanken", d:"Officiell artinformation, rödlistning och fynd i Sverige.", u:"https://artfakta.se/"},
   {t:"GBIF – Global Biodiversity Information Facility", d:"Fynddata och utbredningskartor för arter i hela världen. Källan till utbredningskartorna i appen.", u:"https://www.gbif.org/"},
-  {t:"OpenStreetMap", d:"Den fria världskartan som kartorna i appen bygger på. Du kan själv bidra med stigar och annat.", u:"https://www.openstreetmap.org/"},
   {t:"Nationalnyckeln till Sveriges flora och fauna", d:"SLU Artdatabankens bokverk om Sveriges arter, på uppdrag av riksdagen.", u:"https://www.slu.se/artdatabanken/publikationer"},
   {t:"Artportalen", d:"Rapportera dina fynd så att de kommer forskning och naturvård till nytta.", u:"https://www.artportalen.se/"},
   {t:"Sveriges Mykologiska Förening", d:"Svampkurser, exkursioner och lokala svampföreningar.", u:"https://svampar.se/"},
@@ -716,7 +715,8 @@ window.onPhotoLoading = () => { if (!photoTarget) renderIdentify(true); };
 window.onPhotoCancelled = () => { photoTarget = null; renderIdentify(); };
 window.onPhotoError = msg => { photoTarget = null; toast(msg); renderIdentify(); };
 window.onPhoto = o => {
-  if (photoTarget){ const cb = photoTarget; photoTarget = null; cb(o.id); return; }
+  // Several photos can come from one pick; the find editor keeps taking them until the last.
+  if (photoTarget){ const cb = photoTarget; if (o.last !== false) photoTarget = null; cb(o.id); return; }
   if (o.shared) showView("identify");
   if (!session) session = {photos:[], preds:{}, pending:new Set()};
   session.photos.push(o.id);
@@ -787,7 +787,7 @@ function renderIdentify(loading){
   }
   area.innerHTML = `
     <div class="idhead"><h3>Dina bilder</h3><button class="textbtn" onclick="clearSession()">Börja om</button></div>
-    <div class="photostrip">${imgs}<button class="addtile" onclick="Android.takePhoto()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Ta foto</span></button><button class="addtile" onclick="Android.pickPhoto()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Välj bild</span></button></div>
+    <div class="photostrip">${imgs}<button class="addtile" onclick="Android.takePhoto()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Ta foto</span></button><button class="addtile" onclick="Android.pickPhoto()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Välj bilder</span></button></div>
     ${res}
     ${combinedCard()}
     <div class="btns grid" style="margin-top:18px"><button class="btn" onclick="openKey()">${Object.values(keyAns).some(isSet) ? "Ändra beskrivning" : "Beskriv också"}</button><button class="btn primary" onclick="findFromSession()">Spara som fynd</button></div>`;
@@ -909,7 +909,7 @@ function renderFindEditor(){
   $("fe-body").innerHTML = `
     ${f.photos.length?`<img class="photo" src="/photos/${f.photos[0]}.jpg" alt="">`:""}
     <div class="thumbs">${f.photos.map((p,i)=>`<img src="/photos/${p}_t.jpg" onclick="photoMenu(${i})" alt="">`).join("")}</div>
-    <div class="btns grid"><button class="btn" onclick="addFindPhoto(true)">Ta foto</button><button class="btn" onclick="addFindPhoto(false)">Välj bild</button></div>
+    <div class="btns grid"><button class="btn" onclick="addFindPhoto(true)">Ta foto</button><button class="btn" onclick="addFindPhoto(false)">Välj bilder</button></div>
 
     <label class="f">Art</label>
     <button class="item" onclick="pickSpecies()">${s?`<span class="dot e-${s.e}">${ICON[s.e]}</span><span class="t"><div class="n">${esc(s.sv)}</div><div class="l">${esc(s.la)}</div></span>${badge(s.e)}`
